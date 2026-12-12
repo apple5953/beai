@@ -104,6 +104,7 @@ button.pin.lab{font:inherit;font-size:13px;font-weight:500;color:var(--ink);line
 .pin.lab.ok.act:hover{background:var(--teal);color:#fff}.pin.lab.go{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:700}.pin.lab.go:hover{background:#176b66}
 .pin.off{visibility:hidden;pointer-events:none}.pin.lab.hv{box-shadow:0 0 0 2px var(--teal)}
 .nogl{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);padding:20px;text-align:center}
+.no3d #pins,.no3d #ldr,.no3d #help{display:none!important}/* 沒有 3D 時，標註和操作說明都不用出現 */
 @media (max-width:700px){
   .card{left:0;right:0;bottom:0;width:100%;border-width:1px 0 0;padding:14px 16px calc(10px + env(safe-area-inset-bottom))}
   .card h2{font-size:21px}.card p{margin-bottom:8px}
@@ -439,7 +440,7 @@ function treeGB(){const g=new GB();for(const[x,y,s]of[[-6,-6.8,.8],[5.6,-7,.85],
   for(const[zz,rr]of[[h*.6,r*.7],[h*.8,r],[h,r*.75],[h*1.12,r*.35]]){const N=14;for(let i=0;i<N;i++){const a0=i/N*Math.PI*2,a1=(i+1)/N*Math.PI*2;g.seg([x+Math.cos(a0)*rr,y+Math.sin(a0)*rr,zz],[x+Math.cos(a1)*rr,y+Math.sin(a1)*rr,zz])}}}return g}
 /* ---------- 3D 材料 ---------- */
 let R=null,scene,cam,G={};
-try{if(!T3)throw 0;R=new T3.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0xffffff);R.localClippingEnabled=true}catch(e){$('#nogl').hidden=false;$('#nogl').style.display='grid'}
+try{if(!T3)throw 0;R=new T3.WebGLRenderer({canvas:$('#cv'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0xffffff);R.localClippingEnabled=true}catch(e){$('#nogl').hidden=false;$('#nogl').style.display='grid';document.body.classList.add('no3d')}
 const LM=(c,o)=>new T3.LineBasicMaterial({color:c||0x151515,transparent:o!=null,opacity:o==null?1:o});
 const FM=(c,o)=>new T3.MeshLambertMaterial({color:c||0xffffff,transparent:o!=null&&o<1,opacity:o==null?1:o,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1,side:T3.DoubleSide});
 const M=R?{f:FM(0xffffff),fs:FM(0xf4f4f4),wa:FM(0xfbfbfb),l:LM(),lg:LM(0xb5b5b5),lf:LM(0x151515,.35),gl:FM(0xd8ecea,.55),gll:LM(0x7aa9a5),wf:FM(0xffffff),wl:LM(),
@@ -537,25 +538,42 @@ function earclip(P){const n=P.length,idx=[...Array(n).keys()],T=[];let ar=0;for(
       let ok=true;for(const j of idx){if(j===ia||j===ib||j===ic)continue;const p=P[j];if(cr(a,b,p)>=0&&cr(b,c,p)>=0&&cr(c,a,p)>=0){ok=false;break}}if(ok){T.push([ia,ib,ic]);idx.splice(i,1);cut=true;break}}if(!cut)break}
   if(idx.length===3)T.push(idx);return T}
 const cl=(a,m)=>Math.min(a,m)/1000,X0=-1.9455,XI=-1.819,LI=3.769;/* XI：3F 以上從木柱內側起算 */
+/* 天花與窗簾盒、燈槽的交界（依暗架天花規範與廠商做法）：
+   ① 整片天花只用一套骨架：主架平行盒子、副架垂直盒子，副架兩端鎖進固定在盒子角材上的 U 型收邊料
+   ② 最後一支主架與吊筋在交界 15 cm 內；盒子另用吊筋吊在樓板下，靠牆側鎖在牆面角材
+   ③ 鋼骨架天花與木作盒子是兩種構造，交界留 10 mm 伸縮縫，用 F 型鋁收邊收邊
+   大樣元件原本自帶一段方向相反的主架／副架與天花板條，和整片天花互不相接，這裡拿掉，改由整片天花延伸過來 */
+const DFIX=(()=>{const hang=(lab,u,vb,vt,x0,len)=>{const R=[],w=8/(len*1000)*2500;for(let x=-1.8;x<1.9;x+=.9){const a=(x-x0)/len*2500;R.push(['mt',lab,a,a+w,[[u-4,vb],[u+4,vb],[u+4,vt],[u-4,vt]]])}return R},
+  F_=(u,v)=>[[u-10,v-1.5],[u,v-1.5],[u,v+9],[u-2,v+9],[u-2,v],[u-8.5,v],[u-8.5,v+9],[u-10,v+9]],U_=(u,v)=>[[u-22,v+9],[u,v+9],[u,v+34],[u-22,v+34],[u-22,v+32],[u-2,v+32],[u-2,v+11],[u-22,v+11]],
+  FT='F 型鋁收邊（10 mm 伸縮縫）',UC='U 型收邊料（鎖角材 @300）';
+  return{cb:{skip:(c,u0)=>c==='mt'||(c==='bd'&&u0===0),add:[['bd','矽酸鈣板 6 mm',0,2500,[[596,200],[650,200],[650,206],[596,206]]],['al',FT,0,2500,F_(596,200)],['mt',UC,0,2500,U_(596,200)],...hang('窗簾盒吊筋 @900',614,380,850,XI,LI),...hang('窗簾盒吊筋 @900',882,380,850,XI,LI)]},
+    cv:{skip:(c,u0)=>c==='mt'||(c==='bd'&&u0===0),add:[['bd','矽酸鈣板 6 mm',0,2500,[[476,0],[530,0],[530,6],[476,6]]],['al',FT,0,2500,F_(476,0)],['mt',UC,0,2500,U_(476,0)],['wd','木作角材與夾板',0,2500,[[864,268],[900,268],[900,304],[864,304]]],...hang('燈槽吊筋 @900',494,310,450,X0,3.9)]},
+    lc:{skip:(c,u0)=>c==='al',add:[['bd','矽酸鈣板 6 mm',0,2500,[[496,0],[550,0],[550,6],[496,6]]],['al',FT,0,2500,F_(496,0)],['mt',UC,0,2500,U_(496,0)],['wd','木作角材與夾板',0,2500,[[864,318],[900,318],[900,354],[864,354]]],...hang('燈槽吊筋 @900',514,360,650,XI,LI)]}}})();
+const dparts=(id,key)=>{const fx=DFIX[id];let P=DTP[key];if(fx){P=P.filter(p=>!fx.skip(p[0],Math.min(...p[4].map(q=>q[0]))));if(fx.add)P=P.concat(fx.add)}return P};
+/* 地坪交界（洗衣間門下）：走道超耐磨木地板 ↔ 洗衣間石英磚，兩邊完成面同高；中間 12 mm 伸縮縫填 PU 彈性膠，上面壓 T 型鋁收邊條；洗衣間防水層在交界處立起
+   u：跨過交界（＋往洗衣間），v：結構樓板面往上，v=40 為完成面 */
+DTP.fj2=[['mo','水泥砂漿打底',0,2500,[[-240,0],[2,0],[2,26],[-240,26]]],['fu','防潮墊 2 mm',0,2500,[[-240,26],[-6,26],[-6,28],[-240,28]]],['wd','超耐磨木地板 12 mm',0,2500,[[-240,28],[-6,28],[-6,40],[-240,40]]],
+  ['wpf','彈性水泥防水層（交界處立起）',0,2500,[[2,0],[240,0],[240,2],[4,2],[4,30],[2,30]]],['mo','水泥砂漿打底',0,2500,[[4,2],[240,2],[240,25],[4,25]]],['st','黏著劑 5 mm',0,2500,[[4,25],[240,25],[240,30],[4,30]]],['tl','石英磚 10 mm',0,2500,[[6,30],[240,30],[240,40],[6,40]]],
+  ['dk','PU 彈性填縫（伸縮縫 12 mm）',0,2500,[[-6,26],[2,26],[2,30],[6,30],[6,38],[-6,38]]],['al','T 型鋁收邊條（寬 25 mm）',0,2500,[[-12.5,42],[-12.5,40],[-1,40],[-1,31],[1,31],[1,40],[12.5,40],[12.5,42]]]];
 const DTD={
   ws:{k:0,zt:1.2,h:.9,n:'車輪擋',d:'車位盡頭的混凝土車輪擋，外包反光護角，倒車時輪胎頂到就停。',ax:'x',src:[['ws',(u,v,a)=>[X0+a/2500*1.55,-1.5+u/1000,(v-60)/1000]]]},
   gd:{k:0,zt:.04,n:'車道截水溝',d:'車庫出入口橫一道截水溝，鍍鋅格柵蓋板可承重，擋住路面的水往裡流。',ax:'x',src:[['gd',(u,v,a)=>[X0+a/2500*3.9,-4.95+u/1000,.003+(v-750)/1000]]]},
   mat:{k:0,n:'玄關除泥墊',d:'進門前嵌在地坪裡的除泥墊：鋁合金框條夾刮泥條和刷毛條，下面留排水。',ax:'x',cut:.2995,src:[['mat',(u,v,a)=>[.3+a/2500*1.4,-2.05+u/1000,.003+(v-62)/1000]]]},
-  cv:{k:1,n:'間接燈槽',d:'天花在後牆前留一道燈槽，燈管藏在木作盒裡，光打在牆上再散開。',ax:'x',z:[H+2.25,2*H+.002],src:[['cv',(u,v,a)=>[X0+a/2500*3.9,3.45-(900-u)/1000,H+2.6+v/1000]]]},
-  cb:{cut:-1.8195,k:2,n:'窗簾盒收邊',d:'臥室天花在挑空邊收一道窗簾盒：木作角材打底、矽酸鈣板封面，捲簾藏在盒內。',ax:'x',src:[['cb',(u,v,a)=>[XI+a/2500*LI,-2.15-u/1000,Z0+2.4+(v-200)/1000]]]},
+  cv:{k:1,n:'間接燈槽',d:'天花在後牆前留一道燈槽，燈管藏在木作盒裡，光打在牆上再散開。燈槽自己用吊筋吊在樓板下、靠牆側鎖在角材上；天花副架鎖進燈槽邊的 U 型收邊料，交界留 10 mm 伸縮縫加 F 型鋁收邊。',ax:'x',z:[H+2.25,2*H+.002],src:[['cv',(u,v,a)=>[X0+a/2500*3.9,3.45-(900-u)/1000,H+2.6+v/1000]]]},
+  cb:{cut:-1.8195,k:2,n:'窗簾盒收邊',d:'臥室天花在挑空邊收一道窗簾盒。盒子是木作，另外用吊筋吊在樓板下；天花的帽型副架兩端鎖進固定在盒子角材上的 U 型收邊料，主架和吊筋離盒子 15 cm 內。鋼骨架天花和木作盒子是兩種構造，交界留 10 mm 伸縮縫，用 F 型鋁收邊收成一直線，不會裂。',ax:'x',src:[['cb',(u,v,a)=>[XI+a/2500*LI,-2.15-u/1000,Z0+2.4+(v-200)/1000]]]},
   bs:{k:2,n:'踢腳板',d:'牆腳用不鏽鋼踢腳收邊，地坪是石材加水泥砂漿，交界打矽膠。',ax:'y',src:[['bs',(u,v,a)=>[1.982-u/1000,-3.049+a/2500*2.39,Z0+(v-50)/1000]]]},
-  lc:{cut:-1.8195,k:2,n:'洗衣間燈槽',d:'洗衣間天花靠牆的間接燈槽，木作打底、矽酸鈣板封面，邊緣用鋁合金收邊。',ax:'x',z:[Z0+2.05,3*H+.002],src:[['lc',(u,v,a)=>[XI+a/2500*LI,4.35-(900-u)/1000,Z0+2.4+v/1000]]]},
-  fj:{k:2,n:'地坪交界收邊',d:'走道和洗衣間兩種地坪的交界，嵌一條鋁合金收邊條。',ax:'x',cut:-1.2005,h:.55,src:[['fj',(u,v,a)=>[-1.2+a/2500*.8,1.885+u/1000,Z0+.002+(v-40)/1000]]]},
+  lc:{cut:-1.8195,k:2,n:'洗衣間燈槽',d:'洗衣間天花靠牆的間接燈槽，木作打底、矽酸鈣板封面。和天花交界的做法同 2F 燈槽：燈槽獨立吊掛，副架鎖進 U 型收邊料，交界留 10 mm 伸縮縫加 F 型鋁收邊。',ax:'x',z:[Z0+2.05,3*H+.002],src:[['lc',(u,v,a)=>[XI+a/2500*LI,4.35-(900-u)/1000,Z0+2.4+v/1000]]]},
+  fj:{k:2,solo:1,n:'地坪交界收邊',d:'走道的超耐磨木地板和洗衣間的石英磚在門下交界，兩邊完成面同高。中間留 12 mm 伸縮縫填 PU 彈性膠，上面壓一條 T 型鋁收邊條蓋住兩邊邊緣；洗衣間的防水層在交界處立起來，水不會滲到木地板下。',ax:'x',cut:-1.2005,h:.55,src:[['fj2',(u,v,a)=>[-1.2+a/2500*.8,1.9+u/1000,Z0-.04+v/1000]]]},
   va:{dp:.75,h:2.9,k:3,n:'洗手台剖面',d:'人造石檯面、陶瓷面盆、下方木心板櫃體，牆上是鏡子和磁磚。',ax:'y',src:[['va',(u,v,a)=>[-1.95+u/1000,1.751+a/2500*1.2,3*H+v/1000]]]},
   tb:{k:3,n:'馬桶背板',d:'馬桶後面做一道矮背板，裡面藏給水和支架，上面是人造石檯面可放東西。',ax:'y',src:[['tb',(u,v,a)=>[1.95-u/1000,-1.9+cl(a,900),3*H+v/1000]]]},
   wf:{cut:-1.8195,k:3,n:'落地窗上下框',d:'浴室對露臺的落地玻璃：上框和下框用不鏽鋼窗框夾住玻璃，周邊打矽膠。',ax:'x',src:[['wl',(u,v,a)=>[XI+a/2500*LI,-2.44+u/1000,3*H+.063+(v-75)/1000]],['wh',(u,v,a)=>[XI+a/2500*LI,-2.44+u/1000,3*H+3.05+(v-410)/1000]]],z:[3*H-.3,3*H+3.25],h:4.4},
   th:{cut:-1.8195,k:3,n:'浴室門檻收邊',d:'浴室通往露臺的門下做人造石門檻，內外地坪高低差擋水。',ax:'x',src:[['th',(u,v,a)=>[XI+a/2500*LI,-2.4+(u-300)/1000,3*H+v/1000]]]},
   dr:{cut:-1.8195,k:3,n:'線型截水溝',d:'露臺靠門一側埋一道不鏽鋼線型截水溝，上面是格柵蓋板，溝底用防水砂漿洩水。',ax:'x',src:[['dr',(u,v,a)=>[XI+a/2500*LI,-3.05+(u-300)/1000,3*H+.05+(v-200)/1000]]]}};
-function buildDetails(){const F=[];for(const id in DTD){const D=DTD[id],B=F[D.k]||(F[D.k]={});let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9,P0=[1e9,1e9,1e9],P1=[-1e9,-1e9,-1e9];const seen={},tags=[];
-    for(const[key,map]of D.src)for(const[c,l,a0,a1,L]of DTP[key]){const g=B[c]||(B[c]=new GB()),A=L.map(p=>map(p[0],p[1],a0)),Bn=L.map(p=>map(p[0],p[1],a1)),T=earclip(L);
+function buildDetails(){const F=[];for(const id in DTD){const D=DTD[id],B=D.solo?(F['s_'+id]={}):(F[D.k]||(F[D.k]={}));let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9,P0=[1e9,1e9,1e9],P1=[-1e9,-1e9,-1e9];const seen={},tags=[];
+    for(const[key,map]of D.src)for(const[c,l,a0,a1,L]of dparts(id,key)){const g=B[c]||(B[c]=new GB()),A=L.map(p=>map(p[0],p[1],a0)),Bn=L.map(p=>map(p[0],p[1],a1)),T=earclip(L);
       for(let i=0;i<L.length;i++){const j=(i+1)%L.length;g.p.push(...A[i],...A[j],...Bn[j],...A[i],...Bn[j],...Bn[i]);g.l.push(...A[i],...A[j],...Bn[i],...Bn[j],...A[i],...Bn[i])}
       for(const t of T){g.p.push(...A[t[0]],...A[t[1]],...A[t[2]],...Bn[t[0]],...Bn[t[1]],...Bn[t[2]])}
-      let cu=0,cv=0;for(const p of L){cu+=p[0];cv+=p[1];const q=map(p[0],p[1],0);for(let i=0;i<3;i++){P0[i]=Math.min(P0[i],q[i]);P1[i]=Math.max(P1[i],q[i])}}cu/=L.length;cv/=L.length;
+      let cu=0,cv=0;for(const p of L){cu+=p[0];cv+=p[1];if(l.includes('吊筋'))continue;/* 吊筋不算進大樣尺寸 */const q=map(p[0],p[1],0);for(let i=0;i<3;i++){P0[i]=Math.min(P0[i],q[i]);P1[i]=Math.max(P1[i],q[i])}}cu/=L.length;cv/=L.length;
       const us=L.map(p=>p[0]),vs=L.map(p=>p[1]),ar=(Math.max(...us)-Math.min(...us))*(Math.max(...vs)-Math.min(...vs));if(!seen[l]||seen[l].ar<ar)seen[l]={ar,p:map(cu,cv,Math.max(a0,0))}}
     for(const l in seen)tags.push([seen[l].p,l]);const X=D.ax==='x',hz=X?1:0,W=Math.round((P1[hz]-P0[hz])*1000),Ht=Math.round((P1[2]-P0[2])*1000),c=[(P0[0]+P1[0])/2,(P0[1]+P1[1])/2,(P0[2]+P1[2])/2],m=Math.max(W,Ht)/1000,e=Math.max(.03,m*.08);
     const near=X?P0[0]:P0[1],pt=(h,z)=>X?[near,h,z]:[h,near,z],an=D.src[0][1]((u0=0,DTP[D.src[0][0]][0][4][0][0]),DTP[D.src[0][0]][0][4][0][1],1200);
@@ -565,16 +583,21 @@ function buildDetails(){const F=[];for(const id in DTD){const D=DTD[id],B=F[D.k]
     const add=(k,zc,A)=>{const g=F[k].bd||(F[k].bd=new GB()),m=F[k].mt||(F[k].mt=new GB()),zs=(k+1)*H-.25,zm=zc+.075;
       for(const r of rdiff(A,HOLE)){g.box(r.x0,r.y0,zc,r.x1,r.y1,zc+.009);for(let x=Math.ceil(r.x0/.9+.01)*.9;x<r.x1-.01;x+=.9)g.seg([x,r.y0,zc-.001],[x,r.y1,zc-.001]);
         if(r.x1-r.x0<.25||r.y1-r.y0<.25)continue;
-        /* 副架（帽型）沿 y */for(let x=r.x0+.1;x<r.x1-.03;x+=.4)m.box(x-.025,r.y0+.02,zc+.009,x+.025,r.y1-.02,zc+.028);
-        /* 主架（C 形槽鐵）沿 x＋吊筋 */const ys=[];for(let y=r.y0+.2;y<r.y1-.05;y+=1.2)ys.push(y);if(r.y1-ys[ys.length-1]>.7)ys.push(r.y1-.2);
-        for(const y of ys){m.box(r.x0+.02,y-.006,zc+.028,r.x1-.02,y+.006,zc+.066);for(let x=r.x0+.25;x<r.x1-.05;x+=1.2){m.box(x-.004,y-.004,zc+.066,x+.004,y+.004,zs);m.box(x-.02,y-.012,zc+.03,x+.02,y+.012,zc+.07)}}}
+        /* 副架末端：接窗簾盒／燈槽那一側鎖進 U 型收邊料 */const e0=r.y0===A.y0&&A.fy0!=null,e1=r.y1===A.y1&&A.fy1!=null,f0=e0?A.fy0:r.y0+.02,f1=e1?A.fy1:r.y1-.02;
+        /* 副架（帽型）沿 y，第一支離牆 15 cm */for(let x=r.x0+.15;x<r.x1-.1;x+=.4)m.box(x-.025,f0,zc+.009,x+.025,f1,zc+.028);
+        /* 主架（C 形槽鐵）沿 x＋吊筋；接盒子那側 15 cm 內一定有一支 */const ys=[],ya=e0?A.fy0+.15:r.y0+.2,yb=e1?A.fy1-.15:r.y1-.2;for(let y=ya;y<yb-.05;y+=1.2)ys.push(y);if(yb-ys[ys.length-1]>(e1?.3:.7))ys.push(yb);
+        const xs=[];for(let x=r.x0+.2;x<r.x1-.05;x+=1.2)xs.push(x);if(r.x1-.2-xs[xs.length-1]>.3)xs.push(r.x1-.2);
+        for(const y of ys){m.box(r.x0+.02,y-.006,zc+.028,r.x1-.02,y+.006,zc+.066);for(const x of xs){m.box(x-.004,y-.004,zc+.066,x+.004,y+.004,zs);m.box(x-.02,y-.012,zc+.03,x+.02,y+.012,zc+.07)}}
+        /* 牆邊 L 型收邊料 */if(r.x0===A.x0){m.box(r.x0,r.y0,zc+.009,r.x0+.002,r.y1,zc+.034);m.box(r.x0,r.y0,zc+.009,r.x0+.025,r.y1,zc+.011)}if(r.x1===A.x1){m.box(r.x1-.002,r.y0,zc+.009,r.x1,r.y1,zc+.034);m.box(r.x1-.025,r.y0,zc+.009,r.x1,r.y1,zc+.011)}}
       /* 樓梯口封板：西、南、北三側（東側是牆），外加開口下緣的收邊條 */const t=.012,b=F[k].bd,a2=F[k].al||(F[k].al=new GB());
       b.box(HOLE.x0-t,HOLE.y0-t,zc,HOLE.x0,HOLE.y1+t,zs);b.box(HOLE.x0,HOLE.y0-t,zc,HOLE.x1,HOLE.y0,zs);b.box(HOLE.x0,HOLE.y1,zc,HOLE.x1,HOLE.y1+t,zs);
       a2.box(HOLE.x0-t-.01,HOLE.y0-t-.01,zc-.012,HOLE.x0+.002,HOLE.y1+t+.01,zc);a2.box(HOLE.x0,HOLE.y0-t-.01,zc-.012,HOLE.x1,HOLE.y0+.002,zc);a2.box(HOLE.x0,HOLE.y1-.002,zc-.012,HOLE.x1,HOLE.y1+t+.01,zc)};
-    {const us=[].concat(...DTP.gd.map(p=>p[4].map(q=>q[0]))),y0=-4.95+Math.min(...us)/1000,y1=-4.95+Math.max(...us)/1000,g=F[0].cn||(F[0].cn=new GB());g.box(-1.95,y0-.7,-.25,1.95,y0,0);if(y1<-4.5)g.box(-1.95,y1,-.25,1.95,-4.5,0)}add(1,H+2.6,{x0:-1.95,x1:1.95,y0:-3.2,y1:2.55});add(2,Z0+2.4,{x0:-1.95,x1:1.95,y0:-2.15,y1:3.45});
+    {const us=[].concat(...DTP.gd.map(p=>p[4].map(q=>q[0]))),y0=-4.95+Math.min(...us)/1000,y1=-4.95+Math.max(...us)/1000,g=F[0].cn||(F[0].cn=new GB());g.box(-1.95,y0-.7,-.25,1.95,y0,0);if(y1<-4.5)g.box(-1.95,y1,-.25,1.95,-4.5,0)}add(1,H+2.6,{x0:-1.95,x1:1.95,y0:-3.2,y1:3.016,fy1:3.024});add(2,Z0+2.4,{x0:-1.95,x1:1.95,y0:-2.736,y1:3.936,fy0:-2.744,fy1:3.944});
     const gl=DTP.wl.find(p=>p[0]==='gg')[4],gu=gl.map(p=>p[0]),g2=F[3].gg||(F[3].gg=new GB());g2.box(XI,-2.44+Math.min(...gu)/1000,3*H+.063+(410-75)/1000,1.95,-2.44+Math.max(...gu)/1000,3*H+3.05-.41+.001)}
   return F}
-if(R){const F=buildDetails(),MM={cn:M.cn,fu:M.fu,wd:M.wd,bd:M.bd,mt:M.mt,mo:M.mo,tl:M.tl,st:M.st,al:M.al,dk:M.dk,wf:M.wf,gg:M.gl};G.dt=[];for(let k=0;k<NF;k++){const o=new T3.Group();if(F[k])for(const c in F[k])o.add(F[k][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});G.bldg.add(o);G.dt.push(o)}}
+if(R){const F=buildDetails(),MM={cn:M.cn,fu:M.fu,wd:M.wd,bd:M.bd,mt:M.mt,mo:M.mo,tl:M.tl,st:M.st,al:M.al,dk:M.dk,wf:M.wf,gg:M.gl,wpf:M.hiF};G.dt=[];for(let k=0;k<NF;k++){const o=new T3.Group();if(F[k])for(const c in F[k])o.add(F[k][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});G.bldg.add(o);G.dt.push(o)}
+  G.solo={};for(const key of Object.keys(F))if(key.startsWith('s_')){const o=new T3.Group();for(const c in F[key])o.add(F[key][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});o.visible=false;G.bldg.add(o);G.solo[key.slice(2)]=o}
+  {const z2=Z0+2.4,z1=H+2.6;FOC.cb.tags.push([[XI+.03,-2.594,z2+.047],'主架＋吊筋：離窗簾盒 15 cm 內'],[[-1.795,-2.66,z2+.028],'副架（帽型）末端鎖進 U 型料']);FOC.cv.tags.push([[X0+.03,2.874,z1+.047],'主架＋吊筋：離燈槽 15 cm 內'],[[-1.8,2.94,z1+.028],'副架（帽型）末端鎖進 U 型料']);FOC.lc.tags.push([[XI+.03,3.794,z2+.047],'主架＋吊筋：離燈槽 15 cm 內'],[[-1.795,3.86,z2+.028],'副架（帽型）末端鎖進 U 型料'])}}
 Object.assign(FOC,{
   win:{k:1,node:1,n:'鋁窗（上固定下推開）',d:'整樘鋁窗：上段固定、下段往外推開，把手在右側，玻璃是 6+6 膠合。每一支鋁料都是照實際斷面建的。這張是從室內看的立面。',a:[-BX,-2.215,H+1.4],t:[-1.95,-2.215,H+1.35],h:3.7,az:Math.PI/2,el:0,c:[-1.85,0],dp:.4,z:[H-.3,2*H+.002],
     tags:[[[-2.02,-2.2,H+2.35],'上段固定窗'],[[-2.02,-2.4,H+1.1],'下段推開窗扇'],[[-1.99,-1.695,H+1.0],'把手'],[[-2.0,-2.79,H+1.7],'鋁框（粉體塗裝）'],[[-2.02,-2.0,H+.6],'6+6 膠合玻璃']],
@@ -583,7 +606,7 @@ Object.assign(FOC,{
     tags:[[[.2,-1.105,2.3],'花崗石板'],[[-.27,-.95,1.6],'不鏽鋼立柱'],[[.2,-1.105,.92],'板縫（背後是橫料與掛件）'],[[.8,-.9,2.6],'清水模牆']],
     dims:[[[-.4,-1.16,.02],[-.4,-1.16,2.72],'三片共高 2700'],[[-.29,-1.16,-.1],[.49,-1.16,-.1],'寬 780']]},
   cf:{k:1,node:1,n:'天花骨架與樓梯口',d:'天花板不是直接貼在樓板上：吊筋從樓板垂下來吊住主架，主架下面掛副架，矽酸鈣板鎖在副架上。樓梯穿過的開口四周用立板封到樓板底。',a:[-.6,.6,H+2.75],t:[-.4,.75,H+2.8],h:2.6,az:-Math.PI/2,el:0,c:[-1.946,0],dp:2.2,z:[H+2.3,2*H+.002],
-    tags:[[[-1.7,1.4,H+2.85],'吊筋 @1200'],[[-1.2,1.0,H+2.65],'主架（C 形槽鐵）@1200'],[[-1.85,.35,H+2.62],'副架（帽型）@400'],[[-1.2,2.2,H+2.605],'矽酸鈣板 9 mm'],[[.19,.75,H+2.85],'樓梯口封板'],[[.19,-.36,H+2.594],'開口收邊條']],
+    tags:[[[-1.75,1.8,H+2.85],'吊筋 @1200'],[[-1.2,.6,H+2.647],'主架（C 形槽鐵）@1200'],[[-1.8,.35,H+2.62],'副架（帽型）@400'],[[-1.2,2.2,H+2.605],'矽酸鈣板 9 mm'],[[.19,.75,H+2.85],'樓梯口封板'],[[.19,-.36,H+2.594],'開口收邊條']],
     dims:[[[-1.946,2.75,H+2.6],[-1.946,2.75,2*H-.25],'天花到樓板 450']]},
   hook:{k:3,node:1,n:'掛衣鉤',d:'浴室牆上的不鏽鋼掛衣鉤，鎖在木心板上，周邊打矽膠防水。這張是側面看的剖面。',a:[1.9,.37,3*H+1.47],t:[1.88,.37,3*H+1.47],h:1.25,az:0,el:0,c:[0,.369],dp:.8,z:[3*H+.75,3*H+2.2],
     tags:[[[1.9,.37,3*H+1.47],'不鏽鋼掛衣鉤'],[[1.941,.37,3*H+1.6],'木心板貼面'],[[1.929,.37,3*H+1.385],'矽膠'],[[2.02,.37,3*H+1.75],'清水模牆']],dims:[[[1.868,.369,3*H+1.25],[1.95,.369,3*H+1.25],'出牆 82'],[[1.85,.369,3*H+1.3],[1.85,.369,3*H+1.64],'高 340']]}});
@@ -684,7 +707,7 @@ function pose(dt){if(!R)return;const s=S.step;S.e=RM?S.eT:lerp(S.e,S.eT,clamp(dt
   for(const o of G.fo){const{t,st,fm,lm}=o.userData;let v=s===7?st<=sg:st===3||st===5||st===6;if(s===3&&st===5)v=S.hl===t;if(s===3&&!S.placed)v=false;if(s===6&&st===5)v=t==='c4';if(s===7&&st===0&&sg>1)v=false;o.visible=v;
     const on=hi&&S.hl===t;o.children.forEach(c=>c.material=c.isMesh?(on?(st===5?M.hiF:M.tealF):fm):(on?M.teal:lm))}
   G.beams.visible=floor;G.duct.visible=s===6||(s===7&&sg>=2);
-  const fo=(s===0||s===8)&&S.fo;M.f.color.setHex(fo&&FOC[S.fo].node?0xdcdad4:0xffffff);if(G.car)G.car.visible=S.fo!=='ws';if(G.fdim)G.fdim.visible=!!fo;if(G.fine)for(const c of G.fine)c.visible=!!fo;{const f=fo?FOC[S.fo]:null,zr=f?focZ(f):null,on=j=>!zr||(f.node?j===f.k||(f.k===NF-1&&j===NF):(j*H<zr[1]-.2&&(j+1)*H>zr[0]+.4));G.wa.forEach((o,j)=>o.visible=on(j));if(G.dt)G.dt.forEach((o,j)=>o.visible=(s===0||s===8)&&on(j));G.st.forEach((o,j)=>o.visible=!zr||(f.node?j===f.k||j===f.k+1:(j*H>zr[0]&&j*H-.25<zr[1])))}
+  const fo=(s===0||s===8)&&S.fo;M.f.color.setHex(fo&&FOC[S.fo].node?0xdcdad4:0xffffff);if(G.car)G.car.visible=S.fo!=='ws';if(G.solo)for(const id in G.solo)G.solo[id].visible=S.fo===id;if(G.fdim)G.fdim.visible=!!fo;if(G.fine)for(const c of G.fine)c.visible=!!fo;{const f=fo?FOC[S.fo]:null,zr=f?focZ(f):null,on=j=>!zr||(f.node?j===f.k||(f.k===NF-1&&j===NF):(j*H<zr[1]-.2&&(j+1)*H>zr[0]+.4));G.wa.forEach((o,j)=>o.visible=on(j));if(G.dt)G.dt.forEach((o,j)=>o.visible=(s===0||s===8)&&on(j));G.st.forEach((o,j)=>o.visible=!zr||(f.node?j===f.k||j===f.k+1:(j*H>zr[0]&&j*H-.25<zr[1])))}
   if(fo){if(G.trees)G.trees.visible=false;if(G.nb)G.nb.visible=false;G.grid.visible=false;setClip(3,focPlanes(),S.fo)}else setClip(floor?(s===6?2:1):0)}
 
 /* ---------- 標籤與引出線 ---------- */
@@ -701,7 +724,7 @@ function updPins(){if(!R)return;{let hr=null;{const c=$('#card');if(c.classList.
       e.style.left=x+'px';e.style.top=y+'px'}}
   if(!LBL.length){ldr.innerHTML='';return}
   const e=ease(S.e)*(S.step===2?1.2:0),P=LBL.map(l=>{let q;if(l.w)q=l.p;else if(l.dim)q=sw(l.p);else{const w=dirW(l.ex||[0,0,0]),b=sw(l.p);q=[b[0]+w[0]*e,b[1]+w[1]*e,b[2]+w[2]*e]}const[x,y]=scr(q);return{l,x,y}});
-  const mob=innerWidth<=700,T=P.filter(q=>!q.l.dim),colR=Math.min(innerWidth-(mob?120:190),Math.max(...T.map(q=>q.x))+(mob?34:70)),gap=mob?20:26;
+  const mob=innerWidth<=700,T=P.filter(q=>!q.l.dim),colR=Math.min(innerWidth-Math.max(mob?120:190,Math.max(0,...T.map(q=>q.l.e.offsetWidth||0))+(mob?8:18)),Math.max(...T.map(q=>q.x))+(mob?34:70))/* 最長的標籤也要整個留在畫面內 */,gap=mob?20:26;
   T.sort((a,b)=>a.y-b.y);let lastB=-1e9;for(const q of T){const hh=(q.l.e.offsetHeight||gap-4)/2;q.hh=hh;q.ty=Math.max(q.y,lastB+hh+3);lastB=q.ty+hh}{const cr=$('#card').getBoundingClientRect(),lim=(mob?cr.top:innerHeight)-6,ov=lastB-lim;if(T.length&&ov>0){const sh=Math.min(ov,Math.max(0,T[0].ty-T[0].hh-(mob?100:64)));for(const q of T)q.ty-=sh}}
   let d='',dots='';for(const q of T){q.l.e.style.left=colR+'px';q.l.e.style.top=q.ty+'px';d+=`M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${(colR-26).toFixed(1)} ${q.ty.toFixed(1)}L${(colR-4).toFixed(1)} ${q.ty.toFixed(1)}`;dots+=`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="2.2"/>`}
   {const cr=$('#card').getBoundingClientRect(),occ=T.map(q=>[colR-2,q.ty-q.hh-2,colR+(q.l.e.offsetWidth||80)+2,q.ty+q.hh+2]);for(const q of P.filter(q=>q.l.dim)){const w=(q.l.e.offsetWidth||60)/2,hh=(q.l.e.offsetHeight||20)/2,hit=y=>occ.some(r=>q.x+w>r[0]&&q.x-w<r[2]&&y+hh>r[1]&&y-hh<r[3]);let y=q.y;for(let i=1;i<7&&hit(y);i++)y=q.y+(i%2?-1:1)*Math.ceil(i/2)*(2*hh+3);q.y=y;occ.push([q.x-w-2,y-hh-2,q.x+w+2,y+hh+2]);q.l.e.style.left=q.x+'px';q.l.e.style.top=q.y+'px';q.l.e.style.visibility=q.x-w<2||q.x+w>innerWidth-2||q.y<50||(q.x+w>cr.left&&q.x-w<cr.right&&q.y+10>cr.top&&q.y-10<cr.bottom)?'hidden':''}}
@@ -711,8 +734,8 @@ function updPins(){if(!R)return;{let hr=null;{const c=$('#card');if(c.classList.
 {/* 單指／左鍵：旋轉（左右＋上下）；右鍵、Shift＋拖或雙指：平移；滾輪、雙指捏合：縮放 */
  const cv=$('#cv'),pt=new Map();let d=null,two=null;const w2=()=>2*(cam.userData.hh||1)/innerHeight;
  const mid=()=>{const a=[...pt.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,r:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
- const rc=new T3.Raycaster(),nd=new T3.Vector2(),vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
- const pick=e=>{if((S.step!==0&&S.step!==8)||S.fo)return -1;nd.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);rc.setFromCamera(nd,cam);
+ /* three.js 沒載入時（CDN 失敗）不能讓後面的程式停掉 */const rc=R?new T3.Raycaster():null,nd=R?new T3.Vector2():null,vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true};
+ const pick=e=>{if(!R||(S.step!==0&&S.step!==8)||S.fo)return -1;nd.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);rc.setFromCamera(nd,cam);
    for(const h of rc.intersectObjects([...G.st,...G.wa],true)){if(!h.object.isMesh||!vis(h.object))continue;let o=h.object;while(o&&G.st.indexOf(o)<0&&G.wa.indexOf(o)<0)o=o.parent;if(!o)continue;return Math.min(Math.max(G.st.indexOf(o),G.wa.indexOf(o)),NF-1)}return -1};
  cv.addEventListener('contextmenu',e=>e.preventDefault());
  cv.addEventListener('pointerdown',e=>{S.user=true;pt.set(e.pointerId,{x:e.clientX,y:e.clientY});cv.setPointerCapture(e.pointerId);
