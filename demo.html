@@ -1,0 +1,1606 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>模型取代圖說</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a studio monograph pitching a way of working, hushed and exact
+   IDEA an architect's axonometric drawing set: white sheet, hairlines, one ink per sheet, a title block in the corner
+   PICTURE one fictional building drawn live in 3D that is modelled, checked, fixed, cut, counted and staged as you scroll
+   COLOUR white sheet fixed in every theme, ink #151515; sheet inks teal #1f8a84, brick #b8432f, blue #2a55b0; findings as solid black dots
+   TYPE Hanken Grotesk + Noto Sans TC
+   LAYOUT laptop: drawing fills the screen, captions in a left column; phone: drawing pinned to the top half, captions scroll below */
+:root{color-scheme:light;--bg:#ffffff;--ink:#151515;--mute:#5f5f5f;--rule:#dcdcdc;--card:#ffffff;--teal:#1f8a84;--brick:#b8432f;--blue:#2a55b0;--green:#3d7a3a;--band:#17706b;--onband:#ffffff;--ok:#17706b;--ng:#b8432f;--warn:#8a6200;--acc:var(--teal)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.65 "Hanken Grotesk","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:700;line-height:1.12;letter-spacing:-.01em;text-wrap:balance;margin:0 0 14px}
+h1{font-size:clamp(34px,4.1vw,52px)}
+h2{font-size:clamp(25px,2.4vw,32px)}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:inherit}
+.top{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:center;padding:14px max(4vw,16px);border-bottom:1px solid var(--rule);background:#fff}
+.brand{font-weight:700;text-decoration:none}.bsub{color:var(--mute);margin-left:10px;margin-right:auto}
+.top nav{display:flex;gap:4px 20px;flex-wrap:wrap}
+.top nav a{color:var(--mute);text-decoration:none;padding:6px 0}
+.top nav a:hover{color:var(--ink)}
+#story{position:relative}
+.stage{position:sticky;top:0;height:100svh;overflow:hidden;background:#fff}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.pins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;font:500 13px/1.2 "Hanken Grotesk","Noto Sans TC",sans-serif;color:var(--ink);white-space:nowrap;pointer-events:none}
+.pin.lv{background:#fff;padding:2px 6px;border:1px solid var(--rule)}
+button.pin.lv{pointer-events:auto;min-height:28px;cursor:pointer;font-size:13px}
+button.pin.lv.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.pin.dot{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+.pin.sm{width:12px;height:12px}
+.pin.bad{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--ng)}
+.pin.cap{background:#fff;padding:3px 8px;border:1px solid var(--ink)}
+.pin.cap.ng{border-color:var(--ng);color:var(--ng)}
+.pin.cap.ok{border-color:var(--ok);color:var(--ok)}
+.pin.tag{color:var(--mute);background:rgba(255,255,255,.85);padding:1px 4px}
+.nogl{position:absolute;inset:auto 16px 16px auto;max-width:300px;font-size:14px;color:var(--mute)}
+.tb{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100% - 32px);padding:8px 12px;border:1px solid var(--ink);background:#fff;font-size:13px}
+.tb b{font-size:14px}
+.sw{width:14px;height:14px;background:var(--acc);flex:none}
+.rail{position:absolute;top:14px;right:16px;display:flex;flex-wrap:wrap;gap:2px;justify-content:flex-end;max-width:62%}
+.rail button{min-height:36px;padding:4px 9px;border:0;background:transparent;color:var(--mute);font-size:14px}
+.rail button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.steps{position:relative;margin-top:-100svh;pointer-events:none;z-index:1}
+.step{min-height:100svh;display:flex;align-items:center;padding:72px max(4vw,16px)}
+.card{pointer-events:auto;width:clamp(310px,35vw,460px);background:#fff;border:1px solid var(--rule);padding:24px 24px 18px}
+.card.hero{width:clamp(300px,38vw,520px);padding:28px 28px 20px}
+.lead{font-size:17px}
+.note{font-size:14px;color:var(--mute)}
+details.more{margin:8px 0 2px;border-top:1px solid var(--rule)}
+details.more>summary{cursor:pointer;list-style:none;font-size:14px;font-weight:700;color:var(--ink);padding:10px 0 6px;min-height:28px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::before{content:"＋ ";color:var(--mute)}
+details.more[open]>summary::before{content:"－ "}
+details.more.big>summary{font-size:15px}
+.sum{font-size:17px;margin:12px 0 4px}.sum .ok{color:var(--green)}.sum .warn{color:#a66a00}.sum .ng{color:var(--brick)}
+.kick{font-size:14px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.cue{display:inline-flex;align-items:center;min-height:44px;font-weight:500;color:var(--acc)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{background:#f3f3f3}
+button[aria-pressed=true],.seg button.on{background:var(--ink);color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.seg button{min-width:48px;padding:6px 10px}
+.seg.sm{margin:10px 0 0}
+.seg.sm+.seg{margin-top:6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.rules{margin:0 0 10px;padding:10px 12px;background:#f6f6f4;font-size:14px;list-style:none}
+.rules li{padding-left:14px;position:relative}
+.rules li::before{content:"";position:absolute;left:0;top:.7em;width:6px;height:6px;background:var(--acc)}
+.why{margin:0 0 8px;padding-left:18px;font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:12px;margin:16px 0;border-top:1px solid var(--ink);padding-top:12px}
+.figs b{display:block;font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mute)}
+.res{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:15px}
+.res td{padding:7px 4px;border-bottom:1px solid var(--rule);vertical-align:top}
+.res tr:first-child td{border-top:1px solid var(--ink)}
+.res td.v{text-align:right;font-variant-numeric:tabular-nums}
+.res td:first-child{min-width:9em}
+.res td.s{width:4.2em;text-align:right;font-weight:700;white-space:nowrap}
+.ok{color:var(--ok)}.ng{color:var(--ng)}.warn{color:var(--warn)}
+.list{list-style:none;margin:6px 0 10px;padding:0}
+.list button{display:flex;width:100%;align-items:center;gap:10px;border:0;border-bottom:1px solid var(--rule);background:transparent;text-align:left;padding:6px 2px;min-height:40px;font-size:14px}
+.list button.on{background:#f3f3f3}
+.list .d{width:12px;height:12px;border-radius:50%;background:var(--ink);flex:none}
+.list .v{margin-left:auto;white-space:nowrap;color:var(--mute)}
+.plan{display:block;width:100%;height:240px;margin:6px 0 4px}
+.plan .gl{stroke:var(--mute);stroke-width:.8;stroke-dasharray:10 3 2 3}
+.plan .bub{fill:#fff;stroke:var(--ink);stroke-width:1}
+.plan text{font:13px "Hanken Grotesk","Noto Sans TC",sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.plan .pc{fill:var(--ink)}
+.plan .hi{fill:var(--acc)}
+.plan .mg{fill:#fff;stroke:var(--teal);stroke-width:1.4}.plan .od{fill:none;stroke:#fff;stroke-width:1.4;stroke-dasharray:3 2}.plan .ld{stroke:var(--teal);stroke-width:1.2;fill:none}.plan .at{fill:var(--teal);font-weight:700;font-size:12px;paint-order:stroke;stroke:#fff;stroke-width:4px}.plan .ht{fill:var(--teal)}.plan .mx{fill:none;stroke:var(--teal);stroke-width:1.3;stroke-dasharray:4 3}.plan .mo{fill:#fff;stroke:var(--teal);stroke-width:1.4}.plan .tl{stroke:var(--teal);stroke-width:1.2;fill:none}.plan .tb{stroke:var(--teal);stroke-width:3;stroke-dasharray:8 4;fill:none}.plan .dm2{font-size:10px;fill:var(--ink)}
+.plan .ln{stroke:var(--ink);stroke-width:1;fill:none}
+.plan .th{stroke:var(--ink);stroke-width:.6;fill:none}
+.plan .s0{fill:#fff;stroke:var(--ink);stroke-width:.8}.plan .s1{fill:color-mix(in srgb,var(--brick) 22%,#fff);stroke:var(--ink);stroke-width:.6}.plan .s2{fill:color-mix(in srgb,var(--brick) 40%,#fff);stroke:var(--ink);stroke-width:.6}.plan .s3{fill:#e9e9e9;stroke:var(--ink);stroke-width:.6}.plan .vd{fill:#fff;stroke:var(--ink);stroke-width:.6;stroke-dasharray:3 2}.plan .bm{fill:none;stroke:var(--ink);stroke-width:.6;stroke-dasharray:5 2}.plan .bm2{fill:none;stroke:var(--brick);stroke-width:.9;stroke-dasharray:5 2}.plan .bt{font-weight:700;font-size:12px}.plan .bs{font-size:11px;fill:var(--mute)}.plan .w{fill:var(--ink)}
+.dz{display:block;margin-top:6px;font:inherit;font-size:13px;font-weight:700;padding:4px 10px;min-height:32px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.dz[aria-pressed=true]{background:var(--ink);color:#fff}
+.pins .ldr{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.pins .ldr path{fill:none;stroke:var(--ink);stroke-width:.8}
+.pin.dl{font-size:12px;color:var(--ink);background:rgba(255,255,255,.92);padding:1px 4px}.pin.dm{font-size:12px}
+.plan .rp{stroke:var(--ink);stroke-width:1;fill:none;stroke-dasharray:4 3}
+.lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:6px 0 10px}.lg i{display:inline-block;width:14px;height:14px;margin-right:5px;vertical-align:-2px}
+.at{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 10px}.at td{padding:4px 4px;border-bottom:1px solid var(--rule)}.at td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.at tr.tot td{font-weight:700;border-top:1px solid var(--ink)}
+.chart{display:block;width:100%;height:190px;margin:4px 0 8px}
+.chart text{font:13px "Hanken Grotesk","Noto Sans TC",sans-serif;fill:var(--ink)}
+.chart .ax{stroke:var(--ink);stroke-width:1}
+.chart .gr{stroke:var(--rule);stroke-width:1}
+.chart .cv{stroke:var(--acc);stroke-width:2;fill:none}
+.chart .mx{stroke:var(--mute);stroke-dasharray:4 3}
+.cap2{font-size:13px;color:var(--mute);margin-bottom:10px}
+.qt{width:100%;border-collapse:collapse;margin:8px 0 10px;font-size:15px}
+.qt th{text-align:left;font-weight:500;font-size:13px;color:var(--mute);border-bottom:1px solid var(--ink);padding:6px 4px}
+.qt td{padding:6px 4px;border-bottom:1px solid var(--rule)}
+.qt td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qt th.n{text-align:right}
+.qt tr.tot td{font-weight:700;border-bottom:1px solid var(--ink)}
+.phl{display:flex;justify-content:space-between;gap:12px;font-weight:700;margin-top:14px}
+.phl span:last-child{color:var(--mute);font-weight:400;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--acc);border:2px solid #fff;margin-top:-10px}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid #fff}
+.ticks{display:flex;justify-content:space-between;padding:0 7px;font-size:13px;color:var(--mute);margin-top:-6px}
+.callout{border-left:3px solid var(--acc);padding:4px 0 4px 12px;font-size:15px}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px);background:#fff}
+.wrap{max-width:1240px;margin:0 auto}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,4vw,64px);align-items:start}
+.cmp{width:100%;border-collapse:collapse}
+.cmp th{text-align:left;font-weight:500;font-size:14px;color:var(--mute);padding:10px 12px 10px 0;border-bottom:1px solid var(--ink)}
+.cmp td{padding:14px 12px 14px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+.cmp td:first-child{font-weight:700}
+.cmp td.hl{color:var(--teal)}
+.flow{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:20px}
+.flow li{position:relative;padding-top:30px}
+.flow li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--ink)}
+.flow li::after{content:"";position:absolute;left:22px;right:-12px;top:13px;border-top:1px dashed var(--ink)}
+.flow li:last-child::after{display:none}
+.flow p{font-size:15px;color:var(--mute)}
+.cta{background:var(--band);color:var(--onband)}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:end;justify-content:space-between}
+.cta p{max-width:36em}
+.cta a.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;background:#fff;color:var(--band);text-decoration:none;font-weight:700}
+footer{padding:32px max(5vw,16px) 48px;border-top:1px solid var(--rule);font-size:14px;color:var(--mute);background:#fff}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:space-between}
+footer b{color:var(--ink)}
+.nw{white-space:nowrap}
+@media(max-width:899px){.split{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.flow li{padding:0 0 4px 30px}.flow li::before{top:6px}.flow li::after{left:6px;top:24px;bottom:-18px;right:auto;border-top:0;border-left:1px dashed var(--ink)}}
+@media(max-width:699px){
+.stage{height:50svh;z-index:2;border-bottom:1px solid var(--rule)}
+.rail{display:none}
+.tb{right:8px;bottom:8px;padding:4px 8px;gap:6px}
+.tb span:last-child{display:none}
+.steps{margin-top:0}
+.step{min-height:75svh;padding:24px 16px 56px;align-items:flex-start}
+.card,.card.hero{width:100%}
+.card{padding:20px 16px 16px}
+.cmp thead{display:none}
+.cmp tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}
+.cmp td{border:0;padding:3px 0}
+.cmp td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);font-weight:400}
+.cmp td:first-child::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <a class="brand" href="index.html" title="回 BEAI 主頁">← BEAI 智慧建築</a><span class="bsub">模型取代圖說</span>
+  <nav aria-label="頁面"><a href="#s-mep">檢討</a><a href="#results">成果</a><a href="#code">法規</a><a href="#compare">對照</a><a href="#flow">流程</a><a href="#contact">聯絡</a></nav>
+</header>
+
+<section id="story" aria-label="從建模到展示">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="示範建築 3D 模型，可拖曳旋轉"></canvas>
+    <div class="pins" id="pins"></div>
+    <p class="nogl" id="nogl" hidden>這個瀏覽器無法顯示 3D 模型，文字與數字仍可閱讀。</p>
+    <nav class="rail" id="rail" aria-label="章節"></nav>
+    <div class="tb"><i class="sw"></i><b id="tbn">封面</b><span>示範建築・RC 造・地下 2 層 地上 6 層</span></div>
+  </div>
+
+  <div class="steps">
+    <article class="step" id="s-hero" data-ch="hero"><div class="card hero">
+      <h1>一個模型，<br>取代整套平面圖說</h1>
+      <p class="lead">Revit 建模型，AI 做檢討、出圖、算量與施工模擬。不只找碰撞，還會比較解法，再改回模型。</p>
+      <p class="note">畫面上是用程式即時生成的虛構示範建築，可以左右拖曳旋轉。</p>
+      <a class="cue" href="#s-model">往下看：從建模到展示 ↓</a>
+    </div></article>
+
+    <article class="step" id="s-model" data-ch="model"><div class="card">
+      <h2>整棟先建成模型，<br>圖說只是副產品</h2>
+      <p>每個元件都帶著尺寸、材料與樓層，不是圖上的一條線。後面的檢討全部從這裡算出來。</p>
+      <div class="figs" id="mFigs"></div>
+      <div class="row"><button id="bExp" aria-pressed="true">組回整棟</button></div>
+    </div></article>
+
+    <article class="step" id="s-design" data-ch="design"><div class="card">
+      <p class="kick">建築設計</p>
+      <h2>改一個參數，<br>整面立面跟著重算</h2>
+      <p>立面由前到後四層：框架、鰭板、玻璃、退縮迴廊。鰭板角度由同一條函數算出，面積跟著模型更新。</p>
+      <details class="more"><summary>看各層面積與設計細節</summary>
+        <table class="at" id="areaT"></table>
+        <ul class="why"><li><b>基座 1F–2F</b>：柱距 8 m、深 0.9 m 的雙層高框架，後面是退縮 3.7 m 的迴廊，形成「框架－柱廊－玻璃」三道層次</li><li id="finTxt"></li><li><b>頂部 6F</b>：玻璃退後 1.5 m 成通長迴廊，屋頂板外挑形成深陰影線收頭</li><li><b>樓梯塔</b>：西南角實牆陶板、0.45 m 橫向分割，西側一道垂直採光縫，升出屋頂兼作屋頂出入口</li><li>東西向外加陶棍遮陽，西側南密北疏、東側相反，擋掉低角度日照</li><li>屋頂以 2.4 m 高的透空鰭板圍出設備遮牆，收齊天際線</li><li>核心筒居中；車道由東側框架之間進出，與人行動線分開</li></ul>
+        <p class="note"><b>細部做法</b>：屋頂與露臺依「結構版＋防水層＋5 cm 隔熱板＋8–20 cm 洩水混凝土」，往落水頭 1/100 洩水；雨水管藏在柱包覆內，向下接筏基滯洪池。迴廊、框架橫梁、6F 屋頂板等外凹平頂都留滴水線；6F 迴廊門口設線型截水溝；屋頂門檻高 20 cm 並加雨庇；屋頂設備放在 15 cm 混凝土基礎座上；女兒牆內每 6 m 一個吊籠固定座，供外牆清洗；露臺喬木槽覆土 1.0 m、灌木槽 0.6 m。</p>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-sun" data-ch="sun"><div class="card">
+      <p class="kick">日照與遮陽</p>
+      <h2>AI 幫你試了 <span id="hSun">675</span> 組遮陽</h2>
+      <p>用臺北真實的太陽位置算陰影。AI 試算數百組鰭板參數，挑出夏天擋得多、冬天擋得少的一組。</p>
+      <div class="seg" id="sunD" aria-label="日期"></div>
+      <label class="phl" for="sunH"><span id="sunT"></span><span id="sunP"></span></label>
+      <input type="range" id="sunH" min="7" max="17" step="0.016666" value="10">
+      <div class="row"><button id="bDay" aria-pressed="false">播放一天</button></div>
+      <table class="res" id="sunRes"></table>
+      <div class="row"><button id="bOpt">AI 最佳化鰭板</button><button id="bOptR" hidden>還原原設計</button></div>
+      <table class="res" id="optRes"></table>
+      <details class="more"><summary>看計算方法</summary>
+        <p class="note">太陽位置以天文公式計算（北緯 25.03°、東經 121.56°）。遮陽率計入 3F–5F 南向的垂直鰭板與水平遮陽板，以立面受照強度加權；最佳化目標為「夏季遮陽率 − 冬季遮陽率 − 材料懲罰」；夏季取 4–10 月、冬季取 12–2 月的 8–17 時。日照時數以模型與鄰房量體做光線追蹤。</p>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-struct" data-ch="struct"><div class="card">
+      <p class="kick">結構檢討</p>
+      <h2>每支柱、每根梁，<br>都幫你驗算過</h2>
+      <p>載重一路傳到每支柱，算出需求與容量比（D/C）。顏色越深越吃緊。</p>
+      <div class="lg" id="scLg"></div>
+      <table class="res" id="scRes"></table>
+      <details class="more"><summary>看載重與材料假設</summary>
+        <p class="note">載重與材料為假設值：靜載重 9.1 kPa（含樓板、梁、裝修、隔間），活載重辦公 2.94 kPa、停車 4.0 kPa、屋頂 1.96 kPa；f'c 34.3 MPa、fy 412 MPa；柱主筋比 1.5%、梁 6-D25。這是初步估算，正式設計需由結構技師整體分析與簽證。</p>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-mep" data-ch="mep"><div class="card">
+      <p class="kick">檢討一・機電整合</p>
+      <h2><span id="hMep">23</span> 處管線衝突，<br>開工前就找到</h2>
+      <p>四個系統擠在 2F 天花內。管線往下移，碰撞沒了，天花卻低於業主要求。</p>
+      <div class="seg" id="mepB" aria-label="方案"></div>
+      <ul class="why" id="mepWhy"></ul>
+      <table class="res" id="mepRes"></table>
+      <details class="more"><summary>看檢討規則與衝突清單</summary>
+        <ul class="rules"><li>天花淨高 ≥ 2.80 m（業主需求），從地坪完成面量起（結構面＋5 cm），天花內預留 10 cm</li><li>排水管坡度 1%，只能往下游走</li><li>梁開孔：孔徑 ≤ 梁深 1/3、在梁深中間 1/3、距柱面 ≥ 2 倍梁深</li></ul>
+        <ul class="list" id="mepList"></ul>
+        <p class="note">梁開孔位置須經結構技師確認。點清單可以放大到該處。</p>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-interior" data-ch="interior"><div class="card">
+      <p class="kick">室內設計</p>
+      <h2>天花上 <span id="hIn">112</span> 處打架，<br>出圖前就排開</h2>
+      <p>燈具、撒水頭、出風口放進同一個 60 cm 模矩錯開排，同時檢查照度與撒水範圍。</p>
+      <table class="res" id="inRes"></table>
+      <details class="more"><summary>看計算方法</summary>
+        <p class="note">照度以流明法估算：600×600 LED 平板燈 4,800 lm、利用係數 0.6、維護係數 0.8；一般辦公照度以 500 lx 為目標。</p>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-ramp" data-ch="ramp"><div class="card">
+      <p class="kick">檢討二・車道法規</p>
+      <h2 id="rampH1">車道淨高差 <span id="hRamp">27</span> cm，<br>不動結構就解決</h2><h2 id="rampH2" hidden>地下二層也接得到，<br>梁下淨高 <span id="hRamp2">2.23</span> m</h2>
+      <p id="rampP">1:6 直坡剛好合格，經過 5 軸梁下方時淨高卻不足。畫面是車道中心線的縱剖面。</p>
+      <div class="seg sm" id="rampS" aria-label="路段"></div>
+      <div class="seg" id="rampB" aria-label="方案"></div>
+      <ul class="why" id="rampWhy"></ul>
+      <table class="res" id="rampRes"></table>
+      <details class="more"><summary>看法規依據</summary>
+        <ul class="rules"><li>建築技術規則建築設計施工編第 61 條：坡度 ≤ 1:6，雙車道寬 ≥ 5.5 m</li><li>第 62 條：停車空間樓層淨高 ≥ 2.1 m，車道比照檢討</li><li>坡度轉折法規沒有規定，建議加緩坡避免底盤擦撞</li><li>第 61 條：服務車位未達 50 輛的車道得為單車道（≥ 3.5 m）；B1→B2 上下端設號誌管制</li><li>B2 東側停車、西側機電與筏基滯洪池；設備由 1F、B1 對齊的 3×3 m 吊裝口吊入</li></ul>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-green" data-ch="green"><div class="card">
+      <p class="kick">綠化與雨水</p>
+      <h2>綠化、保水、滯洪，<br>送審前先算好</h2>
+      <p>綠化、保水與滯洪都用模型裡的面積與體積計算，滯洪池設在筏基內。</p>
+      <table class="res" id="grRes"></table>
+      <details class="more"><summary>看植栽固碳明細與假設</summary>
+        <ul class="why" id="grPl"></ul>
+        <p class="note">保水以綠地與透水鋪面面積簡化估算；生態綠化優待係數取 0.8。使用分區可在下方法規區塊切換，基準值會一起更新。</p>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-draw" data-ch="draw"><div class="card">
+      <h2>改模型，<br>平面圖自己更新</h2>
+      <p>選一個樓層，模型立即剖切，平面圖跟著產生。前面選的車道方案也會反映在圖上。</p>
+      <div class="seg" id="lvB" aria-label="樓層"></div>
+      <svg class="plan" id="plan" role="img" aria-label="由模型剖切的樓層平面"></svg>
+      <p class="cap2" id="planCap"></p>
+      <div class="row"><button id="bCol" aria-pressed="false">把 4-B 柱放大為 100 cm</button></div>
+      <p class="note" id="colNote"></p>
+    </div></article>
+
+    <article class="step" id="s-body" data-ch="body"><div class="card">
+      <p class="kick">軀體圖・退裝修</p>
+      <h2>完成面要齊平，<br>結構先退 5～25 cm</h2>
+      <p>地坪材料厚度不同，結構版就要降版或增築。模型把每種裝修厚度算回結構，直接產出軀體圖。</p>
+      <div class="seg" id="bdB" aria-label="樓層"></div>
+      <svg class="plan" id="bodyP" role="img" aria-label="軀體圖（見下）"></svg>
+      <p class="cap2" id="bodyCap"></p>
+      <p class="note">點各項的「看局部大樣」，畫面會拉近到那個交界；構造層次依實務詳圖建模。</p>
+      <div class="row"><button id="bdBack" hidden>回到整棟剖面</button></div>
+      <table class="res" id="bodyRes"></table>
+      <details class="more"><summary>看裝修厚度表與軀體圖說明</summary>
+        <table class="at" id="finT"></table>
+        <p class="note"><b>軀體圖</b>是結構體施工用的圖。地坪、牆面、外牆與景觀的裝修厚度先扣掉，再定出版、梁的高程與開口。<b>見下</b>是站在該層往下看，標版頂與梁頂；<b>見上</b>是往上看，標版底與梁底。版標籤「S1a −10」代表版號 S1a、版頂在該層完成面下 10 cm。</p>
+        <p class="note" style="margin-top:8px"><b>實際案子裡，模型套疊才看得到的介面問題</b></p>
+        <ul class="why">
+          <li>捲門撞小梁：捲門高 3.3 m，小梁下只剩 1.94 m。小梁改轉向，捲門改 3.05 m。</li>
+          <li>樓梯淨寬：上方的梁讓扶手內移，淨寬只剩 103 cm（法規 120 cm）。側梁改扁梁，上下層牆面對齊。</li>
+          <li>車道完成面：景觀圖與建築圖的高程差 8 cm。以景觀完成面為準，結構退裝修。</li>
+          <li>水箱四周：規範要求離柱 45 cm，算進裝修後不夠。改留 55 cm。</li>
+          <li>退裝修後淨高被壓縮：車道入口捲門依實際淨高調整尺寸。</li>
+        </ul>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-qty" data-ch="qty"><div class="card">
+      <h2>數量不用再量圖，<br>元件直接統計</h2>
+      <p>混凝土、模板、開挖與連續壁由元件幾何統計，不用回頭量圖。</p>
+      <div class="seg" id="qB" aria-label="樓層"></div>
+      <table class="qt"><thead><tr><th>項目</th><th class="n">數量</th><th>單位</th></tr></thead><tbody id="qBody"></tbody></table>
+      <details class="more"><summary>說明</summary>
+        <p class="note">數字由示範模型即時計算，只作示意。</p>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-temp" data-ch="temp"><div class="card">
+      <h2>施工順序，<br>先在模型裡演一遍</h2>
+      <p>圍籬、連續壁、支撐開挖、筏基到拆撐，12 個階段依序排進模型，作業空間與先後順序事先確認。</p>
+      <label class="phl" for="ph"><span id="phN"></span><span id="phI"></span></label>
+      <input type="range" id="ph" min="1" max="12" step="1" value="1">
+      <div class="row"><button id="bPlay" aria-pressed="false">自動播放施工順序</button></div>
+      <div class="ticks" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+      <p id="phT" style="margin-top:12px"></p>
+      <p class="callout" id="crN"></p>
+      <details class="more"><summary>為什麼選連續壁＋順打</summary>
+        <table class="res"><tr><td>擋土</td><td class="v">連續壁 80 cm</td></tr><tr><td>開挖</td><td class="v">順打＋兩層支撐</td></tr></table>
+        <ul class="rules"><li>臺北市基礎開挖安全措施管理作業要點：開挖深度範圍內有鄰房、開挖 ≥ 8 m，應採連續壁；本案開挖 10.6 m</li>
+          <li>連續壁是擋土牆，不等於逆打：順打用水平支撐撐住連續壁，逆打改用地下室樓板當支撐</li>
+          <li>逆打要在每根柱位先打基樁、插逆打鋼柱，地下樓板留出土口、在板下取土，通風照明另計，成本高</li>
+          <li>本案地下 2 層、地上 6 層 RC：逆打省下的工期有限，柱也得改成鋼骨；順打兩層支撐即可控制變位</li>
+          <li>改用逆打的時機：地下 4 層以上、鄰近捷運或古蹟等變位要求嚴格、或地上工期非常緊</li></ul>
+      </details>
+    </div></article>
+
+    <article class="step" id="s-show" data-ch="show"><div class="card">
+      <h2>開會不用翻圖，<br>直接轉給業主看</h2>
+      <p>同一份模型轉成可旋轉、可分享的 3D 網頁，開會不用翻圖解釋。</p>
+      <div class="seg" id="inkB" aria-label="線稿顏色"></div>
+      <div class="row"><button id="bSpin" aria-pressed="false">自動旋轉</button><button id="bReset">重設視角</button></div>
+      <p class="note">在模型上左右拖曳可以旋轉，上下拖曳調整俯角。</p>
+    </div></article>
+  </div>
+</section>
+
+<section class="band" id="results" style="border-top:1px solid var(--rule)">
+  <div class="wrap split">
+    <div>
+      <h2>這些問題，<br>在開工前就找到了</h2>
+      <p>兩個檢討都從同一個模型算出來。原設計各自看都「差不多可以」，放在一起檢討才看得出問題，也才找得到不用大改的解法。</p>
+    </div>
+    <table class="cmp" id="sumT">
+      <thead><tr><th>檢討</th><th>原設計</th><th>處理後</th><th>怎麼解決</th></tr></thead>
+      <tbody id="sumB"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="code" style="border-top:1px solid var(--rule)">
+  <div class="wrap split">
+    <div>
+      <h2>法規檢核，<br>送審前先跑一遍</h2>
+      <p>建蔽率、容積率、綠化、滯洪與建築技術規則，數字都從模型量出來。換使用分區會重算。</p>
+      <p class="sum" id="codeSum"></p>
+      <label for="zone" style="display:block;font-weight:700;margin:14px 0 6px">使用分區（臺北市）</label>
+      <select id="zone" style="font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--ink);background:#fff;color:var(--ink);width:100%;max-width:22em"></select>
+      <details class="more"><summary>假設條件</summary><p class="note" style="margin-top:6px">用途假設為辦公（G-2）、防火構造；基地 68 × 42 m，面臨 13 m 道路（含人行道）。建蔽率與容積率依臺北市土地使用分區管制自治條例。條文為摘要，實際案件仍以最新法規與主管機關解釋為準；高度比、退縮與法定停車數量未納入示範。</p></details>
+    </div>
+    <details class="more big"><summary>展開全部檢核項目</summary>
+    <table class="cmp" id="codeT">
+      <thead><tr><th>條文</th><th>規定</th><th>示範建築</th><th>判定</th></tr></thead>
+      <tbody id="codeB"></tbody>
+    </table>
+    </details>
+  </div>
+</section>
+
+<section class="band" id="compare" style="border-top:1px solid var(--rule)">
+  <div class="wrap split">
+    <div>
+      <h2>同一件事，兩種做法</h2>
+      <p>傳統流程裡，每張圖都是各自畫出來的，彼此靠人去對。模型流程裡，圖、數量和模擬都從同一個來源產生。</p>
+    </div>
+    <table class="cmp">
+      <thead><tr><th>項目</th><th>傳統平面圖說</th><th>Revit＋AI</th></tr></thead>
+      <tbody>
+        <tr><td>圖面來源</td><td data-l="傳統平面圖說">每張平面、剖面、詳圖各自繪製</td><td class="hl" data-l="Revit＋AI">由同一個模型剖切產生</td></tr>
+        <tr><td>設計變更</td><td data-l="傳統平面圖說">逐張找出受影響的圖再修改</td><td class="hl" data-l="Revit＋AI">改模型，圖與數量同步更新</td></tr>
+        <tr><td>衝突檢討</td><td data-l="傳統平面圖說">套圖目視比對，常到現場才發現</td><td class="hl" data-l="Revit＋AI">連同淨高、開孔規則一起檢討，比較多種解法</td></tr>
+        <tr><td>法規檢討</td><td data-l="傳統平面圖說">看標註數字，剖面沒畫到的地方容易漏</td><td class="hl" data-l="Revit＋AI">沿整條路徑逐點量測坡度與淨高</td></tr>
+        <tr><td>數量計算</td><td data-l="傳統平面圖說">依圖量測、人工計算</td><td class="hl" data-l="Revit＋AI">由元件幾何直接統計</td></tr>
+        <tr><td>施工規劃</td><td data-l="傳統平面圖說">配置圖加文字說明</td><td class="hl" data-l="Revit＋AI">開挖、支撐、出土動線依階段在模型中模擬</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="band" id="flow" style="border-top:1px solid var(--rule)">
+  <div class="wrap">
+    <h2>合作流程</h2>
+    <p style="max-width:40em">可以從一個樓層或一個區段開始，不必整案一次轉換。</p>
+    <ol class="flow">
+      <li><h3>收資料</h3><p>建築、結構、機電圖說與現況資料，一個區段也可以開始。</p></li>
+      <li><h3>Revit 建模</h3><p>依圖說建立元件，帶入樓層、材料與尺寸參數。</p></li>
+      <li><h3>AI 檢討</h3><p>衝突、淨高、法規、施工可行性一起檢討，列出問題與可行方案。</p></li>
+      <li><h3>出圖與算量</h3><p>採用方案改回模型，產出平面、剖面、詳圖與數量表。</p></li>
+      <li><h3>模擬與交付</h3><p>施工階段、假設工程與 3D 網頁，交給團隊使用。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap">
+    <div>
+      <h2>拿一張手上的圖說來試</h2>
+      <p>給我們一個樓層或一個區段，我們用模型做一次完整檢討與算量，你可以直接跟原本的做法比較。</p>
+    </div>
+    <a class="btn" href="#contact">預約一次示範</a>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="wrap">
+    <p><b>BIM＋AI 營建數位服務</b><br>聯絡窗口：BIM 整合組　<span class="nw">02-2555-0123</span>　<span class="nw">bim@example.com</span><br>以上為範例聯絡資訊。</p>
+    <p>本頁示範建築、檢討項目與所有數字皆由程式即時生成，僅供說明工作方式。</p>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+addEventListener('error',e=>{const n=document.getElementById('nogl');if(n){n.hidden=false;n.textContent='錯誤：'+e.message}});
+{
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LV=[['B2',-8.4],['B1',-4.2],['1F',0],['2F',4.5],['3F',8.7],['4F',12.9],['5F',17.1],['6F',21.3],['RF',25.5]];
+const XS=[0,8,16,24,32,40,48],YS=[0,8,16,24],YN=['A','B','C','D'];
+/* 裝修：LV 為結構樓板面 FL；一般地坪完成面 FFL＝FL＋5 cm。結構頂＝完成面−裝修厚度 */
+const FFL=.05,WCR=[19.4,8.9,23.75,15.1],LOGR=[4.8,-.4,32.4,1],TERR=[32.4,-.4,48.4,24.4],DROP=.2,ROOFB=.2,RAMPF=.1;
+const FINSCH=[['辦公、走廊','方塊地毯＋自平水泥',5,'S1','−5'],['廁所、茶水間','石英磚＋防水層',10,'S1a','−10（降版 5）'],['1F 大廳','濕式石材',5,'S1','−5'],['5F 露臺、6F 迴廊','防水＋隔熱板 5＋洩水混凝土＋石材',23,'S2','−25（降版 20）'],['屋頂','防水＋隔熱板 5＋洩水混凝土 8–20',20,'S3','±0（另做屋頂層）'],['車道','車道磚＋水泥砂漿',10,'RS','整條降 10'],['停車場','EPOXY 整體粉光',0,'S1','±0']];
+const RDR=[[16.7,.9],[31.1,.9],[16.7,23.1],[31.1,23.1]],TDR=[[47.3,.9],[47.3,23.1]];
+function circ(B,x,y,z,r){for(let i=0;i<12;i++){const a=i/12*6.283,b=(i+1)/12*6.283;seg(B,[x+r*Math.cos(a),y+r*Math.sin(a),z],[x+r*Math.cos(b),y+r*Math.sin(b),z])}}
+const TW=4.8,TY=8.2,ARC=3.2,STW=1.7,COL=.8,BW=.5,BH=.8,SL=.2,MAT=.8,BOT=-10.6,FFS=-9.7,PITZ=-10,PIT=[28.4,8.4,31.6,15.6],SUMP=[45.6,1.2,47,2.6],UB=7.87,F2=4.5,REQ=2.8;
+const RW={y0:17,y1:23},RW2={y0:.6,y1:4.6},RP2=[[41.6,-8.4],[39.2,-8.2],[16.4,-4.4],[14,-4.2]],R2H=[14,.6,33.4,4.6],NCAR={b1:7,b2:4,moto:15},GATE=[18,30],CRANE={r:55,h:42},cap=r=>r<=15?10:150/r;
+const xmS=s=>s>=6?32:48,xmK=k=>k>=7?32:48;
+const HATCH=[38.6,9.4,41.6,12.4];
+/* 出圖章「改模型」：每層一種不同的修改 */
+const MOD_OPEN=[41.2,9,43.6,10.6],MOD_VOID=[8.25,8.25,15.75,15.75],MOD_PLNT=[8.25,.25,15.75,7.75],MOD_WALL=[32.4,7.85,39.6,8.15],MOD_ROOM=[32.4,8.4,39.6,15.6],
+  MOD_PART=[[32.28,8.4,32.4,15.6],[32.4,8.4,33,8.52],[34,8.4,37.5,8.52],[38.5,8.4,39.6,8.52],[32.4,15.48,39.6,15.6],[39.48,8.52,39.6,15.48],[35.94,8.52,36.06,15.48]];
+const HOLES=k=>[[24.3,10,28.2,15.7],[28.3,8.3,31.7,15.7]].concat(k<=8?[[.6,2.3,4.4,7.4]]:[]).concat(k===1||k===2?[HATCH]:[]).concat(k===1?[R2H]:[]).concat(k===1&&ui.mod[1]?[MOD_OPEN]:[]).concat(k===4&&ui.mod[4]?[MOD_VOID]:[]);
+const ui={rs:'1',exp:true,big:false,mod:[0,0,0,0,0,0,0,0],mq:[],lv:2,ql:null,ph:1,ink:'ink',spin:false,focus:null,mep:'orig',ramp:'orig',crane:'orig'};
+const fmt=(v,d=1)=>v.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 幾何工具 ---------- */
+const Buf=()=>({p:[],i:[],l:[]});
+const FACE=[0,2,1,0,3,2,4,5,6,4,6,7,0,1,5,0,5,4,1,2,6,1,6,5,2,3,7,2,7,6,3,0,4,3,4,7];
+const EDGE=[0,1,1,2,2,3,3,0,4,5,5,6,6,7,7,4,0,4,1,5,2,6,3,7];
+function hexa(B,c){const n=B.p.length/3;for(const v of c)B.p.push(v[0],v[1],v[2]);for(const v of FACE)B.i.push(n+v);for(const v of EDGE)B.l.push(c[v][0],c[v][1],c[v][2])}
+function box(B,x0,y0,z0,x1,y1,z1){if(B.bx)B.bx.push([x0,y0,z0,x1,y1,z1]);hexa(B,[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]])}
+function fbox(B,x0,y0,z0,x1,y1,z1){if(B.bx)B.bx.push([x0,y0,z0,x1,y1,z1]);const n=B.p.length/3;B.p.push(x0,y0,z0,x1,y0,z0,x1,y1,z0,x0,y1,z0,x0,y0,z1,x1,y0,z1,x1,y1,z1,x0,y1,z1);for(const v of FACE)B.i.push(n+v)}
+function rectL(B,x0,y0,x1,y1,z0,z1){for(const z of [z0,z1]){seg(B,[x0,y0,z],[x1,y0,z]);seg(B,[x1,y0,z],[x1,y1,z]);seg(B,[x1,y1,z],[x0,y1,z]);seg(B,[x0,y1,z],[x0,y0,z])}for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])seg(B,[x,y,z0],[x,y,z1])}
+function slab(B,x0,y0,x1,y1,z0,z1,HS){const H=HS.filter(h=>h[0]<x1&&h[2]>x0&&h[1]<y1&&h[3]>y0).map(h=>[Math.max(h[0],x0),Math.max(h[1],y0),Math.min(h[2],x1),Math.min(h[3],y1)]);
+  const xs=[...new Set([x0,x1,...H.flatMap(h=>[h[0],h[2]])])].sort((a,b)=>a-b),ys=[...new Set([y0,y1,...H.flatMap(h=>[h[1],h[3]])])].sort((a,b)=>a-b);let A=0;
+  for(let j=0;j<ys.length-1;j++){let st=null;const yc=(ys[j]+ys[j+1])/2;for(let i=0;i<xs.length;i++){const xc=i<xs.length-1?(xs[i]+xs[i+1])/2:0,solid=i<xs.length-1&&!H.some(h=>xc>h[0]&&xc<h[2]&&yc>h[1]&&yc<h[3]);
+    if(solid&&st==null)st=xs[i];if(!solid&&st!=null){fbox(B,st,ys[j],z0,xs[i],ys[j+1],z1);A+=(xs[i]-st)*(ys[j+1]-ys[j]);st=null}}}
+  rectL(B,x0,y0,x1,y1,z0,z1);H.forEach(h=>rectL(B,h[0],h[1],h[2],h[3],z0,z1));return A}
+function seg(B,a,b){B.l.push(a[0],a[1],a[2],b[0],b[1],b[2])}
+function person(B,x,y,z,h=1.7,r=0){const c=Math.cos(r),n=Math.sin(r),k=h/1.7,P=(a,b,d)=>[x+a*c-b*n,y+a*n+b*c,z+d*k];
+  seg(B,P(-.13,0,0),P(-.05,0,.86));seg(B,P(.13,0,0),P(.05,0,.86));seg(B,P(-.05,0,.86),P(.05,0,.86));seg(B,P(0,0,.86),P(0,0,1.44));seg(B,P(-.2,0,1.42),P(.2,0,1.42));
+  seg(B,P(-.2,0,1.42),P(-.25,0,.92));seg(B,P(.2,0,1.42),P(.27,0,.95));for(let i=0;i<8;i++){const a=i/8*6.283,b=(i+1)/8*6.283;seg(B,P(.11*Math.cos(a),0,1.6+.11*Math.sin(a)),P(.11*Math.cos(b),0,1.6+.11*Math.sin(b)))}}
+function car(B,x,y,z,ax){const L=4.4,W=1.8,b=(a0,a1,w0,w1,z0,z1)=>ax==='x'?box(B,x+a0,y+w0,z+z0,x+a1,y+w1,z+z1):box(B,x+w0,y+a0,z+z0,x+w1,y+a1,z+z1);
+  b(-L/2,L/2,-W/2,W/2,.3,.95);b(-1.1,1,-W/2+.12,W/2-.12,.95,1.45);
+  for(const a of [-1.4,1.4])for(const w of [-W/2-.01,W/2+.01]){const P=[];for(let i=0;i<=10;i++){const t=i/10*6.283,da=.33*Math.cos(t),dz=.33+.33*Math.sin(t);P.push(ax==='x'?[x+a+da,y+w,z+dz]:[x+w,y+a+da,z+dz])}for(let i=0;i<10;i++)seg(B,P[i],P[i+1])}}
+function tree(B,x,y,z,k,rn,ym){const rr=2.6*k,cz=z+6.4*k,cl=p=>{if(ym!=null&&p[1]>ym)p[1]=ym-(p[1]-ym)*.25;return p};seg(B,[x,y,z],[x,y,cz-rr*.5]);
+  for(let n=0;n<Math.round(80*k);n++){const a=rn()*6.283,b=Math.acos(2*rn()-1),q=rr*(.35+.65*rn()),p=[x+q*Math.sin(b)*Math.cos(a),y+q*Math.sin(b)*Math.sin(a),cz+q*.85*Math.cos(b)],L=.5+rn()*.9,c=rn()*6.283;seg(B,cl(p),cl([p[0]+L*Math.cos(c),p[1]+L*Math.sin(c),p[2]+L*(rn()-.5)]))}}
+const RNG=s=>()=>(s=s*16807%2147483647)/2147483647;
+const FIN0={d0:.35,da:.45,ab:0,aa:.42,ov:0},FIN=Object.assign({},FIN0);
+const fD=(P,x,k)=>P.d0+P.da*(.5+.5*Math.sin(x/48*Math.PI*2.2+k*.55)),fA=(P,x,k)=>P.ab+P.aa*Math.sin(x/48*Math.PI*1.6-k*.35);
+const finD=(x,k)=>fD(FIN,x,k),finA=(x,k)=>fA(FIN,x,k);
+/* 太陽位置（臺北） */
+function sunPos(doy,hr){const r=Math.PI/180,B=(360/365)*(doy-81)*r,d=23.44*Math.sin(B)*r,E=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),lst=hr+(4*(121.56-120)+E)/60,H=15*(lst-12)*r,f=25.03*r;
+  const alt=Math.asin(Math.sin(f)*Math.sin(d)+Math.cos(f)*Math.cos(d)*Math.cos(H)),az=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(f)-Math.tan(d)*Math.cos(f))+Math.PI;
+  return{alt,az,v:[Math.sin(az)*Math.cos(alt),Math.cos(az)*Math.cos(alt),Math.sin(alt)]}}
+function quad(B,x0,x1,y,z0,z1){const n=B.p.length/3;B.p.push(x0,y,z0,x1,y,z0,x1,y,z1,x0,y,z1);B.i.push(n,n+1,n+2,n,n+2,n+3)}
+
+const LAND=(()=>{const trees=[];for(let i=0;i<11;i++)trees.push([-5+6*i,29.5]);for(const y of [2,9,16,23])trees.push([-4.6,y]);for(const x of [4,16,34,44])trees.push([x,-5]);
+  const yards=[[-8,25.2,60,33],[-8,-1.2,-1.2,25.2],[49.2,-1.2,50,16],[58,-1.2,60,25.2]],shrub=[[-8,31.5,60,33]],plaza=[[-8,-9,50,-1.2],[58,-9,60,-1.2]],drive=[50,-9,58,24],pond=[[8.4,.4,15.6,7.6],[16.4,.4,23.6,7.6],[8.4,8.4,15.6,15.6],[16.4,8.4,23.6,15.6]];
+  const ar=r=>(r[2]-r[0])*(r[3]-r[1]),inR=(t,r)=>t[0]>r[0]&&t[0]<r[2]&&t[1]>r[1]&&t[1]<r[3];
+  const yardA=yards.reduce((a,r)=>a+ar(r),0),shrubA=shrub.reduce((a,r)=>a+ar(r),0),yardTrees=trees.filter(t=>yards.some(r=>inR(t,r))).length,plazaA=plaza.reduce((a,r)=>a+ar(r),0);
+  return{trees,yards,shrub,plaza,drive,pond,yardA,shrubA,lawnA:yardA-shrubA-yardTrees*16,plazaA,driveA:ar(drive),terrA:1.6*20.6+11.6*1.2,pondV:pond.reduce((a,r)=>a+ar(r),0)*(-SL-8.4-FFS)}})();
+/* 施工機具（比例取自假設工程模型的族群）：組件 [x0,y0,z0,x1,y1,z1] 為方塊，['l',…] 為線 */
+function PL(B,bx,th,a,w,dz=0){const c=Math.cos(th),s=Math.sin(th),T=(x,y)=>[w[0]+c*(x-a[0])-s*(y-a[1]),w[1]+s*(x-a[0])+c*(y-a[1])];
+  for(const b of bx){if(b[0]==='h'){hexa(B,b[1].map(p=>{const q=T(p[0],p[1]);return[q[0],q[1],p[2]+dz]}))}else if(b[0]==='l'){const p=T(b[1],b[2]),q=T(b[4],b[5]);seg(B,[p[0],p[1],b[3]+dz],[q[0],q[1],b[6]+dz])}
+    else{const[x0,y0,z0,x1,y1,z1]=b,P=[T(x0,y0),T(x1,y0),T(x1,y1),T(x0,y1)];hexa(B,[...P.map(q=>[q[0],q[1],z0+dz]),...P.map(q=>[q[0],q[1],z1+dz])])}}
+  return(x,y)=>T(x,y)}
+/* 實心桿件：a→b 的箱形桿（w 半寬、t 半厚），任意方向 */
+function BM3(a,b,w,t){const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],L=Math.hypot(...d)||1;d[0]/=L;d[1]/=L;d[2]/=L;let l=[-d[1],d[0],0];const ll=Math.hypot(l[0],l[1]);if(ll<1e-6)l=[1,0,0];else{l[0]/=ll;l[1]/=ll}
+  const n=[d[1]*l[2]-d[2]*l[1],d[2]*l[0]-d[0]*l[2],d[0]*l[1]-d[1]*l[0]],q=(p,i,j)=>[p[0]+l[0]*w*i+n[0]*t*j,p[1]+l[1]*w*i+n[1]*t*j,p[2]+l[2]*w*i+n[2]*t*j];
+  return['h',[q(a,-1,-1),q(a,1,-1),q(b,1,-1),q(b,-1,-1),q(a,-1,1),q(a,1,1),q(b,1,1),q(b,-1,1)]]}
+/* 桁架吊臂：四支實心弦材＋四面斜撐，臂根與臂頭收斂 */
+function LAT(L,a,b,w,h,n,ax){const o=ax==='y'?[0,1,0]:[1,0,0],d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],dl=Math.hypot(...d);let nr=[d[1]*o[2]-d[2]*o[1],d[2]*o[0]-d[0]*o[2],d[0]*o[1]-d[1]*o[0]].map(v=>v/dl);if(nr[2]<0)nr=nr.map(v=>-v);
+  const f=t=>t<1/n?.3+.7*t*n:t>1-1/n?.45+.55*(1-t)*n:1,C=(t,k,j)=>{const g=f(t),u=h/2+j*h/2*g;return[a[0]+d[0]*t+o[0]*k*w/2*(.55+.45*g)+nr[0]*u,a[1]+d[1]*t+o[1]*k*w/2*(.55+.45*g)+nr[1]*u,a[2]+d[2]*t+o[2]*k*w/2*(.55+.45*g)+nr[2]*u]},ln=(p,q)=>L.push(['l',...p,...q]);
+  for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n;for(const k of[-1,1])for(const j of[-1,1])L.push(BM3(C(t0,k,j),C(t1,k,j),.07,.07));
+    const e=i%2?1:-1;for(const k of[-1,1])ln(C(t0,k,e),C(t1,k,-e));for(const j of[-1,1])ln(C(t0,e,j),C(t1,-e,j));
+    for(const j of[-1,1])ln(C(t1,-1,j),C(t1,1,j));for(const k of[-1,1])ln(C(t1,k,-1),C(t1,k,1))}
+  for(const j of[-1,1])ln(C(0,-1,j),C(0,1,j));for(const k of[-1,1])ln(C(0,k,-1),C(0,k,1));
+  {const c=[b[0]+nr[0]*h/2,b[1]+nr[1]*h/2,b[2]+nr[2]*h/2];for(const k of[-.22,.22])RING(L,c[0]+o[0]*k,c[1]+o[1]*k,c[2],.42,ax==='y'?'xz':'yz')}return L}
+function RING(L,cx,cy,cz,r,pl){for(let i=0;i<12;i++){const a=i/12*6.283,b=(i+1)/12*6.283,f=t=>pl==='xz'?[cx+r*Math.cos(t),cy,cz+r*Math.sin(t)]:[cx,cy+r*Math.cos(t),cz+r*Math.sin(t)];const p=f(a),q=f(b);L.push(['l',...p,...q])}return L}
+function WHL(L,x,y,z,r,w){for(const o of[-w,w])RING(L,x,y+o,z,r,'xz');RING(L,x,y+Math.sign(y)*w,z,r*.45,'xz');for(let i=0;i<8;i++){const a=i/8*6.283;L.push(['l',x+r*Math.cos(a),y-w,z+r*Math.sin(a),x+r*Math.cos(a),y+w,z+r*Math.sin(a)])}return L}
+/* 50 t 履帶吊車：x 向前（吊臂方向），原點在履帶角；吊臂 45°、長約 20 m */
+const MC50=LAT([[0,0,0,5.49,.76,.96],[.03,3.54,0,5.52,4.3,.96],[3.02,1.1,.36,5.96,3.2,1.07],[.5,.6,1.07,6.3,3.7,2.39],[.3,.8,1.1,1.5,3.5,2.7],[4.54,.7,1.33,6.04,1.5,2.97],BM3([2.36,1.36,2.39],[2.36,1.36,5.26],.08,.08),BM3([2.36,2.94,2.39],[2.36,2.94,5.26],.08,.08),BM3([3.9,1.36,2.39],[2.36,1.36,5.26],.06,.06),BM3([3.9,2.94,2.39],[2.36,2.94,5.26],.06,.06),['l',2.36,1.36,5.26,2.36,2.94,5.26],[18.24,1.9,15.4,18.85,2.4,15.66],
+  ['l',2.36,2.94,5.26,18.3,2.3,16],['l',2.36,1.36,5.26,18.3,2,16]],[4.6,2.15,1.6],[18.5,2.15,15.4],1.46,.55,11,'y');
+/* 大型履帶吊車（吊鋼筋籠）：y 向前，原點在迴轉中心；吊臂約 58° */
+const MCB=LAT([[-3.43,-3.85,0,-2.29,5.51,1.12],[2.29,-3.85,0,3.43,5.51,1.12],[-2.43,-3.37,.46,2.43,4.22,1.32],[-2.32,-3.81,1.32,2.32,5.01,3.51],[-2.72,-5.51,1.82,2.72,-3.86,3.5],[-2.7,2.33,1.86,-1.73,4.37,3.81],[-1.32,2.28,1.8,1.32,5.0,3.6],[-.42,11.9,18.2,.42,12.5,18.7],
+  BM3([-.8,-3.2,3.5],[-.8,-3.2,6.4],.09,.09),BM3([.8,-3.2,3.5],[.8,-3.2,6.4],.09,.09),BM3([-.8,-.6,3.5],[-.8,-3.2,6.4],.07,.07),BM3([.8,-.6,3.5],[.8,-3.2,6.4],.07,.07),['l',-.8,-3.2,6.4,.8,-3.2,6.4],['l',-.8,-3.2,6.4,-.5,12.0,18.9],['l',.8,-3.2,6.4,.5,12.0,18.9]],[0,4.7,2.9],[0,12.2,18.2],1.7,1.0,10,'x');
+/* 洗槽機：導架高約 14 m，工具端在 (4.6,−5.6) */
+const MWS=(()=>{const L=[[1.72,-2.2,-.42,7.36,-1.46,.53],[1.72,1.39,-.42,7.36,2.13,.53],[2.03,-2.12,-.27,6.57,2.05,.34],[2.9,-1.91,.68,6.13,2.63,.97],[2.9,-1.91,.97,4.11,-.09,2.6],[2.9,-.09,.97,3.88,2.57,1.94],[5.29,-.9,.97,6.13,2.57,1.94],[2.91,2.63,.68,6.13,4.11,2],[3.53,3.5,2.26,4.73,4.55,3.67],[3.25,-3.22,3.52,6.02,-1,4.13],[3.52,-5.83,1.52,5.82,-5.33,2.91],[3.72,-5.74,11.84,5.45,-4.57,12.58]];
+  const x0=4.05,x1=5.14,y0=-6.07,y1=-1.07;for(const[x,y]of[[x0,y0],[x1,y0],[x1,y1],[x0,y1]])L.push([x-.07,y-.07,.97,x+.07,y+.07,14.71]);
+  for(let z=.97;z<14.8;z+=1.25){L.push(['l',x0,y0,z,x0,y1,z],['l',x1,y0,z,x1,y1,z]);if(z+1.25<14.8)L.push(['l',x0,y0,z,x0,y1,z+1.25],['l',x1,y1,z,x1,y0,z+1.25])}return L})();
+/* 挖土機：y 向前（−y 為工作端） */
+const MEX=[[-1.38,-1.95,0,-.78,1.95,.85],[.78,-1.95,0,1.38,1.95,.85],[-.8,-1.1,.85,.8,1.1,1.05],[-1.25,-.5,1.05,1.25,3,2.3],[-1.25,3,1.05,1.25,3.8,2.2],[.3,-.6,1.38,1.27,1.2,3.1],
+  BM3([0,-.3,2],[0,-2.7,5.3],.2,.28),BM3([0,-2.55,5.45],[0,-3.9,2.7],.15,.2),BM3([0,-.9,1.75],[0,-1.75,3.7],.08,.08),BM3([0,-1.3,3.9],[0,-2.6,5.85],.07,.07),BM3([0,-2.9,5.3],[0,-4.05,3.35],.06,.06),
+  ['l',0,-2.6,5.85,0,-2.75,5.55],['h',[[-.42,-4.4,2.0],[.42,-4.4,2.0],[.42,-3.7,1.8],[-.42,-3.7,1.8],[-.42,-4.5,2.75],[.42,-4.5,2.75],[.42,-3.6,2.75],[-.42,-3.6,2.75]]],...[-.3,0,.3].map(x=>['l',x,-4.4,2,x,-4.55,1.85])];
+/* 10 輪傾卸車：x 向前，長 6.05、寬 2.5、高 2.15 */
+const MTR=(()=>{const L=[[-2.8,-1.1,.5,3.3,1.1,.9],[1.75,-1.25,.9,3.45,1.25,2.6],[-2.9,-1.27,1,1.5,1.27,2.3]];for(const x of[2.6,-1,-2.2])for(const y of[-1.05,1.05])WHL(L,x,y,.5,.5,.2);return L})();
+/* 輪式吊車（地上結構吊料）：x 向前，支腳展開 6.6 m */
+const MTC=(()=>{const L=[[-6,-1.25,.5,6,1.25,1.6],[5,-1.25,1.6,6.2,.1,3.2],[-4.5,-3.3,.6,-4,3.3,.9],[3.5,-3.3,.6,4,3.3,.9],[-4.6,-3.5,0,-3.9,-2.8,.6],[-4.6,2.8,0,-3.9,3.5,.6],[3.4,-3.5,0,4.1,-2.8,.6],[3.4,2.8,0,4.1,3.5,.6],[-3,-1.2,1.6,1.5,1.2,3.2],[-4.2,-1.2,1.8,-3,1.2,3]];
+  for(const x of[-4.6,-3.1,-1.6,2.2,3.7])for(const y of[-1.1,1.1])WHL(L,x,y,.55,.55,.22);return L})();
+/* 連續壁單元：每邊約 5.5 m 一片，公、母單元交錯 */
+function dwPanels(DWB){
+  /* 四邊：南北邊含兩端轉角公單元；東西邊夾在轉角之間，兩端都接母單元 */
+  const SD=[{ax:'x',a:-1.2,b:49.2,c0:-1.2,c1:-.4,cor:1},{ax:'x',a:-1.2,b:49.2,c0:24.4,c1:25.2,cor:1},{ax:'y',a:-.4,b:24.4,c0:-1.2,c1:-.4,cor:0},{ax:'y',a:-.4,b:24.4,c0:48.4,c1:49.2,cor:0}];
+  const P=[],LM=3.6;
+  for(const d of SD){const L=d.b-d.a,seq=[];let k,lg;
+    if(d.cor){const lc=5.6;for(k=2;k<20;k++){lg=(L-2*lc-k*LM)/(k-1);if(lg<=7)break}seq.push(['公',lc]);for(let i=0;i<k;i++){seq.push(['母',LM]);if(i<k-1)seq.push(['公',lg])}seq.push(['公',lc])}
+    else{for(k=2;k<20;k++){lg=(L-k*LM)/(k-1);if(lg<=7)break}for(let i=0;i<k;i++){seq.push(['母',LM]);if(i<k-1)seq.push(['公',lg])}}
+    let t=d.a;for(const[ty,w]of seq){const t0=t,t1=t+w;t=t1;
+      for(const r of DWB){const R=d.ax==='x'?[Math.max(t0,r[0]),Math.max(d.c0,r[1]),Math.min(t1,r[2]),Math.min(d.c1,r[3])]:[Math.max(d.c0,r[0]),Math.max(t0,r[1]),Math.min(d.c1,r[2]),Math.min(t1,r[3])];
+        if(R[2]-R[0]>1e-3&&R[3]-R[1]>1e-3)P.push({r:[...R,r[4]],ax:d.ax,odd:ty==='公',t:ty,w})}}}
+  return P}
+/* ---------- 檢討二：車道 ---------- */
+const RAMPS={
+  orig:{n:'原設計',start:48,tr:0,openW:32,b5:'n',d:['1:6 直坡，上下端沒有緩坡','1F 樓板開口到 5 軸，5 軸梁照常']},
+  open:{n:'開口延伸',start:48,tr:0,openW:24,b5:'n',d:['1F 樓板開口延伸到 4 軸','取消 5 軸 C–D 梁，1F 少一跨樓地板']},
+  up:{n:'梁改反梁',start:48,tr:0,openW:32,b5:'u',d:['5 軸 C–D 梁改成反梁，梁底提高到版底','反梁落在 1F 車道圍牆下方，需重新做結構設計','坡度轉折仍是 16.7%']},
+  ai:{n:'AI 建議',start:52,tr:3.6,openW:32,b5:'n',d:['起坡點往外移 4 m 到建物外','上下端各加 3.6 m 的 1:12 緩坡，主坡仍是 1:6','結構不變；車道口連續壁頂局部打除','兩側 RC 牆從 B1 樓板做到 1F 版底，車道版與牆一體；上下端設截水溝，入口設防洪閘門']}
+};
+function rampProfile(R){const P=[];let x=R.start,z=0;P.push([x,z]);if(R.tr){x-=R.tr;z-=R.tr/12;P.push([x,z])}
+  const ze=-4.2+(R.tr?R.tr/12:0);x-=(z-ze)*6;z=ze;P.push([x,z]);if(R.tr){x-=R.tr;z=-4.2;P.push([x,z])}return P}
+function zAt(P,x){if(x>=P[0][0])return P[0][1];for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(x<=a[0]&&x>=b[0])return a[1]+(b[1]-a[1])*(a[0]-x)/(a[0]-b[0])}return P[P.length-1][1]}
+function rampEval(key){const R=RAMPS[key],P=rampProfile(R),sl=[];
+  for(let i=0;i<P.length-1;i++)sl.push((P[i][1]-P[i+1][1])/(P[i][0]-P[i+1][0]));
+  const all=[0,...sl,0];let brk=0;for(let i=0;i<all.length-1;i++)brk=Math.max(brk,Math.abs(all[i+1]-all[i]));
+  const obs=[[-1,R.openW+.25,-.2],[R.openW+.25,48.4,4.3]];
+  XS.forEach(X=>{if(X<=R.openW)obs.push([X-.25,X+.25,(X===32&&R.b5==='u')?-.2:-.8]);else obs.push([X-.25,X+.25,3.7])});
+  let minH=1e9,xc=0,top=0;const xe=P[P.length-1][0];
+  for(let x=xe;x<=Math.min(P[0][0],48.4)+1e-9;x+=.05){const z=zAt(P,x);let t=1e9;for(const o of obs)if(x>=o[0]&&x<=o[1])t=Math.min(t,o[2]);if(t-z<minH){minH=t-z;xc=x;top=t}}
+  const dwCut=P[0][0]>48.4?Math.min(zAt(P,48.4),zAt(P,49.2))-.35:null;
+  const st=R.b5==='u'?'5 軸梁改反梁':R.openW<32?'取消 5 軸 C–D 梁':dwCut!=null?`無；車道口連續壁頂打除至 GL${fmt(dwCut,2)} m`:'無';
+  return{R,P,maxS:Math.max(...sl),brk,minH,xc,zc:zAt(P,xc),top,area:(32-R.openW)*7.5,dwCut,st,xe}}
+/* B1→B2：單車道，東向下坡；開口內上方是 1F 版與梁，開口外是 B1 版、開口邊梁與 6 軸梁 */
+function rampEval2(){const P=RP2,sl=[];for(let i=0;i<P.length-1;i++)sl.push((P[i+1][1]-P[i][1])/(P[i][0]-P[i+1][0]));
+  const all=[0,...sl,0];let brk=0;for(let i=0;i<all.length-1;i++)brk=Math.max(brk,Math.abs(all[i+1]-all[i]));
+  const b1=LV[1][1],obs=[[13,R2H[2],-SL],[R2H[2],48.4,b1-SL],[R2H[2],R2H[2]+BW,b1-BH],[40-BW/2,40+BW/2,b1-BH]];[16,24,32].forEach(X=>obs.push([X-BW/2,X+BW/2,-BH]));
+  let minH=1e9,xc=0,top=0;for(let x=P[P.length-1][0];x<=P[0][0]+1e-9;x+=.05){const z=zAt(P,x);let t=1e9;for(const o of obs)if(x>=o[0]-1e-9&&x<=o[1]+1e-9)t=Math.min(t,o[2]);if(t-z<minH){minH=t-z;xc=x;top=t}}
+  return{P,maxS:Math.max(...sl),brk,minH,xc,zc:zAt(P,xc),top,w:RW2.y1-RW2.y0,lobby:YS[1]-(RW2.y1+.2)}}
+const RE2=rampEval2();
+
+/* ---------- 模型 ---------- */
+function model(){
+  const RK=RAMPS[ui.ramp],RE=rampEval(ui.ramp),RP=RE.P;
+  const rn=RNG(11),U=LV.map((l,k)=>({k,n:l[0],z:l[1],S:Object.assign(Buf(),{bx:[]}),M:Object.assign(Buf(),{bx:[]}),F:Object.assign(Buf(),{bx:[]}),G:Buf(),D:Buf(),Fn:Object.assign(Buf(),{bx:[]}),beams:[],cols:[],q:{col:0,beam:0,slab:0,wall:0,form:0},nb:0,nc:0}));
+  const core=(u,z0,z1)=>{const t=.3,h=z1-z0,dh=Math.min(2.2,h-.3);
+    [[24,8,24.6,8+t],[25.6,8,28.6,8+t],[29.6,8,30.4,8+t],[31.4,8,32,8+t],[24,16-t,32,16],[24,8+t,24+t,16-t],[32-t,8+t,32,16-t]].forEach(r=>{box(u.S,r[0],r[1],z0,r[2],r[3],z1);const L=Math.max(r[2]-r[0],r[3]-r[1]);u.q.wall+=L*t*h;u.q.form+=2*L*h});
+    [[24.6,25.6],[28.6,29.6],[30.4,31.4]].forEach(([a,b])=>{box(u.S,a,8,z0+dh,b,8+t,z1);u.q.wall+=(b-a)*t*(h-dh);seg(u.D,[a,7.99,z0],[a,7.99,z0+dh]);seg(u.D,[b,7.99,z0],[b,7.99,z0+dh])})};
+  const para=(u,runs,z,h=1.1)=>runs.forEach(([x0,y0,x1,y1])=>{const a=Math.min(x0,x1),b=Math.max(x0,x1),c=Math.min(y0,y1),d=Math.max(y0,y1);box(u.F,a-.1,c-.1,z,b+.1,d+.1,z+h);u.q.wall+=(Math.max(b-a,d-c)+.2)*.2*h});
+  const wall=(u,d,f,o,a,b,z,zt)=>{const lo=Math.min(f+.15*o,f+.4*o),hi=Math.max(f+.15*o,f+.4*o);
+    if(d==='x')box(u.F,a,lo,z,b,hi,zt);else box(u.F,lo,a,z,hi,b,zt);
+    u.q.wall+=(b-a)*.25*(zt-z);u.q.form+=2*(b-a)*(zt-z);
+    const s=f+o*.42,zs=z+.9,zh=Math.min(z+3,zt-.4),L=b-a;
+    for(const c of [a+L*.28,a+L*.72]){const w0=c-1.2,w1=c+1.2,P=d==='x'?[[w0,s,zs],[w1,s,zs],[w1,s,zh],[w0,s,zh]]:[[s,w0,zs],[s,w1,zs],[s,w1,zh],[s,w0,zh]];
+      for(let m=0;m<4;m++)seg(u.F,P[m],P[(m+1)%4]);
+      const s2=f+o*.3,Q=d==='x'?[[w0+.08,s2,zs+.08],[w1-.08,s2,zs+.08],[w1-.08,s2,zh-.08],[w0+.08,s2,zh-.08]]:[[s2,w0+.08,zs+.08],[s2,w1-.08,zs+.08],[s2,w1-.08,zh-.08],[s2,w0+.08,zh-.08]];
+      for(let m=0;m<4;m++){seg(u.D,Q[m],Q[(m+1)%4]);seg(u.D,P[m],Q[m])}
+      seg(u.D,d==='x'?[c,s2,zs+.08]:[s2,c,zs+.08],d==='x'?[c,s2,zh-.08]:[s2,c,zh-.08]);seg(u.D,d==='x'?[w0+.08,s2,zs+1.3]:[s2,w0+.08,zs+1.3],d==='x'?[w1-.08,s2,zs+1.3]:[s2,w1-.08,zs+1.3]);
+      const sa=f+o*.4,sb=f+o*.56;if(d==='x')box(u.D,w0-.1,Math.min(sa,sb),zs-.07,w1+.1,Math.max(sa,sb),zs);else box(u.D,Math.min(sa,sb),w0-.1,zs-.07,Math.max(sa,sb),w1+.1,zs)}};
+  const fin=(B,x,y0,z0,z1,d,th)=>{const s=Math.sin(th),c=Math.cos(th),nx=c*.03,ny=s*.03,tx=x+d*s,ty=y0-d*c;
+    hexa(B,[[x-nx,y0-ny,z0],[tx-nx,ty-ny,z0],[tx+nx,ty+ny,z0],[x+nx,y0+ny,z0],[x-nx,y0-ny,z1],[tx-nx,ty-ny,z1],[tx+nx,ty+ny,z1],[x+nx,y0+ny,z1]])};
+  const rods=(u,xf,o,z,zt,flip,y0=.4)=>{const xr=xf+o*.75;let y=y0;while(y<23.6){seg(u.F,[xr,y,z+.1],[xr,y,zt]);const t=flip?1-y/24:y/24;y+=.22+.5*t}seg(u.F,[xr,y0,zt],[xr,23.6,zt]);seg(u.F,[xr,y0,z+.1],[xr,23.6,z+.1]);for(const yy of [y0,23.6])seg(u.F,[xf,yy,zt],[xr,yy,zt])};
+  /* 西南角樓梯塔：陶板實牆、0.45 m 橫向分割，西側垂直採光縫；一路升到屋頂 */
+  /* 西南角樓梯塔：陶板實牆、0.45 m 橫向分割（全棟同一基準，跨樓層對齊），西側垂直採光縫；ret＝東側收邊深度 */
+  const course=(z0,z1,f)=>{for(let z=Math.ceil(z0/.45-1e-6)*.45;z<z1-.01;z+=.45)if(z>z0+.01)f(z)};
+  const tower=(u,z0,z1,top,ret)=>{const F=u.F;box(F,-.6,-.6,z0,TW,-.4,z1);box(F,-.6,-.4,z0,-.4,TY,z1);
+    course(z0,z1,z=>{seg(F,[-.6,-.61,z],[TW,-.61,z]);seg(F,[-.61,-.6,z],[-.61,TY,z])});
+    if(z1-z0>3){const zs=z0+.9,ze=Math.min(z1-.6,z0+3.4);for(const y of [3.85,4.15])seg(F,[-.62,y,zs],[-.62,y,ze]);for(const zz of [zs,ze])seg(F,[-.62,3.85,zz],[-.62,4.15,zz])}
+    if(ret){box(F,TW-.2,-.4,z0,TW,ret,z1);course(z0,z1,z=>seg(F,[TW+.01,-.6,z],[TW+.01,ret,z]))}
+    if(top){const zd=z0+2.6;box(F,TW-.2,-.4,z0,TW,.8,z1);box(F,TW-.2,1.8,z0,TW,TY,z1);box(F,TW-.2,.8,zd,TW,1.8,z1);box(F,-.4,TY-.2,z0,TW-.2,TY,z1);
+      box(u.S,-.7,-.7,z1,TW+.1,TY+.1,z1+.25);seg(F,[TW+.02,.85,z0],[TW+.02,.85,zd-.05]);seg(F,[TW+.02,1.75,z0],[TW+.02,1.75,zd-.05]);seg(F,[TW+.02,.85,zd-.05],[TW+.02,1.75,zd-.05]);
+      course(z0,z1,z=>{if(z<zd){seg(F,[TW+.01,-.6,z],[TW+.01,.8,z]);seg(F,[TW+.01,1.8,z],[TW+.01,TY,z])}else seg(F,[TW+.01,-.6,z],[TW+.01,TY,z]);seg(F,[-.6,TY+.01,z],[TW,TY+.01,z])})}};
+  /* 1F–2F 基座：雙層高框架，柱距 8 m、深 0.9 m */
+  /* 1F–2F 基座：雙層高框架，柱距 8 m、深 0.9 m；南、東兩面在東南角接成 L 形角柱，兩端各以端柱收在樓梯塔上 */
+  const base=u=>{const F=u.F,zt=LV[4][1]+.3,zb=LV[4][1]-.9,E0=48.4,E1=49.3,N=24.4;
+    for(const x of [TW+.3,8,16,24,32,40])box(F,x-.3,-1.4,0,x+.3,-.5,zt);box(F,47.7,-1.4,0,E1,-.5,zt);
+    box(F,TW,-1.4,zb,E1,-.5,zt);seg(F,[TW,-1.41,zb+.6],[E1,-1.41,zb+.6]);seg(F,[TW+.6,-1.3,zb-.01],[47.7,-1.3,zb-.01]);seg(F,[E1-.1,8.3,zb-.01],[E1-.1,N-.6,zb-.01]);seg(F,[-1.3,TY+.6,zb-.01],[-1.3,N-.6,zb-.01]);
+    for(const y of [8,16])box(F,E0,y-.3,0,E1,y+.3,zt);box(F,E0,N-.6,0,E1,N,zt);box(F,E0,-.5,zb,E1,N,zt);seg(F,[E1+.01,-1.4,zb+.6],[E1+.01,N,zb+.6]);
+    for(const y of [TY+.3,16])box(F,-1.4,y-.3,0,-.5,y+.3,zt);box(F,-1.4,N-.6,0,-.5,N,zt);box(F,-1.4,TY,zb,-.5,N,zt);seg(F,[-1.41,TY,zb+.6],[-1.41,N,zb+.6])};
+  const facade=(u,k,z,zt,xm)=>{const zn=zt+SL,b0=k>2?z-BH:z,sp=k>2?z+.4:z+.1,gt=zn-BH;
+    if(k===2){quad(u.G,TW,xm,ARC,sp,gt);box(u.F,TW,ARC-.06,z,xm,ARC+.06,sp);box(u.F,TW,ARC-.06,gt,xm,ARC+.06,zn-SL);for(let x=TW;x<=xm+.01;x+=1.6)seg(u.F,[x,ARC,sp],[x,ARC,gt]);
+      box(u.D,21.2,ARC-.3,z,26.8,ARC+.3,z+2.6);for(const x of [22.6,24,25.4])seg(u.D,[x,ARC-.31,z],[x,ARC-.31,z+2.5]);}
+    else if(k===7){box(u.F,TW,-.56,z-BH,xm,-.44,z);seg(u.D,[TW,.72,z+.04],[xm-.15,.72,z+.04]);seg(u.D,[TW,.88,z+.04],[xm-.15,.88,z+.04]);seg(u.F,[TW,-1,gt-.01],[xm,-1,gt-.01]);quad(u.G,TW,xm,1,z+.1,gt);for(let x=TW;x<=xm+.01;x+=1.6)seg(u.F,[x,1,z+.1],[x,1,gt]);box(u.F,TW,-.4,z-DROP,xm,-.25,z+.15);quad(u.G,TW,xm,-.325,z+.2,z+1.08);box(u.F,TW,-.37,z+1.08,xm,-.28,z+1.13);box(u.F,TW,-.38,z+.15,xm,-.27,z+.26);box(u.F,xm-.12,-.5,z,xm,1,gt)}
+    else{quad(u.G,TW,xm,-.5,sp,gt);box(u.F,TW,-.56,b0,xm,-.44,sp)}
+    const xn=k<7?xmS(k+1):0;if(xn<xm)box(u.F,Math.max(xn,TW),k===7?-1.1:-.56,gt,xm,-.44,zn+(k===7?.05:0));
+    if(k>=4&&k<=6){for(let x=TW;x<=xm+.01;x+=1.6){seg(u.F,[x,-.5,sp],[x,-.5,gt]);if(x>TW+1)fin(u.F,x,-.5,sp,gt,finD(x,k),finA(x,k))}
+      if(FIN.ov>.01){box(u.F,TW,-.5-FIN.ov,gt-.05,xm,-.5,gt+.05);for(let x=TW;x<=xm+.01;x+=3.2)seg(u.F,[x,-.5-FIN.ov,gt-.05],[x,-.5,gt-.05])}}
+    if(k===3)for(let x=TW;x<=xm+.01;x+=1.6)seg(u.F,[x,-.5,sp],[x,-.5,gt]);
+    if(k>2&&k!==7){seg(u.F,[TW,-.5,z+2.95],[xm,-.5,z+2.95]);for(let x=TW+.8;x<xm;x+=1.6)seg(u.D,[x,-.5,z+2.95],[x,-.5,gt])}
+    if(k>3){rods(u,0,-1,z,zt,false,TY+.2);rods(u,xm,1,z,zt,true)}
+    tower(u,z,zn,false,k===2?ARC:k===7?1:0);if(k===3)base(u);
+    for(let i=0;i<6;i++){if(XS[i+1]>xm)break;wall(u,'x',24,1,XS[i]+.4,XS[i+1]-.4,z,zt)}
+    for(let j=0;j<3;j++){wall(u,'y',0,-1,YS[j]+.4,YS[j+1]-.4,z,zt);if(!(k===2&&j===2))wall(u,'y',xm,1,(k===2&&j===0)?ARC+.3:YS[j]+.4,YS[j+1]-.4,z,zt)}};
+  const office=(u,z,xm)=>{const D=u.D;
+    for(const [y,x0] of [[3.4,7.2],[20.6,3]])for(let x=x0;x<=xm-3;x+=4.2){box(D,x-1.6,y-.8,z+.72,x+1.6,y+.8,z+.76);for(const dx of [-.8,.8])for(const dy of [-1.25,1.25])box(D,x+dx-.25,y+dy-.25,z+.42,x+dx+.25,y+dy+.25,z+.47);if(rn()<.28)person(D,x+(rn()-.5)*2,y+(rn()<.5?-1.9:1.9),z,1.65+rn()*.15,rn()*6.28)}
+    const ht=LV[u.k+1][1]-z-BH;for(const y of [6.2,17.8]){seg(D,[.6,y,z+ht],[xm-.6,y,z+ht]);seg(D,[.6,y,z+2.87],[xm-.6,y,z+2.87]);seg(D,[.6,y,z+.1],[xm-.6,y,z+.1]);for(let x=.6;x<=xm-.5;x+=1.8)if(x<23.6||x>32.4)seg(D,[x,y,z],[x,y,z+ht])}};
+  const wc=(u,z)=>{const D=u.D,h=LV[u.k+1][1]-z-SL;[[19.4,9,23.8,9.12],[19.4,14.88,23.8,15],[19.4,9.12,19.52,10.2],[19.4,11.2,19.52,13.4],[19.4,14.4,19.52,14.88],[21.6,11.9,21.72,14.88],[19.52,11.84,23.8,11.96],[21.72,12.74,23.8,12.86]].forEach(r=>box(D,r[0],r[1],z,r[2],r[3],z+h));
+    for(let x=20.2;x<23.5;x+=1)box(D,x,9.3,z,x+.4,10,z+.42);for(let y=12.4;y<14.6;y+=1)box(D,19.7,y,z,20.4,y+.4,z+.42);box(D,23,13.6,z,23.6,14.3,z+.45);seg(D,[22.1,13.2,z+.8],[22.1,14.6,z+.8])};
+  const lobby=(u,z)=>{const D=u.D,ow=RK.openW+.25,hw=LV[3][1]-BH-z;box(u.S,ow-.2,16.05,z,47.6,16.25,z+hw);box(u.S,ow-.2,16.25,z,ow,23.75,z+hw);u.q.wall+=((47.8-ow)+7.5)*.2*hw;box(D,6,4,z,10,5,z+1.1);box(D,6,5,z,6.6,6.5,z+1.1);for(const x of [16,19,36,39])box(D,x,3,z,x+2.2,3.6,z+.45);
+    for(const x of [12,16,36,42])box(D,x-.6,11.4,z,x+.6,12.6,z+.8);for(let i=0;i<8;i++)person(D,6+rn()*38,ARC+.8+rn()*4,z,1.6+rn()*.2,rn()*6.28);for(let i=0;i<7;i++)person(D,6+rn()*40,.3+rn()*2.4,z,1.6+rn()*.2,rn()*6.28);for(const x of [9,15,33,39])box(D,x,1.2,z,x+2.2,1.7,z+.45)};
+  const parking=(u,k,z)=>{const D=u.D,zz=z+.02;
+    if(k===0){
+      /* 西側機電：發電機、配電盤、消防泵、水箱；東側停車 */
+      for(const y of [1.5,9.5]){box(D,6,y,z,12,y+4,z+2.6);for(let x=6.5;x<=11;x+=1.5)seg(D,[x,y-.01,z],[x,y-.01,z+2.6])}
+      for(let i=0;i<4;i++)box(D,15+i*1.6,9,z,15.9+i*1.6,10.2,z+2.1);box(D,1,17,z,7,19.4,z+2.2);for(let x=8;x<20;x+=1)box(D,x,22.6,z,x+.8,23.4,z+2.1);
+      for(const x of [33.1,35.6,41.1,43.6]){seg(D,[x,15.6,zz],[x,21.1,zz]);seg(D,[x+2.5,15.6,zz],[x+2.5,21.1,zz]);seg(D,[x,21.1,zz],[x+2.5,21.1,zz]);if(rn()<.75)car(D,x+1.25,18.35,z,'y')}
+      seg(D,[32.6,21.6,zz],[47.4,21.6,zz]);for(let x=32.6;x<=47.41;x+=1)seg(D,[x,21.6,zz],[x,23.6,zz]);for(const x of [33.1,34.1,36.1,39.1,44.1])box(D,x-.2,21.9,z,x+.2,23.3,z+1.1);
+      {const P=[[42.6,2.6],[44.8,2.6],[44.8,12],[36,12]];for(let i=0;i<P.length-1;i++)seg(D,[...P[i],zz],[...P[i+1],zz]);seg(D,[36,12,zz],[36.7,12.4,zz]);seg(D,[36,12,zz],[36.7,11.6,zz])}
+      {const[a,b,c,d]=HATCH;rectL(D,a,b,c,d,zz,zz);seg(D,[a,b,zz],[c,d,zz]);seg(D,[c,b,zz],[a,d,zz])}
+      return}
+    const bays=(y0,y1,f,list)=>list.forEach(a=>{for(const x of [a+1.5,a+4]){seg(D,[x,y0,zz],[x,y1,zz]);seg(D,[x+2.5,y0,zz],[x+2.5,y1,zz]);seg(D,[x,f,zz],[x+2.5,f,zz]);if(rn()<.6)car(D,x+1.25,(y0+y1)/2,z,'y')}});
+    bays(17.9,23.4,17.9,[0,8]);
+    /* 西側：無障礙車位 3.5×6 m（含 1.5 m 下車區）＋2 格 */
+    for(const[y0,y1]of[[8.6,12.1],[12.1,14.6],[14.6,17.1]]){seg(D,[.6,y1,zz],[6.6,y1,zz]);seg(D,[6.6,y0,zz],[6.6,y1,zz]);if(y0===8.6)seg(D,[.6,y0,zz],[6.6,y0,zz]);if(rn()<.7)car(D,3.4,y0+1.25,z,'x')}
+    seg(D,[.6,10.6,zz],[6.6,10.6,zz]);for(let x=.9;x<6.6;x+=.5)seg(D,[x,10.6,zz],[x+.4,12.1,zz]);
+    /* 動線：往南接 B1→B2 車道口 */
+    {const P=[[11.5,15],[11.5,2.6],[13.2,2.6]];for(let i=0;i<P.length-1;i++)seg(D,[...P[i],zz],[...P[i+1],zz]);seg(D,[13.2,2.6,zz],[12.5,3,zz]);seg(D,[13.2,2.6,zz],[12.5,2.2,zz])}
+    /* 東側：車子進不來，改垃圾冷藏與卸貨暫存（接吊裝口） */
+    box(D,42.6,.6,z,47.6,5.2,z+2.8);for(let x=43.1;x<47.5;x+=.5)seg(D,[x,5.21,z+.05],[x,5.21,z+2.75]);rectL(D,44.4,5.22,45.6,5.22,z,z+2.1);
+    for(const[x,y]of[[34.6,9.6],[36,9.6],[34.6,10.9]])box(D,x,y,z,x+1.2,y+1,z+1.1);rectL(D,34,9,37.6,12.8,zz,zz)};
+  const flight=(D,z0,h,ox,oy,L)=>{const hf=h/2,n=Math.round(hf/.17),r=hf/n,t=L/n;
+    for(let i=0;i<n;i++){box(D,ox,oy+i*t,z0+i*r,ox+STW,oy+(i+1)*t,z0+(i+1)*r);box(D,ox+STW+.2,oy+L-(i+1)*t,z0+hf+i*r,ox+2*STW+.2,oy+L-i*t,z0+hf+(i+1)*r)}
+    box(D,ox,oy+L,z0+hf-.15,ox+2*STW+.2,oy+L+STW,z0+hf);
+    for(const x of [ox+.05,ox+STW-.05])seg(D,[x,oy,z0+.85],[x,oy+L,z0+hf+.85]);for(const x of [ox+STW+.25,ox+2*STW+.15])seg(D,[x,oy+L,z0+hf+.85],[x,oy,z0+h+.85])};
+  const stair2=(u,z0,z1,fl)=>{const h=z1-z0,t=.2,zt=z1-SL;[[.4,.4,4.6,.6],[.4,7.4,4.6,7.6],[.4,.6,.6,7.4],[4.4,.6,4.6,.8],[4.4,1.8,4.6,7.4]].forEach(r=>{box(u.S,r[0],r[1],z0,r[2],r[3],zt);u.q.wall+=Math.max(r[2]-r[0],r[3]-r[1])*t*(zt-z0)});
+    box(u.S,4.4,.8,z0+(fl?2.2:2.6),4.6,1.8,zt);if(!fl)box(u.D,3.9,.8,z0,4.4,1.8,z0+.2);if(fl)flight(u.D,z0,h,.7,2.3,3.4)};
+  const stairs=(u,z0,z1)=>{const D=u.D,h=z1-z0;flight(D,z0,h,24.4,10,4);
+    box(D,29.9,8.4,z0,30.1,15.6,z1-.2);if(rn()<.45)box(D,28.6,9.2,z0+.1,29.7,11.2,z0+2.5);if(rn()<.45)box(D,30.3,9.2,z0+.1,31.4,11.2,z0+2.5)};
+  const roof=(u,z0)=>{const D=u.D,z=z0+ROOFB;box(D,10.5,16.5,z,13.5,19.5,z+2.5);for(let h=z+.3;h<z+2.4;h+=.3){seg(D,[10.5,16.49,h],[13.5,16.49,h]);seg(D,[13.51,16.5,h],[13.51,19.5,h])}
+    for(let i=0;i<12;i++){const a=i/12*6.283,b=(i+1)/12*6.283;seg(D,[12+1.1*Math.cos(a),18+1.1*Math.sin(a),z+2.51],[12+1.1*Math.cos(b),18+1.1*Math.sin(b),z+2.51])}
+    for(const[a,b,c,d]of[[7,1.4,11,3.8],[2,19,6,21.4],[10.5,16.5,13.5,19.5]])box(D,a-.15,b-.15,z,c+.15,d+.15,z+.15);
+    box(D,7,1.4,z+.15,11,3.8,z+1.9);box(D,2,19,z+.15,6,21.4,z+1.9);
+    for(const[x,y]of RDR){circ(D,x,y,z+.03,.15);circ(D,x,y,z+.03,.3)}
+    for(const[a,b]of[[[TW+.6,12],[23.6,12]],[[TW+.6,12],[RDR[0][0],RDR[0][1]]],[[TW+.6,12],[RDR[2][0],RDR[2][1]]],[[23.6,12],[RDR[0][0],RDR[0][1]]],[[23.6,12],[RDR[2][0],RDR[2][1]]],[[32,8],[RDR[1][0],RDR[1][1]]],[[32,16],[RDR[3][0],RDR[3][1]]]])seg(D,[a[0],a[1],z+.02],[b[0],b[1],z+.02]);
+    for(let x=8;x<=30;x+=6)for(const y of [.25,23.75])box(D,x-.12,y-.12,z,x+.12,y+.12,z+.35);for(let y=TY+3;y<=21;y+=6)box(D,.13,y-.12,z,.37,y+.12,z+.35);
+    box(D,TW,.7,z0,TW+.25,1.9,z+.2);box(u.F,TW,.5,z0+2.8,TW+1,2.1,z0+2.92);seg(u.F,[TW+.9,.5,z0+2.79],[TW+.9,2.1,z0+2.79]);box(D,6,20,z+1.2,10.5,20.6,z+1.8);box(D,11,2.9,z+1.2,24,3.5,z+1.8);
+    for(let x=15;x<22.5;x+=1.1)for(let y=5;y<13;y+=2.2)hexa(D,[[x,y,z+.3],[x+1,y,z+.3],[x+1,y+2,z+.9],[x,y+2,z+.9],[x,y,z+.35],[x+1,y,z+.35],[x+1,y+2,z+.95],[x,y+2,z+.95]])};
+  const terrace=(u,z)=>{const D=u.D;box(D,44.6,1,z,46.2,21.6,z+1);box(D,33,20.4,z,44.6,21.6,z+.6);for(const y of [4,10,16])tree(D,45.4,y,z+1,.55,rn);for(const[x,y]of TDR){circ(D,x,y,z+.03,.15);circ(D,x,y,z+.03,.3)}seg(D,[33,19.9,z+.02],[44.6,19.9,z+.02]);
+    for(const x of [36,40,44])for(const y of [4,12])seg(D,[x,y,z],[x,y,z+3]);for(const y of [4,12])seg(D,[36,y,z+3],[44,y,z+3]);for(let x=36;x<=44.01;x+=.6)seg(D,[x,3.6,z+3.05],[x,12.4,z+3.05]);
+    for(const [x,y] of [[38,7],[42,9]]){box(D,x-.6,y-.6,z+.7,x+.6,y+.6,z+.74);seg(D,[x,y,z],[x,y,z+.7])}for(let i=0;i<4;i++)person(D,34+rn()*10,2+rn()*18,z,1.6+rn()*.2,rn()*6.28)};
+  for(const u of U){const k=u.k,z=u.z,q=u.q;
+    if(k<8){stairs(u,z,LV[k+1][1]);stair2(u,z,LV[k+1][1],true)}else stair2(u,z,z+3.6,false);if(k<=1)parking(u,k,z);if(k===2)lobby(u,z);if(k>=2&&k<8)wc(u,z);if(k>=3&&k<8)office(u,z,xmS(k));if(k===8)roof(u,z);if(k===6)terrace(u,z+FFL-.02);
+    if(k===0){/* 筏基：PC 10 cm＋基礎版 80 cm＋地梁 0.8×2.0 m＋B2 樓板；電梯機坑、集水坑、人孔、連通孔 */
+      const MH=[[8.9,6.9],[16.9,6.9],[8.9,14.4],[16.9,14.4],[38.45,20.4],[40.45,20.4],[1,21]].map(([x,y])=>[x,y,x+.6,y+.6]);
+      box(u.Fn,-.4,-.4,BOT,48.4,24.4,BOT+.1);box(u.Fn,PIT[0]-.3,PIT[1]-.3,PITZ-.9,PIT[2]+.3,PIT[3]+.3,PITZ-.8);
+      let A=slab(u.M,-.4,-.4,48.4,24.4,BOT+.1,FFS,[[PIT[0]-.3,PIT[1]-.3,PIT[2]+.3,PIT[3]+.3]]);q.slab+=A*MAT;
+      box(u.M,PIT[0]-.3,PIT[1]-.3,PITZ-.8,PIT[2]+.3,PIT[3]+.3,PITZ);q.slab+=(PIT[2]-PIT[0]+.6)*(PIT[3]-PIT[1]+.6)*.8;
+      for(const[a,b,c,d]of[[PIT[0]-.3,PIT[1]-.3,PIT[2]+.3,PIT[1]],[PIT[0]-.3,PIT[3],PIT[2]+.3,PIT[3]+.3],[PIT[0]-.3,PIT[1],PIT[0],PIT[3]],[PIT[2],PIT[1],PIT[2]+.3,PIT[3]]])box(u.M,a,b,PITZ,c,d,z-SL);
+      const gb=-SL+z,gx=(y,x0,x1)=>{box(u.M,x0,y-.4,FFS,x1,y+.4,gb);q.beam+=(x1-x0)*.8*(gb-FFS)},gy=(x,y0,y1)=>{box(u.M,x-.4,y0,FFS,x+.4,y1,gb);q.beam+=(y1-y0)*.8*(gb-FFS)};
+      for(const y of [0,8,16,24])gx(Math.min(Math.max(y,0),24),-.4,48.4);for(const x of XS)gy(Math.min(Math.max(x,0),48),.4,23.6);
+      for(let i=0;i<6;i++)for(const y of [8,16]){const xc=XS[i]+4;for(const f of [y-.41,y+.41]){const P=[[xc-.3,f,FFS+.15],[xc+.3,f,FFS+.15],[xc+.3,f,FFS+.55],[xc-.3,f,FFS+.55]];for(let m=0;m<4;m++)seg(u.M,P[m],P[(m+1)%4])}}
+      for(const x of [8,16,24,32,40])for(let j=0;j<3;j++){const yc=YS[j]+4;for(const f of [x-.41,x+.41]){const P=[[f,yc-.3,FFS+.15],[f,yc+.3,FFS+.15],[f,yc+.3,FFS+.55],[f,yc-.3,FFS+.55]];for(let m=0;m<4;m++)seg(u.M,P[m],P[(m+1)%4])}}
+      A=slab(u.M,-.4,-.4,48.4,24.4,z-SL,z,[PIT,SUMP,...MH]);q.slab+=A*SL;q.form+=A;
+      {const[a,b,c,d]=SUMP;for(const[x0,y0,x1,y1]of[[a-.2,b-.2,c+.2,b],[a-.2,d,c+.2,d+.2],[a-.2,b,a,d],[c,b,c+.2,d]])box(u.M,x0,y0,z-1.4,x1,y1,z-SL);box(u.M,a-.2,b-.2,z-1.6,c+.2,d+.2,z-1.4)}
+      for(const h of MH){for(let zz=FFS+.3;zz<z-.1;zz+=.3)seg(u.D,[h[0]+.1,h[1]+.05,zz],[h[2]-.1,h[1]+.05,zz]);seg(u.D,[h[0]+.1,h[1]+.05,FFS],[h[0]+.1,h[1]+.05,z]);seg(u.D,[h[2]-.1,h[1]+.05,FFS],[h[2]-.1,h[1]+.05,z]);
+        rectL(u.D,h[0]-.05,h[1]-.05,h[2]+.05,h[3]+.05,z+.005,z+.03);seg(u.D,[h[0],h[1],z+.03],[h[2],h[3],z+.03])}
+      for(const[x0,y0,x1,y1]of[[.4,.4,7.6,7.6],[.4,8.4,7.6,15.6],[24.4,.4,31.6,7.6],[32.4,.4,39.6,7.6],[32.4,8.4,39.6,15.6],[40.4,8.4,47.6,15.6],[8.4,16.4,15.6,23.6],[16.4,16.4,23.6,23.6],[24.4,16.4,31.6,23.6]]){fbox(u.Fn,x0,y0,FFS,x1,y1,FFS+.9);for(let x=x0+.6;x<x1;x+=1.2)seg(u.Fn,[x,y0,FFS+.9],[x,y1,FFS+.9])}}
+    else{const xm=xmK(k);
+      const EX=k>=2&&k<=7?[WCR]:[];if(k===6)EX.push(TERR);if(k===6&&ui.mod[6])EX.push(MOD_PLNT);if(k===7)EX.push(LOGR);
+      if(k===2){const ow=RK.openW+.25,H=HOLES(k).concat(EX),A=slab(u.S,-.4,-.4,48.4,16.25,z-SL,z,H)+slab(u.S,-.4,23.75,48.4,24.4,z-SL,z,H)+slab(u.S,-.4,16.25,ow,23.75,z-SL,z,H);q.slab+=A*SL;q.form+=A;
+        slab(u.Fn,-.4,-.4,48.4,16.25,z,z+FFL,H);slab(u.Fn,-.4,23.75,48.4,24.4,z,z+FFL,H);slab(u.Fn,-.4,16.25,ow,23.75,z,z+FFL,H)}
+      else{const H=HOLES(k).concat(EX),A=slab(u.S,-.4,-.4,xm+.4,24.4,z-SL,z,H);q.slab+=A*SL;q.form+=A;
+        if(k>=3&&k<=7)slab(u.Fn,-.4,-.4,xm+.4,24.4,z,z+FFL,H);
+        if(k===8)slab(u.Fn,-.4,-.4,32.4,24.4,z,z+ROOFB,[[-.6,-.6,TW,TY],[23.8,7.8,32.2,16.2]])}
+      for(const r of EX){const dz=r===WCR?FFL:r===MOD_PLNT?.3:DROP,A=slab(u.S,r[0],r[1],r[2],r[3],z-dz-SL,z-dz,[]);q.slab+=A*SL;q.form+=A;fbox(u.Fn,r[0],r[1],z-dz,r[2],r[3],r===WCR?z+FFL:z+FFL-.02);rectL(u.Fn,r[0],r[1],r[2],r[3],z-dz,r===WCR?z+FFL:z+FFL-.02)}
+      const beam=(b,n)=>{box(u.S,...b);u.beams.push({b,n});const L=Math.max(b[3]-b[0],b[4]-b[1]),hb=b[5]-b[2]-SL;q.beam+=BW*hb*L;q.form+=(BW+2*hb)*L;u.nb++};
+      const bd=(xa,j)=>(k===6&&xa>=32)||(k===7&&j===0)?DROP:0;
+      YS.forEach((y,j)=>{for(let i=0;i<6;i++){if(XS[i+1]>xm)break;const d=bd(XS[i],j),dd=(k===8&&ui.mod[7]&&j===2&&(i===1||i===2))?.4:0;beam([XS[i],y-BW/2,z-BH-d-dd,XS[i+1],y+BW/2,z-d],`${YN[j]} 軸梁`)}});
+      XS.forEach((x,i)=>{if(x>xm)return;for(let j=0;j<3;j++){
+        if(k===2&&j===2&&x>RK.openW)continue;
+        if(k===2&&j===2&&x===32&&RK.b5==='u'){beam([x-BW/2,YS[j],z-SL,x+BW/2,YS[j+1],z+.6],`${i+1} 軸反梁`);continue}
+        if(k===1&&j===0&&x>=16&&x<=32){beam([x-BW/2,RW2.y1+.2,z-BH,x+BW/2,YS[1],z],`${i+1} 軸梁（車道開口截斷）`);continue}
+        const d=k===6&&x>32?DROP:0,dd=(k===3&&ui.mod[3]&&x===8)?.3:(k===8&&ui.mod[7]&&x===16&&j>=1)?.4:0;beam([x-BW/2,YS[j],z-BH-d-dd,x+BW/2,YS[j+1],z-d],`${i+1} 軸梁`)}});
+      if(k===1)beam([R2H[2],RW2.y0-.2,z-BH,R2H[2]+BW,RW2.y1+.2,z],'車道開口邊梁');
+    }
+    if(k<8){const zt=LV[k+1][1];for(const[x,y]of RDR)seg(u.D,[x,y,z],[x,y,zt]);if(k<=5)for(const[x,y]of TDR)seg(u.D,[x,y,z],[x,y,zt]);}
+    if(k===2){box(u.D,48.4,16.75,0,48.55,17,1.3);box(u.D,48.4,23,0,48.55,23.25,1.3)}
+    if(k<8){const zt=LV[k+1][1],h=zt-z,xm=xmS(k);
+      for(const x of XS){if(x>xm)continue;for(const y of YS){if(ui.mod[7]&&k===7&&x===16&&y===16)continue;const a=(ui.big&&k===0&&x===24&&y===8)?1:COL;box(u.S,x-a/2,y-a/2,z,x+a/2,y+a/2,zt-SL);u.cols.push({x,y,a});q.col+=a*a*(h-SL);q.form+=4*a*(h-SL);u.nc++}}
+      core(u,z,zt-SL);
+      if(k===2&&ui.mod[2]){const[a,b,c,d]=MOD_WALL,hh=LV[3][1]-BH;box(u.S,a,b,z,c,d,hh);q.wall+=(c-a)*(d-b)*(hh-z);q.form+=2*(c-a)*(hh-z)}
+      if(k===5&&ui.mod[5])for(const r of MOD_PART)box(u.D,r[0],r[1],z,r[2],r[3],zt-SL);
+      if(k===4&&ui.mod[4]){const[a,b,c,d]=MOD_VOID;for(const hh of[.5,1.1])rectL(u.D,a,b,c,d,z+hh,z+hh);for(let x=a;x<=c+.01;x+=1.5)for(const y of[b,d])seg(u.D,[x,y,z],[x,y,z+1.1]);for(let y=b;y<=d+.01;y+=1.5)for(const x of[a,c])seg(u.D,[x,y,z],[x,y,z+1.1])}
+      if(k===1&&ui.mod[1]){const[a,b,c,d]=MOD_OPEN;box(u.S,a-.15,b-.15,z,c+.15,b,z+.15);box(u.S,a-.15,d,z,c+.15,d+.15,z+.15);box(u.S,a-.15,b,z,a,d,z+.15);box(u.S,c,b,z,c+.15,d,z+.15)}
+      if(k>=2)facade(u,k,z,zt-SL,xm);
+      if(k===6){box(u.F,31.9,10.4,z+2.4,32.15,11.6,z+2.6);for(const y of [10.4,11,11.6])seg(u.D,[32.16,y,z+.05],[32.16,y,z+2.4]);seg(u.D,[32.16,10.4,z+.05],[32.16,11.6,z+.05])}
+      if(k===6)para(u,[[32.4,-.4,48.4,-.4],[48.4,-.4,48.4,24.4],[48.4,24.4,32.4,24.4]],z-DROP,DROP+FFL-.02+1.1);
+    }else{for(let x=TW+1.6;x<=32.01;x+=1.6)fin(u.F,x,-.5,z+1.3,z+3.5,finD(x,8),finA(x,8));seg(u.F,[TW,-.5,z+3.5],[32,-.5,z+3.5]);for(let y=.4;y<23.7;y+=.6){if(y>TY)seg(u.F,[-.75,y,z+1.1],[-.75,y,z+3.5]);seg(u.F,[32.75,y,z+1.1],[32.75,y,z+3.5])}seg(u.F,[-.75,TY,z+3.5],[-.75,23.6,z+3.5]);seg(u.F,[32.75,.4,z+3.5],[32.75,23.6,z+3.5]);tower(u,z,z+3.6,true,0);
+      core(u,z,z+3.6);box(u.S,23.8,7.8,z+3.6,32.2,16.2,z+3.8);q.slab+=8.4*8.4*.2;para(u,[[TW+.1,-.4,32.4,-.4],[32.4,-.4,32.4,24.4],[32.4,24.4,-.4,24.4],[-.4,24.4,-.4,TY+.1]],z,ROOFB+1.1)}
+  }
+  for(const k of [0,1]){const u=U[k],D=u.D,z=u.z,zt=LV[k+1][1]-SL;
+    for(const[x0,y0,x1,y1,ax,o]of[[-.4,-.4,48.4,-.4,'x',1],[-.4,24.4,48.4,24.4,'x',-1],[-.4,-.4,-.4,24.4,'y',1],[48.4,-.4,48.4,24.4,'y',-1]]){
+      const f=ax==='x'?y0:x0,r=(a,b,z0,z1)=>{const lo=Math.min(f+a*o,f+b*o),hi=Math.max(f+a*o,f+b*o);if(ax==='x')box(D,x0,lo,z0,x1,hi,z1);else box(D,lo,y0,z0,hi,y1,z1)};
+      r(0,.3,z-.12,z);r(.3,.45,z,z+.15);r(.3,.36,z+.15,zt)}}
+  {const D=U[0].D,z=U[0].z,[a,b,c,d]=SUMP;for(let x=a+.1;x<c;x+=.1)seg(D,[x,b,z+.005],[x,d,z+.005]);rectL(D,a,b,c,d,z,z+.01);rectL(D,29.85,11.85,30.15,12.15,PITZ-.3,PITZ)}
+  {const D=U[2].D,z=U[2].z,[a,b,c,d]=HATCH;rectL(D,a,b,c,d,z,z+.05);seg(D,[a,b,z+.05],[c,d,z+.05]);seg(D,[c,b,z+.05],[a,d,z+.05]);
+   const E=U[1].D,w=U[1].z;for(const h of [.5,1.1])rectL(E,a-.1,b-.1,c+.1,d+.1,w+h,w+h);for(const[x,y]of[[a-.1,b-.1],[c+.1,b-.1],[c+.1,d+.1],[a-.1,d+.1]])seg(E,[x,y,w],[x,y,w+1.1])}
+  /* 車道：0.5 m 條帶，放在 B1 */
+  const r1=U[1],sh=(B,ya,yb,za0,zb0,t0,t1,xa,xb)=>hexa(B,[[xb,ya,zb0+t0],[xa,ya,za0+t0],[xa,yb,za0+t0],[xb,yb,zb0+t0],[xb,ya,zb0+t1],[xa,ya,za0+t1],[xa,yb,za0+t1],[xb,yb,zb0+t1]]);
+  for(let i=0;i<RP.length-1;i++){const[xa,za]=RP[i],[xb,zb]=RP[i+1];sh(r1.S,RW.y0,RW.y1,za,zb,-.25-RAMPF,-RAMPF,xa,xb);sh(r1.Fn,RW.y0,RW.y1,za,zb,-RAMPF,0,xa,xb);r1.q.slab+=(xa-xb)*6*.25}
+  {const x0=Math.max(RE.xe-.2,-.4),zb=LV[1][1],zt=-SL;for(const[y0,y1]of[[RW.y0-.2,RW.y0],[RW.y1,RW.y1+.2]]){box(r1.S,x0,y0,zb,48.4,y1,zt);r1.q.wall+=(48.4-x0)*.2*(zt-zb)}
+   for(let x=RE.xe+3;x<48;x+=6){const z=zAt(RP,x);box(r1.D,x-.2,RW.y0,z+1.9,x+.2,RW.y0+.06,z+2);box(r1.D,x-.2,RW.y1-.06,z+1.9,x+.2,RW.y1,z+2)}
+   box(r1.D,RE.xe+.4,RW.y0,zb-.12,RE.xe+.7,RW.y1,zb);for(let y=RW.y0+.1;y<RW.y1;y+=.2)seg(r1.D,[RE.xe+.4,y,zb+.005],[RE.xe+.7,y,zb+.005])}
+  for(let x=Math.ceil(RE.xe*2)/2;x<RP[0][0];x+=.5){const z=zAt(RP,x)+.01;seg(r1.D,[x,RW.y0,z],[x,RW.y1,z])}
+  {const x0=RP[0][0]-.3;box(r1.D,x0-.15,RW.y0,-.2,x0+.15,RW.y1,.0);for(let y=RW.y0+.1;y<RW.y1;y+=.2)seg(r1.D,[x0-.15,y,.01],[x0+.15,y,.01])}
+  for(let x=Math.ceil(RE.xe);x<RP[0][0]-1;x+=2)seg(r1.D,[x,20,zAt(RP,x)+.02],[x+1,20,zAt(RP,x+1)+.02]);
+  /* B1→B2 車道：單車道 4.0 m，兩側牆貼 A 軸柱面；開口段牆做到 1F 版底，版下段做到 B1 版底 */
+  {const r0=U[0],r1b=U[1],y0=RW2.y0,y1=RW2.y1,z2=LV[0][1],z1=LV[1][1],xe=R2H[2],xs=R2H[0];
+   for(let i=0;i<RP2.length-1;i++){const[xa,za]=RP2[i],[xb,zb]=RP2[i+1];sh(r0.S,y0,y1,za,zb,-.25-RAMPF,-RAMPF,xa,xb);sh(r0.Fn,y0,y1,za,zb,-RAMPF,0,xa,xb);r0.q.slab+=(xa-xb)*(y1-y0)*.25}
+   const W=(u,x0,x1,za,zt)=>{for(const[a,b]of[[y0-.2,y0],[y1,y1+.2]]){box(u.S,x0,a,za,x1,b,zt);u.q.wall+=(x1-x0)*.2*(zt-za);u.q.form+=2*(x1-x0)*(zt-za)}};
+   W(r0,xs,xe,z2,z1);W(r0,xe,RP2[0][0],z2,z1-SL);W(r1b,xs,xe,z1,-SL);
+   box(r1b.S,xe,y0-.2,z1,xe+.2,y1+.2,-SL);r1b.q.wall+=(y1-y0+.4)*.2*(-SL-z1);box(r0.S,xs-.2,y0,z2,xs,y1,z1-.25-RAMPF);
+   for(let x=17;x<41;x+=6){const z=zAt(RP2,x);box(r0.D,x-.2,y0,z+1.9,x+.2,y0+.06,z+2);box(r0.D,x-.2,y1-.06,z+1.9,x+.2,y1,z+2)}
+   for(let x=14.5;x<RP2[0][0];x+=.5){const z=zAt(RP2,x)+.01;seg(r0.D,[x,y0,z],[x,y1,z])}
+   for(const[B,xa,z]of[[r1b.D,13.5,z1],[r0.D,41.9,z2]]){box(B,xa,y0,z-.12,xa+.3,y1,z);for(let y=y0+.1;y<y1;y+=.2)seg(B,[xa,y,z+.005],[xa+.3,y,z+.005])}
+   for(const[B,xa,z,zt]of[[r1b.D,13.85,z1,-SL],[r0.D,41.5,z2,z1-SL]]){box(B,xa,2.35,z+2.3,xa+.15,2.85,z+2.8);seg(B,[xa+.07,2.6,z+2.8],[xa+.07,2.6,zt]);for(const zz of [z+2.45,z+2.65])circ(B,xa-.01,2.6,zz,.07)}}
+  const DWB=[[-1.2,-1.2,49.2,-.4,0],[-1.2,24.4,49.2,25.2,0],[-1.2,-.4,-.4,24.4,0]];
+  if(RE.dwCut!=null)DWB.push([48.4,-.4,49.2,RW.y0-.5,0],[48.4,RW.y0-.5,49.2,RW.y1+.5,RE.dwCut],[48.4,RW.y1+.5,49.2,24.4,0]);else DWB.push([48.4,-.4,49.2,24.4,0]);
+  const dw=DWB.reduce((a,r)=>a+(r[2]-r[0])*(r[3]-r[1])*(r[4]+22),0),exc=48.8*24.8*(0-BOT);
+  return{U,DWB,dw,exc,RE};
+}
+let M=model();
+
+/* ---------- 檢討一：機電 ---------- */
+const MEPS={
+  orig:{n:'原設計',d:['四個系統都畫在梁深範圍內，平面看不出問題','排水管單一路徑往西排，全長 44 m']},
+  low:{n:'全部降到梁下',d:['每條管線都移到梁底以下','排水管全長 44 m 的落差全部往下堆']},
+  sleeve:{n:'小管穿梁',d:['灑水、排水用套管穿梁，風管與電纜架降到梁下','排水管的坡度讓開孔位置跑出梁深中間 1/3']},
+  ai:{n:'AI 建議',d:['風管改為同斷面積的 1500×400，貼梁底走（風速不變，壓損略增，需機電技師確認）','電纜架移到北側，不再和風管分支交叉','排水管分兩段，各以 1% 坡度接 4、5 軸之間的管道間立管','灑水主管維持原高程，用 5 處套管穿梁']}
+};
+function mepRuns(k){const L=[],x=(id,sys,n,c,w,h,top,sl=false,a0=2,a1=46)=>L.push({id,sys,n,ax:'x',c,a0,a1,w,h,top,sl}),fb=(w,h,t,a1)=>L.push({id:'FB',sys:'FD',n:'風管分支',ax:'y',c:20,a0:10,a1,w,h,top:()=>t});
+  if(k==='orig'){x('FD','FD','風管',20,1,.6,()=>8.4);fb(.8,.6,8.4,19.5);x('SP','SP','灑水主管',18,.17,.17,()=>8.385);x('DR','DR','排水管',22,.17,.17,a=>8.385-(46-a)*.01);x('CT','CT','電纜架',17.2,.6,.15,()=>8.45)}
+  if(k==='low'){x('FD','FD','風管',20,1,.6,()=>UB);fb(.8,.6,UB,19.5);x('SP','SP','灑水主管',18,.17,.17,()=>UB);x('DR','DR','排水管',22,.17,.17,a=>UB-(46-a)*.01);x('CT','CT','電纜架',17.2,.6,.15,()=>UB)}
+  if(k==='sleeve'){x('FD','FD','風管',20,1,.6,()=>UB);fb(.8,.6,UB,19.5);x('SP','SP','灑水主管',18,.17,.17,()=>8.385,true);x('DR','DR','排水管',22,.17,.17,a=>8.385-(46-a)*.01,true);x('CT','CT','電纜架',17.2,.6,.15,()=>UB)}
+  if(k==='ai'){x('FD','FD','風管',20,1.5,.4,()=>UB);fb(.8,.4,UB,19.25);x('SP','SP','灑水主管',18,.17,.17,()=>8.385,true);x('DR','DR','排水管',22,.17,.17,a=>UB-(a-2)*.01,false,2,25);x('DR2','DR','排水管',22,.17,.17,a=>UB-(46-a)*.01,false,25,46);x('CT','CT','電纜架',23,.6,.15,()=>UB)}
+  return L}
+function mepEval(k){const runs=mepRuns(k),beams=M.U[4].beams.map(b=>b.b);
+  for(const r of runs){r.S=[];for(let a=r.a0;a<r.a1-1e-6;a+=.5){const b=Math.min(a+.5,r.a1),t=r.top((a+b)/2);r.S.push(r.ax==='x'?[a,r.c-r.w/2,t-r.h,b,r.c+r.w/2,t]:[r.c-r.w/2,a,t-r.h,r.c+r.w/2,b,t])}}
+  const ov=(a,b)=>[0,1,2].map(i=>Math.min(a[i+3],b[i+3])-Math.max(a[i],b[i])),mid=(a,b)=>[0,1,2].map(i=>(Math.max(a[i],b[i])+Math.min(a[i+3],b[i+3]))/2);
+  const clashes=[],sleeves=[],lo=7.9+BH/3,hi=8.7-BH/3;
+  for(const r of runs)for(const b of beams){let s=null,o=null;for(const q of r.S){const v=ov(q,b);if(v.every(t=>t>1e-6)){s=q;o=v;break}}if(!s)continue;
+    if(r.sl){const dc=Math.min(...YS.map(y=>Math.abs(r.c-y)))-COL/2;sleeves.push({r,p:mid(s,b),ok:r.h<=BH/3+1e-9&&s[2]>=lo-1e-9&&s[5]<=hi+1e-9&&dc>=2*BH-1e-9})}
+    else clashes.push({a:r.n,b:'梁',p:mid(s,b),d:o[2]})}
+  for(let i=0;i<runs.length;i++)for(let j=i+1;j<runs.length;j++){const A=runs[i],B=runs[j];if(A.sys===B.sys)continue;
+    let hit=null;for(const s of A.S){for(const t of B.S){const v=ov(s,t);if(v.every(q=>q>1e-6)){hit={p:mid(s,t),d:v[2]};break}}if(hit)break}
+    if(hit)clashes.push({a:A.n,b:B.n,p:hit.p,d:hit.d})}
+  const low=Math.min(...runs.map(r=>Math.min(...r.S.map(s=>s[2])))),clear=low-.1-F2-FFL;
+  return{k,runs,clashes,sleeves,bad:sleeves.filter(s=>!s.ok),clear,ceil:low-.1}}
+let MEP=mepEval(ui.mep);
+
+/* ---------- 檢討三：吊裝 ---------- */
+const CRO={
+  orig:{n:'原設計',x:54,y:12,split:false,d:['塔吊設在東側 7 軸外，靠近出土動線']},
+  gate:{n:'移到南側',x:24,y:-5,split:false,d:['移到南側 4 軸外，離建物中心最近','基座正好落在南側大門內']},
+  ai:{n:'AI 建議',x:12,y:-5,split:true,d:['移到南側 2 軸外，避開大門動線','冷卻水塔拆成兩個 4.5 t 模組吊裝','加裝迴轉限制，吊物不經過鄰房上空']}
+};
+const NB=[[-34,-6,-12,14,18],[-34,16,-14,34,12.6],[70,-6,92,12,10.5],[70,14,90,34,7],[-10,38,22,58,10.5],[26,38,62,56,17.5]];
+const LIFTS=[{n:'屋頂冷卻水塔',w:9,p:[12,18,27]},{n:'預鑄樓梯',w:4.2,p:[28,12,9.5]},{n:'入口雨庇鋼構',w:3.6,p:[6,-2.5,4.8]},{n:'最遠帷幕單元',w:1.2,p:[0,0,22]},{n:'柱鋼筋籠',w:2.5,p:[0,24,1]}];
+function craneEval(k){const o=CRO[k];
+  const lifts=LIFTS.map((l,i)=>{const w=(i===0&&o.split)?l.w/2:l.w,r=Math.hypot(l.p[0]-o.x,l.p[1]-o.y),cp=r>CRANE.r?0:cap(r);return{...l,w,r,cp,ok:r<=CRANE.r&&cp>=w}});
+  const pts=[];XS.forEach((x,i)=>YS.forEach((y,j)=>pts.push({x,y,n:`${i+1}-${YN[j]}`,d:Math.hypot(x-o.x,y-o.y)})));
+  const nb=NB.filter(b=>Math.hypot(Math.max(b[0]-o.x,0,o.x-b[2]),Math.max(b[1]-o.y,0,o.y-b[3]))<CRANE.r).length;
+  return{o,lifts,pts,nb,out:pts.filter(p=>p.d>CRANE.r),gate:o.y<-1.2&&o.x+1>GATE[0]&&o.x-1<GATE[1]}}
+
+/* ---------- 章節 ---------- */
+const CH=[
+  {id:'hero',n:'封面',ink:'teal',v:{t:[25,12,3],az:-38,el:27,hh:27,wn:70}},
+  {id:'model',n:'建模',ink:'teal',v:{t:[24,12,19],az:-38,el:20,hh:50,wn:70}},
+  {id:'design',n:'設計',ink:'ink',v:{t:[24,-1,13],az:-90,el:.5,hh:15,wn:58}},
+  {id:'sun',n:'日照',ink:'teal',v:{t:[26,16,4],az:-55,el:50,hh:30,wn:104}},
+  {id:'struct',n:'結構',ink:'brick',v:{t:[24,12,8],az:-38,el:24,hh:24,wn:66}},
+  {id:'mep',n:'機電',ink:'brick',v:{t:[25,19.5,7.5],az:-62,el:28,hh:6,wn:40}},
+  {id:'interior',n:'室內',ink:'blue',v:{t:[24,12,8.5],az:-40,el:46,hh:13,wn:56}},
+  {id:'ramp',n:'車道',ink:'blue',v:{t:[37,20,-.8],az:-90,el:5,hh:4.6,wn:31}},
+  {id:'green',n:'綠化',ink:'green',v:{t:[26,10,0],az:-38,el:42,hh:24,wn:84}},
+  {id:'draw',n:'出圖',ink:'ink',v:{t:[24,12,4],az:-32,el:56,hh:22,wn:60}},
+  {id:'body',n:'軀體',ink:'brick',v:{t:[34,12,20.2],az:-90,el:4,hh:6.6,wn:34}},
+  {id:'qty',n:'算量',ink:'blue',v:{t:[24,12,4],az:-50,el:28,hh:26,wn:66}},
+  {id:'temp',n:'假設',ink:'brick',v:{t:[22,10,6],az:-40,el:36,hh:30,wn:124}},
+  {id:'show',n:'展示',ink:null,v:{t:[25,12,4],az:-38,el:27,hh:27,wn:70}}
+];
+const PH=[['圍籬・大門','臨路側做安全走廊頂棚（淨高 4.2 m），轉角 5 m 改透明浪板；其他三向圍籬加斜撐。12 m 大門內側設洗車台與沉砂池。'],
+  ['導溝・連續壁母單元','沿連續壁線先做 RC 導溝。抓斗挖槽、穩定液護壁，母單元（約 3.6 m）跳格先做：鋼筋籠兩端裝端板與帆布，吊放後以特密管澆置。'],
+  ['公單元・連續壁閉合','公單元（5.2～7 m）補在兩片母單元之間，先洗刀清除端板上的泥膜再吊籠澆置；轉角用公單元。連續壁閉合（厚 80 cm、深至 GL−22 m）。鑽掘打設中間柱（H350 插入 φ80 cm 鑽掘樁，落在日後支撐交點，避開核心筒、電梯井與梁線）與抽水井；車道口架設覆工構台，主梁擱在中間柱上；傾度管、水位觀測井、鄰房沉陷點開始讀初值。'],
+  ['第一階開挖・第一層支撐','開挖至 GL−3.0 m，架設第一層支撐（中心 GL−2.0 m，開挖面在支撐下約 1 m）：H400 支撐兩向上下交疊，交點擱在中間柱托架上；雙 H400 圍令疊放在牆面托架上；支撐兩端加火打、四角角撐。全面架設完成後才以千斤頂預壓，每支 60 t。'],
+  ['第二階開挖・第二層支撐','開挖至 GL−7.0 m，架設第二層支撐（中心 GL−6.0 m）：雙拼 H400 支撐、雙 H400 圍令，每支預壓 120 t。土方車倒車進入覆工構台，伸縮臂抓斗機把土抓上來、轉身卸進車斗，裝滿後直行出場，經洗車台清洗輪胎。'],
+  ['開挖至底','開挖至 GL−10.6 m，底部打 10 cm PC。最後一階離第二層支撐 4.6 m，怪手在支撐格間把土推到抓斗下方；抽水井維持水位在開挖面下 1 m 以上。'],
+  ['筏基・B2 樓板','基礎版 80 cm、地梁、電梯機坑與集水坑；滯洪池與消防水池在筏基格間，其餘格回填。B2 樓板完成後抽水井封井。'],
+  ['拆第二層支撐・B2 牆柱','B2 樓板達強度、與連續壁間填實後拆除第二層支撐，再做 B2 牆柱（含核心筒）與 B1 樓板。'],
+  ['拆第一層支撐・地下室完成','B1 樓板達強度後拆除第一層支撐與覆工構台，中間柱切除；B1 牆柱與車道完成，接著做 1F 樓板。'],
+  ['地上結構','結構施工至 4F。'],['結構完成・外牆','6F 與屋頂完成，外牆與帷幕安裝。'],['完工','圍籬撤離，室內與景觀完成。']];
+const PHS=[{u:-1,soil:null},{u:-1,soil:null,gw:1,p1:1,pl:1},{u:-1,soil:null,gw:1,kp:1,dk:1,wl:1,mo:1},{u:-1,soil:-3,kp:1,dk:1,s1:1,ex:1,wl:1,mo:1},{u:-1,soil:-7,kp:1,dk:1,s1:1,s2:1,ex:1,wl:1,mo:1},{u:-1,soil:-10.5,kp:1,dk:1,s1:1,s2:1,pc:1,ex:1,wl:1,mo:1},
+  {u:-1,soil:null,kp:1,dk:1,s1:1,s2:1,wl:1,mo:1,mt:1},{u:0,soil:null,kp:1,dk:1,s1:1,mo:1},{u:1,soil:null,mo:1},{u:5,soil:null,mc:1},{u:8,soil:null,mc:1},{u:8,soil:null}];
+const INKS=[['ink','墨線'],['teal','青綠'],['brick','磚紅'],['blue','藍'],['green','綠']];
+let cur=0,off={az:0,el:0},setPins=()=>{},rebuild=()=>{},buildDetG=()=>{};
+const steps=$$('.step');
+const vc=ok=>ok===true?'<td class="s ok">合格</td>':ok==='w'?'<td class="s warn">注意</td>':'<td class="s ng">不合格</td>';
+
+/* ---------- 文字面板 ---------- */
+function segBtns(el,obj,key,onPick){el.innerHTML=Object.entries(obj).map(([k,o])=>`<button data-k="${k}">${esc(o.n)}</button>`).join('');
+  $$('button',el).forEach(b=>b.onclick=()=>{ui[key]=b.dataset.k;ui.focus=null;onPick()});}
+function mark(el,key){$$('button',el).forEach(b=>b.classList.toggle('on',b.dataset.k===ui[key]))}
+function figs(){const nc=M.U.reduce((a,u)=>a+u.nc,0),nb=M.U.reduce((a,u)=>a+u.nb,0);
+  $('#mFigs').innerHTML=[[nc,'支柱'],[nb,'支梁'],[LV.length-1,'層樓 B2–6F']].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('')}
+function mepUI(){const E=MEP,n=E.clashes.length;mark($('#mepB'),'mep');
+  $('#mepWhy').innerHTML=MEPS[ui.mep].d.map(t=>`<li>${esc(t)}</li>`).join('');
+  $('#mepRes').innerHTML=[['衝突',`${n} 處`,n===0],[`天花淨高（≥ ${fmt(REQ,2)} m）`,`${fmt(E.clear,2)} m`,E.clear>=REQ-1e-9],['梁開孔',E.sleeves.length?`${E.sleeves.length} 處，${E.bad.length} 處不合規`:'無',E.bad.length===0]]
+    .map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td>${vc(r[2])}</tr>`).join('');
+  const G={};E.clashes.forEach((c,i)=>{const k=`${c.a} × ${c.b}`;(G[k]=G[k]||{k,n:0,d:0,i}).n++;G[k].d=Math.max(G[k].d,c.d)});
+  const L=Object.values(G);if(E.bad.length)L.push({k:'排水管開孔超出梁深中間 1/3',n:E.bad.length,d:0,i:-1});
+  $('#mepList').innerHTML=L.map((g,j)=>`<li><button data-j="${j}" class="${ui.focus===j?'on':''}"><span class="d"${g.i<0?' style="background:#fff;border:3px solid var(--ng)"':''}></span><span>${esc(g.k)}</span><span class="v">${g.n} 處${g.d?`・最多 ${Math.round(g.d*100)} cm`:''}</span></button></li>`).join('');
+  $$('#mepList button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;ui.focus=ui.focus===j?null:j;mepUI()});
+  mepUI.groups=L}
+function rampUI(){const E=M.RE;mark($('#rampB'),'ramp');mark($('#rampS'),'rs');const r2=ui.rs==='2';$('#rampB').style.display=r2?'none':'';$('#rampH1').hidden=r2;$('#rampH2').hidden=!r2;$('#hRamp2').textContent=fmt(RE2.minH,2);
+  $('#rampP').textContent=r2?'B1 到 B2 的車道。全棟車位不到 50 輛，用單車道加號誌，牆貼齊柱面，B1 電梯廳的寬度不受影響。畫面是車道中心線的縱剖面。':'1:6 直坡剛好合格，經過 5 軸梁下方時淨高卻不足。畫面是車道中心線的縱剖面。';
+  if(r2){const F=RE2,n=NCAR.b1+NCAR.b2;
+    $('#rampWhy').innerHTML=['單車道 4.0 m，上下端設紅綠燈，一次只放一個方向','兩側 RC 牆貼齊 A 軸柱面，柱和牆之間沒有縫','B1 開口東端加邊梁，原本穿過開口的 3 支小梁截斷，改由車道牆承接','B2 東側停 4 輛＋機車 15 輛，西側維持機電與滯洪池'].map(t=>`<li>${esc(t)}</li>`).join('');
+    $('#rampRes').innerHTML=[['最大坡度（≤ 1:6）',`1:${fmt(1/F.maxS,1)}`,F.maxS<=1/6+1e-9],['車道寬（單車道 ≥ 3.5 m）',`${fmt(F.w,1)} m`,F.w>=3.5],['服務車位（< 50 輛可用單車道）',`B1 ${NCAR.b1}＋B2 ${NCAR.b2}＝${n} 輛`,n<50],['梁下最小淨高（≥ 2.1 m）',`${fmt(F.minH,2)} m`,F.minH>=2.1-1e-9],['坡度轉折（建議 ≤ 8.3%）',`${fmt(F.brk*100,1)}%`,F.brk<=.0834?true:'w'],['B1、B2 電梯門前深度',`${fmt(F.lobby,1)} m`,F.lobby>=2.4]]
+      .map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td>${vc(r[2])}</tr>`).join('');return}
+  $('#rampWhy').innerHTML=E.R.d.map(t=>`<li>${esc(t)}</li>`).join('');
+  const s1=1/E.maxS;
+  $('#rampRes').innerHTML=[['最大坡度（≤ 1:6）',`1:${fmt(s1,1)}`,E.maxS<=1/6+1e-9],['車道寬（雙車道 ≥ 5.5 m）',`${fmt(RW.y1-RW.y0,1)} m`,true],['最小淨高（≥ 2.1 m）',`${fmt(E.minH,2)} m`,E.minH>=2.1-1e-9],['坡度轉折（建議 ≤ 8.3%）',`${fmt(E.brk*100,1)}%`,E.brk<=.0834?true:'w'],['1F 樓地板減少',E.area?`${fmt(E.area,0)} m²`:'無',E.area?'w':true],['結構與連續壁',E.st,E.st==='無'?true:'w']]
+    .map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td>${vc(r[2])}</tr>`).join('')}
+function craneUI(){const E=craneEval(ui.crane);mark($('#craneB'),'crane');
+  $('#craneWhy').innerHTML=E.o.d.map(t=>`<li>${esc(t)}</li>`).join('');
+  const n=E.pts.length,rows=[['柱位涵蓋（吊幅 55 m）',`${n-E.out.length} / ${n}`,!E.out.length]];
+  E.lifts.forEach((l,i)=>rows.push([`${i+1} ${l.n} ${fmt(l.w,1)} t${i===0&&E.o.split?' ×2':''}`,l.r>CRANE.r?`半徑 ${fmt(l.r,1)} m，超出吊幅`:`半徑 ${fmt(l.r,1)} m，可吊 ${fmt(l.cp,1)} t`,l.ok]));
+  rows.push(['南側大門動線',E.gate?'基座擋住大門':'無衝突',!E.gate]);
+  rows.push(['吊臂迴轉範圍',E.nb?`越過鄰房 ${E.nb} 棟${E.o.split?'，已設迴轉限制':''}`:'未越過鄰房',E.nb?'w':true]);
+  $('#craneRes').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td>${vc(r[2])}</tr>`).join('');chart()}
+function chart(){const s=$('#chart'),W=s.clientWidth||360,H=s.clientHeight||190,E=craneEval(ui.crane),l=34,r=12,t=10,b=34,X=v=>l+v/60*(W-l-r),Y=v=>t+(1-v/11)*(H-t-b),o=[];
+  for(const v of [0,2,4,6,8,10])o.push(`<line class="gr" x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-6}" y="${Y(v)}" text-anchor="end" dominant-baseline="central">${v}</text>`);
+  for(const v of [0,15,30,45,60])o.push(`<text x="${X(v)}" y="${H-b+16}" text-anchor="middle">${v}</text>`);
+  o.push(`<line class="ax" x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${W-r}" y="${H-4}" text-anchor="end">半徑 m</text><text x="${l}" y="${t-1}" dominant-baseline="hanging" dx="4">t</text>`);
+  let d='';for(let v=0;v<=55;v+=.5)d+=(v?'L':'M')+X(v)+' '+Y(cap(v));o.push(`<path class="cv" d="${d}"/><line class="mx" x1="${X(55)}" x2="${X(55)}" y1="${Y(10.5)}" y2="${Y(0)}"/>`);
+  E.lifts.forEach((q,i)=>{const x=X(Math.min(q.r,59)),y=Y(q.w);o.push(q.ok?`<circle cx="${x}" cy="${y}" r="6" fill="var(--ink)"/>`:`<circle cx="${x}" cy="${y}" r="6" fill="#fff" stroke="var(--ng)" stroke-width="3"/>`,`<text x="${x+9}" y="${y+(i===3?14:-8)}">${i+1}</text>`)});
+  s.innerHTML=o.join('')}
+function plan(){const svg=$('#plan'),W=svg.clientWidth||360,H=svg.clientHeight||240,s=ui.lv,xm=xmS(s);
+  const pl=36,pt=34,pr=10,pb=44,sc=Math.min((W-pl-pr)/49.6,(H-pt-pb)/25.6),X=x=>pl+(x+.8)*sc,Y=y=>pt+(24.8-y)*sc,o=[];
+  const r=(x0,y0,x1,y1,c)=>o.push(`<rect x="${X(Math.min(x0,x1))}" y="${Y(Math.max(y0,y1))}" width="${Math.abs(x1-x0)*sc}" height="${Math.abs(y1-y0)*sc}" class="${c}"/>`);
+  XS.forEach((x,i)=>{if(x>xm)return;o.push(`<line x1="${X(x)}" y1="${pt-12}" x2="${X(x)}" y2="${Y(-.8)}" class="gl"/><circle cx="${X(x)}" cy="${pt-22}" r="11" class="bub"/><text x="${X(x)}" y="${pt-22}">${i+1}</text>`)});
+  YS.forEach((y,j)=>o.push(`<line x1="${pl-12}" y1="${Y(y)}" x2="${X(xm+.8)}" y2="${Y(y)}" class="gl"/><circle cx="${pl-22}" cy="${Y(y)}" r="11" class="bub"/><text x="${pl-22}" y="${Y(y)}">${YN[j]}</text>`));
+  if(s<=1)o.push(`<path fill-rule="evenodd" class="pc" d="M${X(-1.2)} ${Y(25.2)}H${X(49.2)}V${Y(-1.2)}H${X(-1.2)}Z M${X(-.4)} ${Y(24.4)}H${X(48.4)}V${Y(-.4)}H${X(-.4)}Z"/>`);
+  else{r(-.4,-.4,xm+.4,24.4,'th');r(0,24.15,xm,24.4,'pc');r(-.4,0,-.15,24,'pc');
+    if(s===2){r(xm+.15,ARC+.3,xm+.4,16,'pc')}else r(xm+.15,0,xm+.4,24,'pc');
+    if(s===2)o.push(`<line x1="${X(4.6)}" y1="${Y(ARC)}" x2="${X(xm)}" y2="${Y(ARC)}" class="ln"/><line x1="${X(4.6)}" y1="${Y(ARC-.15)}" x2="${X(xm)}" y2="${Y(ARC-.15)}" class="th"/>`);else o.push(`<line x1="${X(0)}" y1="${Y(-.45)}" x2="${X(xm)}" y2="${Y(-.45)}" class="ln"/><line x1="${X(0)}" y1="${Y(-.6)}" x2="${X(xm)}" y2="${Y(-.6)}" class="th"/>`);
+    for(let x=0;x<=xm+.01;x+=1.6)o.push(`<line x1="${X(x)}" y1="${Y(-.3)}" x2="${X(x)}" y2="${Y(-.75)}" class="th"/>`)}
+  if(s===1||s===2){const E=M.RE,x0=Math.max(E.xe,-.4),x1=Math.min(E.P[0][0],48.4);
+    o.push(`<rect x="${X(x0)}" y="${Y(RW.y1)}" width="${(x1-x0)*sc}" height="${(RW.y1-RW.y0)*sc}" class="rp"/><line x1="${X(x1-1)}" y1="${Y(20)}" x2="${X(x0+1)}" y2="${Y(20)}" class="ln"/><path d="M${X(x0+1)} ${Y(20)} l8 -4 v8 z" class="pc"/>`);
+    if(s===2)o.push(`<rect x="${X(M.RE.R.openW+.25)}" y="${Y(23.75)}" width="${(48.4-M.RE.R.openW-.25)*sc}" height="${7.5*sc}" class="th"/><line x1="${X(M.RE.R.openW+.25)}" y1="${Y(23.75)}" x2="${X(48.4)}" y2="${Y(16.25)}" class="th"/><line x1="${X(M.RE.R.openW+.25)}" y1="${Y(16.25)}" x2="${X(48.4)}" y2="${Y(23.75)}" class="th"/>`)}
+  if(s<=1){const x1=s===1?R2H[2]:RP2[0][0];o.push(`<rect x="${X(14)}" y="${Y(RW2.y1)}" width="${(x1-14)*sc}" height="${(RW2.y1-RW2.y0)*sc}" class="rp"/><line x1="${X(15)}" y1="${Y(2.6)}" x2="${X(x1-1)}" y2="${Y(2.6)}" class="ln"/><path d="M${X(x1-1)} ${Y(2.6)} l-8 -4 v8 z" class="pc"/>`);
+    r(14,RW2.y0-.2,x1,RW2.y0,'pc');r(14,RW2.y1,x1,RW2.y1+.2,'pc');if(s===1)r(x1,RW2.y0-.2,x1+.2,RW2.y1+.2,'pc')}
+  [[24,8,24.6,8.3],[25.6,8,28.6,8.3],[29.6,8,30.4,8.3],[31.4,8,32,8.3],[24,15.7,32,16],[24,8.3,24.3,15.7],[31.7,8.3,32,15.7]].forEach(w=>r(w[0],w[1],w[2],w[3],'pc'));
+  [[.4,.4,4.6,.6],[.4,7.4,4.6,7.6],[.4,.6,.6,7.4],[4.4,.6,4.6,.8],[4.4,1.8,4.6,7.4]].forEach(w=>r(w[0],w[1],w[2],w[3],'pc'));o.push(`<line x1="${X(2.5)}" y1="${Y(2.3)}" x2="${X(2.5)}" y2="${Y(5.7)}" class="th"/>`);
+  if(s===2){const ow=M.RE.R.openW+.25;r(ow-.2,16.05,47.6,16.25,'pc');r(ow-.2,16.25,ow,23.75,'pc')}
+  if(s>=2)o.push(`<rect x="${X(19.4)}" y="${Y(15)}" width="${4.4*sc}" height="${6*sc}" class="th"/>`);
+  M.U[s].cols.forEach(c=>r(c.x-c.a/2,c.y-c.a/2,c.x+c.a/2,c.y+c.a/2,c.x===24&&c.y===8?'ht':'pc'));
+  const lab=(x,y,t,dy=0)=>o.push(`<text x="${X(x)}" y="${Y(y)+dy}" class="at">${t}</text>`),on=!!ui.mod[s],rr=(q,c)=>r(q[0],q[1],q[2],q[3],c),xx=q=>o.push(`<line x1="${X(q[0])}" y1="${Y(q[1])}" x2="${X(q[2])}" y2="${Y(q[3])}" class="tl"/><line x1="${X(q[0])}" y1="${Y(q[3])}" x2="${X(q[2])}" y2="${Y(q[1])}" class="tl"/>`);
+  if(s===0){/* 4-B 放大鏡：同一比例畫 80 與 100，差異看得出來 */const cx=X(13),cy=Y(12),R0=36,K=44,a=ui.big?1:COL,px=X(24),py=Y(8),d=Math.hypot(px-cx,py-cy);
+   o.push(`<line x1="${px}" y1="${py}" x2="${cx+(px-cx)/d*R0}" y2="${cy+(py-cy)/d*R0}" class="ld"/><circle cx="${px}" cy="${py}" r="${Math.max(6,.7*sc)}" class="ld"/><circle cx="${cx}" cy="${cy}" r="${R0}" class="mg"/>`,
+     `<line x1="${cx-R0+4}" y1="${cy}" x2="${cx+R0-4}" y2="${cy}" class="gl"/><line x1="${cx}" y1="${cy-R0+4}" x2="${cx}" y2="${cy+R0-4}" class="gl"/>`,
+     `<rect x="${cx-a*K/2}" y="${cy-a*K/2}" width="${a*K}" height="${a*K}" class="ht"/>`);
+   if(ui.big)o.push(`<rect x="${cx-COL*K/2}" y="${cy-COL*K/2}" width="${COL*K}" height="${COL*K}" class="od"/>`);
+   o.push(`<text x="${cx}" y="${cy+R0+11}" class="at">4-B ${ui.big?'80→100 cm':'80×80 cm'}</text>`)}
+  if(s===1){if(on){rr(MOD_OPEN,'mo');xx(MOD_OPEN);r(MOD_OPEN[0]-.15,MOD_OPEN[1]-.15,MOD_OPEN[2]+.15,MOD_OPEN[3]+.15,'tl')}else rr(MOD_OPEN,'mx');lab(39.2,12.4,on?'管道開口 2.4×1.6 m':'預定開口')}
+  if(s===2){rr(MOD_WALL,on?'ht':'mx');lab(36,9.8,on?'新增 RC 牆 30 cm':'預定加牆')}
+  if(s===3){o.push(`<line x1="${X(8)}" y1="${Y(.25)}" x2="${X(8)}" y2="${Y(23.75)}" class="${on?'tb':'mx'}"/>`);lab(10.6,20,on?'2 軸梁 深 80→110':'2 軸梁 深 80')}
+  if(s===4){if(on){rr(MOD_VOID,'mo');xx(MOD_VOID);r(MOD_VOID[0]+.3,MOD_VOID[1]+.3,MOD_VOID[2]-.3,MOD_VOID[3]-.3,'tl')}else rr(MOD_VOID,'mx');lab(12,12,on?'挑空 8×8 m':'預定挑空',-8)}
+  if(s===5){if(on)MOD_PART.forEach(q=>rr(q,'ht'));else rr(MOD_ROOM,'mx');lab(36,12,on?'會議室 ×2':'預定隔間',-14)}
+  if(s===6){rr(MOD_PLNT,'mx');if(on)for(let x=MOD_PLNT[0]+.8;x<MOD_PLNT[2];x+=.8)o.push(`<line x1="${X(x)}" y1="${Y(MOD_PLNT[1])}" x2="${X(Math.max(MOD_PLNT[0],x-7.5))}" y2="${Y(Math.min(MOD_PLNT[3],MOD_PLNT[1]+(x-MOD_PLNT[0])))}" class="tl"/>`);lab(12,4,on?'植栽槽 降 30 cm':'預定降版')}
+  if(s===7){const q=[16-COL/2,16-COL/2,16+COL/2,16+COL/2];if(on){rr(q,'mx');xx([15.4,15.4,16.6,16.6])}else rr([q[0]-.25,q[1]-.25,q[2]+.25,q[3]+.25],'tl');lab(16,17.8,on?'3-C 柱取消':'3-C 柱')}
+  const yd=Y(-.8)+16,xs=XS.filter(x=>x<=xm);
+  o.push(`<line x1="${X(0)}" y1="${yd}" x2="${X(xm)}" y2="${yd}" class="ln"/>`);
+  xs.forEach(x=>o.push(`<line x1="${X(x)-4}" y1="${yd+4}" x2="${X(x)+4}" y2="${yd-4}" class="ln"/>`));
+  if(8*sc>44)xs.slice(1).forEach(x=>o.push(`<text x="${X(x-4)}" y="${yd+15}">8 000</text>`));else o.push(`<text x="${X(xm/2)}" y="${yd+15}">${fmt(xm*1000,0)}</text>`);
+  svg.innerHTML=o.join('');
+  const z=LV[s][1];$('#planCap').textContent=`${LV[s][0]} 平面・FL ${z>0?'+':''}${fmt(z,2)} m・由模型剖切`+((s===1||s===2)?'・虛線為車道（'+M.RE.R.n+'）':'')}
+/* ---------- 軀體圖：局部大樣（依實務詳圖層次建模） ---------- */
+function DETS(){if(DETS.c)return DETS.c;const z2=LV[3][1],z3=LV[4][1],z5=LV[6][1],z6=LV[7][1],zr=LV[8][1],ra=rampEval('ai'),zf=x=>zAt(ra.P,x),dc=ra.dwCut==null?-.65:ra.dwCut,CZ=mepEval('ai').ceil;
+  return DETS.c={
+  wc:{n:'廁所降版',pn:'y',c:10.7,v:{t:[19.45,10.7,z2],az:-72,el:14,hh:.36,wn:4.6},
+    P:[[17.9,19.4,z2-.2,z2,'st'],[17.9,19.3,z2,z2+.04,'scr'],[17.9,19.3,z2+.04,z2+.05,'fin'],
+       [19.4,21,z2-.25,z2-.05,'st'],[19.4,21,z2-.05,z2-.035,'scr2'],[19.4,21,z2-.035,z2-.031,'mem'],[19.396,19.4,z2-.035,z2+.03,'mem'],[19.4,21,z2-.031,z2+.04,'scr'],[19.5,21,z2+.04,z2+.05,'fin'],
+       [19.3,19.5,z2+.035,z2+.05,'mtl'],[19.31,19.49,z2-.031,z2+.035,'scr']],
+    ffl:[17.9,21,z2+.05],
+    L:[[18.4,z2+.045,18.15,z2+.22,'方塊地毯 1 cm','-100%'],[18.7,z2+.02,18.15,z2+.15,'自平水泥 4 cm','-100%'],[18.7,z2-.1,18.15,z2-.08,'結構版 S1（版頂 −5）','-100%'],
+       [19.4,z2+.05,19.4,z2+.3,'不鏽鋼門檻・完成面齊平','-50%'],
+       [20.5,z2+.045,20.75,z2+.22,'石英磚 1 cm','0px'],[20.5,z2+.01,20.75,z2+.15,'水泥砂漿 7 cm','0px'],[20.2,z2-.033,20.75,z2+.08,'防水膜 2 mm（牆邊上翻）','0px'],[20.6,z2-.043,20.75,z2+.01,'1:2 防水砂漿','0px'],[20.4,z2-.15,20.75,z2-.08,'結構降版 5 cm（S1a 版頂 −10）','0px'],[17.95,z2+.05,17.95,z2+.05,'FFL','-100%']],dims:[]},
+  ter:{n:'露臺門口',pn:'y',c:11,v:{t:[32.55,11,z5-.06],az:-72,el:12,hh:.46,wn:5.6},
+    P:[[30.9,32.1,z5-.2,z5,'st'],[32.1,32.4,z5-.28,z5-.08,'st'],[30.9,31.95,z5,z5+.04,'scr'],[30.9,31.95,z5+.04,z5+.05,'fin'],[32.4,34.2,z5-.4,z5-.2,'st'],
+       [32.1,32.4,z5-.08,z5-.077,'mem'],[32.097,32.1,z5-.08,z5,'mem'],[32.4,32.403,z5-.2,z5-.08,'mem'],[32.4,34.2,z5-.2,z5-.197,'mem'],
+       [31.95,32.15,z5+.03,z5+.05,'mtl'],[31.95,32.1,z5,z5+.03,'scr'],[32.1,32.15,z5-.077,z5+.03,'scr'],
+       [32.15,32.35,z5-.077,z5-.07,'mtl'],[32.15,32.16,z5-.07,z5+.03,'mtl'],[32.34,32.35,z5-.07,z5+.03,'mtl'],[32.16,32.34,z5+.02,z5+.03,'mtl'],[32.35,32.403,z5-.077,z5,'scr'],
+       [32.403,34.2,z5-.197,z5-.147,'ins'],[32.403,34.2,z5-.147,z5-.02,'scr'],[32.35,34.2,z5-.02,z5,'scr2'],[32.35,34.2,z5,z5+.03,'fin'],
+       [31.95,32.05,z5+.05,z5+.62,'mtl'],[31.985,32.015,z5+.12,z5+.62,'gl']],
+    mesh:[[32.45,34.2,z5-.08]],ffl:[30.9,31.95,z5+.05],
+    L:[[31.2,z5+.05,30.85,z5+.26,'室內完成面 FFL','-100%'],[31.3,z5+.02,30.85,z5+.14,'室內地坪 5 cm','-100%'],[31.3,z5-.1,30.85,z5-.08,'結構版 S1','-100%'],[32.25,z5-.2,30.85,z5-.3,'邊溝降板 8 cm','-100%'],
+       [32.05,z5+.05,31.75,z5+.5,'不鏽鋼門檻','-100%'],[32.25,z5+.03,32.5,z5+.5,'線型截水溝・室外低 2 cm','0px'],
+       [33.6,z5+.015,34.3,z5+.3,'石材 3 cm','0px'],[33.6,z5-.01,34.3,z5+.19,'水泥砂漿 2 cm','0px'],[33.6,z5-.08,34.3,z5+.08,'洩水混凝土 8–20 cm','0px'],[33.6,z5-.17,34.3,z5-.03,'5 cm PS 隔熱板','0px'],[33.6,z5-.198,34.3,z5-.14,'聚脲 2 mm＋PU 1 mm 防水','0px'],[33.6,z5-.3,34.3,z5-.27,'結構降版 20 cm（S2 版頂 −25）','0px']],dims:[]},
+  par:{n:'女兒牆',pn:'y',c:12,v:{t:[31.75,12,zr+.6],az:-72,el:10,hh:.86,wn:4.8},
+    P:[[30.6,32.5,zr-.2,zr,'st'],[32.3,32.5,zr,zr+1.3,'st'],[30.6,32.3,zr,zr+.003,'mem'],[32.297,32.3,zr,zr+.5,'mem'],
+       [30.6,32.297,zr+.003,zr+.053,'ins'],[30.6,32.297,zr+.053,zr+.18,'scr'],[30.6,32.297,zr+.18,zr+.2,'scr2'],[32.27,32.297,zr+.2,zr+.52,'scr2'],
+       [32.25,32.56,zr+1.3,zr+1.34,'scr2'],[32.5,32.52,zr,zr+1.3,'fin'],[32.525,32.535,zr+1.29,zr+1.3,'mem']],
+    mesh:[[30.7,32.2,zr+.12]],
+    L:[[31.1,zr+.19,30.5,zr+.5,'整體粉光 2 cm','-100%'],[31.1,zr+.12,30.5,zr+.38,'洩水混凝土 8–20 cm','-100%'],[31.1,zr+.03,30.5,zr+.26,'5 cm PS 隔熱板','-100%'],[31.1,zr+.002,30.5,zr+.14,'聚脲＋PU 防水層','-100%'],[31.1,zr-.1,30.5,zr-.08,'結構版','-100%'],
+       [32.4,zr+1.34,32.85,zr+1.5,'壓頂內斜 1/50','0px'],[32.53,zr+1.295,32.85,zr+1.32,'滴水線','0px'],[32.285,zr+.42,32.85,zr+.42,'防水層上翻 30 cm・泛水粉刷','0px'],[32.4,zr+.08,32.85,zr+.22,'泛水與樓板一體澆築','0px']],
+    dims:[[32.05,zr+.2,zr+1.3,'1.10 m（自完成面）','-100%'],[32.68,zr,zr+1.3,'結構 1.30 m','0px']]},
+  rail:{n:'迴廊欄杆',pn:'x',c:20,v:{t:[20,.55,z6+.3],az:166,el:10,hh:.86,wn:5},
+    P:[[1,2.2,z6-.2,z6,'st'],[1.05,2.2,z6,z6+.04,'scr'],[1.05,2.2,z6+.04,z6+.05,'fin'],[.94,1.06,z6+.05,z6+.15,'mtl'],[.985,1.015,z6+.15,z6+.95,'gl'],
+       [-.4,1,z6-.4,z6-.2,'st'],[-.4,-.25,z6-.2,z6+.15,'st'],
+       [-.25,1,z6-.2,z6-.197,'mem'],[-.25,-.247,z6-.197,z6+.1,'mem'],[.997,1,z6-.197,z6,'mem'],
+       [-.247,.997,z6-.197,z6-.147,'ins'],[-.247,.997,z6-.147,z6-.02,'scr'],
+       [.72,.88,z6-.08,z6-.07,'mtl'],[.72,.73,z6-.07,z6+.03,'mtl'],[.87,.88,z6-.07,z6+.03,'mtl'],[.73,.87,z6+.02,z6+.03,'mtl'],
+       [-.247,.72,z6-.02,z6,'scr2'],[.88,.997,z6-.02,z6,'scr2'],[-.247,.72,z6,z6+.03,'fin'],[.88,.997,z6,z6+.03,'fin'],
+       [-.38,-.27,z6+.15,z6+.26,'mtl'],[-.34,-.31,z6+.2,z6+1.08,'gl'],[-.37,-.28,z6+1.08,z6+1.13,'mtl'],[-.42,-.4,z6-.4,z6+.15,'fin'],[-.335,-.325,z6-.41,z6-.4,'mem']],
+    mesh:[[-.2,.95,z6-.08]],ffl:[1.06,2.2,z6+.05],
+    L:[[1.6,z6+.05,2.3,z6+.26,'室內 FFL','-100%'],[1,z6+.12,2.3,z6+.5,'帷幕窗台','-100%'],
+       [-.325,z6+.7,-.75,z6+.85,'膠合玻璃欄杆 6+0.76+6','0px'],[-.33,z6+.21,-.75,z6+.42,'不鏽鋼欄杆座','0px'],[-.33,z6+.05,-.75,z6+.2,'RC 止水墩（與版一體）','0px'],[-.33,z6-.405,-.75,z6-.45,'滴水線','0px'],
+       [.8,z6-.07,.95,z6-.62,'線型截水溝','-50%'],[.3,z6+.015,.3,z6-.75,'石材 3 cm＋砂漿 2 cm','-50%'],[.1,z6-.17,-.2,z6-.88,'5 cm 隔熱板・防水層上翻','-50%'],[.5,z6-.3,.6,z6-1,'結構降版 20 cm','-50%']],
+    dims:[[-.5,z6+.03,z6+1.13,'1.10 m（自完成面）','0px']]},
+  ramp:{n:'車道口',pn:'y',c:20,v:{t:[50.4,20,-.4],az:-72,el:12,hh:.78,wn:7.4},zf,
+    S:[[47.2,51.45,-.35,-.1,'st'],[47.2,51.45,-.1,-.03,'scr2'],[47.2,51.45,-.03,0,'fin'],[51.95,52.3,-.35,-.1,'st'],[51.95,52.3,-.1,-.03,'scr2'],[51.95,52.3,-.03,0,'fin'],[49.2,51.45,-1.45,-.35,'soil'],[51.95,52.3,-1.45,-.35,'soil']],
+    P:[[48.4,49.2,-1.6,dc,'st'],[51.45,51.55,-.62,-.02,'st'],[51.85,51.95,-.62,0,'st'],[51.45,51.95,-.72,-.62,'st'],[51.55,51.85,-.05,-.02,'mtl'],[51.45,51.95,-1.45,-.72,'soil'],
+       [52.3,53.6,-.08,0,'fin'],[52.3,53.6,-.33,-.08,'scr'],[52.3,53.6,-1.45,-.33,'soil'],[48.33,48.47,zf(48.4)-.06,zf(48.4)-.03,'mtl']],
+    L:[[48.4,zf(48.4),48.2,.32,'防洪閘門軌道（閘門高 1.3 m）','-50%'],[50.2,zf(50.2),50.2,.22,'1:12 緩坡','-50%'],[51.7,-.03,51.6,.44,'截水溝・不鏽鋼格柵','-50%'],[52.9,0,53.1,.3,'廣場鋪面 8 cm','-50%'],
+       [49.6,zf(49.6)-.02,49.4,-1.75,'車道磚 7 cm＋砂漿 3 cm','-50%'],[50.6,zf(50.6)-.22,51.0,-1.95,'車道版：退裝修降 10 cm','-50%'],[48.8,dc-.2,48,-1.95,'連續壁頂局部打除','-50%'],[52.8,-.9,53,-1.75,'夯實級配','-50%']],dims:[]},
+  ceil:{n:'天花淨高',pn:'x',c:20,v:{t:[20.2,20,6.55],az:166,el:8,hh:2.4,wn:12},
+    P:[[16.4,24.3,z2-.2,z2,'st'],[16.4,24.3,z2,z2+.04,'scr'],[16.4,24.3,z2+.04,z2+.05,'fin'],[16.4,24.3,z3-.2,z3,'st'],[15.75,16.25,z3-.8,z3-.2,'st'],[23.75,24.25,z3-.8,z3-.2,'st'],
+       [19.25,20.75,UB-.4,UB,'duct'],[17.915,18.085,8.215,8.385,'mtl'],[21.915,22.085,UB-(20-2)*.01-.17,UB-(20-2)*.01,'mtl'],[22.7,23.3,UB-.15,UB-.13,'mtl'],[22.7,22.72,UB-.15,UB,'mtl'],[23.28,23.3,UB-.15,UB,'mtl'],
+       [16.3,23.7,CZ-.015,CZ,'fin'],[17.97,18.03,CZ-.04,CZ,'mtl'],[20.9,21.5,CZ,CZ+.08,'fin']],
+    hang:[16.3,23.7,CZ,z3-.2,.9],
+    L:[[20.75,UB-.2,24.7,UB-.05,'風管 1500×400 貼梁底','-100%'],[22,UB-.27,24.7,UB-.4,'排水管 1% 坡度','-100%'],[23,UB-.07,24.7,UB+.3,'電纜架','-100%'],[20,CZ,24.7,CZ-.35,'天花板（明架礦纖板）','-100%'],[20,z2+.03,24.7,z2+.3,'地坪 5 cm','-100%'],
+       [18,8.3,15.4,8.45,'灑水主管（套管穿梁）','0px'],[16,z3-.5,15.4,z3-.75,'梁 50×80','0px'],[18,CZ-.02,15.4,CZ-.3,'撒水頭','0px']],
+    dims:[[17,z2+.05,CZ,'天花淨高 2.82 m（自完成面）','0px'],[19.1,CZ,UB-.4,'預留 10 cm','-100%']]}}}
+
+function bodyPlan(){const svg=$('#bodyP'),W=svg.clientWidth||360,H=svg.clientHeight||240,s=ui.bl,xm=s===8?32:xmK(s);
+  const pl=36,pt=34,pr=10,pb=30,sc=Math.min((W-pl-pr)/49.6,(H-pt-pb)/25.6),X=x=>pl+(x+.8)*sc,Y=y=>pt+(24.8-y)*sc,o=[];
+  const r=(x0,y0,x1,y1,c)=>o.push(`<rect x="${X(Math.min(x0,x1))}" y="${Y(Math.max(y0,y1))}" width="${Math.abs(x1-x0)*sc}" height="${Math.abs(y1-y0)*sc}" class="${c}"/>`);
+  const t=(x,y,a,b,c='')=>o.push(`<text x="${X(x)}" y="${Y(y)-6}" class="bt ${c}">${a}</text><text x="${X(x)}" y="${Y(y)+8}" class="bs ${c}">${b}</text>`);
+  XS.forEach((x,i)=>{if(x>xm)return;o.push(`<line x1="${X(x)}" y1="${pt-12}" x2="${X(x)}" y2="${Y(-.8)}" class="gl"/><circle cx="${X(x)}" cy="${pt-22}" r="11" class="bub"/><text x="${X(x)}" y="${pt-22}">${i+1}</text>`)});
+  YS.forEach((y,j)=>o.push(`<line x1="${pl-12}" y1="${Y(y)}" x2="${X(xm+.8)}" y2="${Y(y)}" class="gl"/><circle cx="${pl-22}" cy="${Y(y)}" r="11" class="bub"/><text x="${pl-22}" y="${Y(y)}">${YN[j]}</text>`));
+  r(-.4,-.4,xm+.4,24.4,'s0');
+  if(s>=2&&s<=7)r(...[WCR[0],WCR[1],WCR[2],WCR[3]],'s1');if(s===6)r(32.4,-.4,48.4,24.4,'s2');if(s===7)r(TW,-.4,32.4,1,'s2');
+  if(s===2){const ow=M.RE.R.openW+.25;r(ow,16.25,48.4,23.75,'vd')}
+  HOLES(s).forEach(h=>r(h[0],h[1],h[2],h[3],'vd'));if(s===8){r(-.6,-.6,TW,TY,'s3');r(23.8,7.8,32.2,16.2,'s3')}
+  const dB=(x0,j)=>(s===6&&x0>=32)||(s===7&&j===0)?DROP:0;
+  YS.forEach((y,j)=>{for(let i=0;i<6;i++){if(XS[i+1]>xm)break;r(XS[i],y-BW/2,XS[i+1],y+BW/2,dB(XS[i],j)?'bm2':'bm')}});
+  XS.forEach(x=>{if(x>xm)return;for(let j=0;j<3;j++)r(x-BW/2,YS[j],x+BW/2,YS[j+1],(s===6&&x>32)?'bm2':'bm')});
+  (M.U[s].cols||[]).forEach(c=>r(c.x-c.a/2,c.y-c.a/2,c.x+c.a/2,c.y+c.a/2,'pc'));
+  const fl=s===8?0:FFL*100;
+  if(s===8){t(12,20,'S3 ±0','屋頂層 20 cm');o.push(`<text x="${X(16)}" y="${Y(-1.4)}" class="bs">女兒牆 H=130（完成面起 110）</text>`)}else if(s<=1)t(12,20,'S1 ±0','EPOXY');else t(12,20.6,`S1 −${fl}`,'t=20');
+  if(s>=2&&s<=7)t(21.6,12,'S1a −10','降 5');
+  if(s===6)t(40,20,'S2 −25','露臺 降 20');if(s===7)o.push(`<text x="${X(18)}" y="${Y(.3)}" class="bs w">S2 −25 迴廊 降 20</text>`);
+  if(s===2){const ow=M.RE.R.openW+.25;t((ow+48.4)/2,20,'車道開口','RS 降 10')}
+  o.push(`<text x="${X(4)}" y="${Y(12)}" class="bs" transform="rotate(-90 ${X(4)} ${Y(12)})">G 50×80 −${s===8?0:fl}</text>`);
+  svg.innerHTML=o.join('');
+  $('#bodyCap').textContent=s===8?'RF 見下・版頂相對結構面・屋頂另做 20 cm 防水隔熱洩水層':`${LV[s][0]} 見下・版、梁頂相對完成面（FFL＝FL＋5 cm）・深色為降版`}
+function setBD(k){ui.bd=k||null;buildDetG(ui.bd);$('#bdBack').hidden=!ui.bd;$$('#bodyRes .dz').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===ui.bd));setPins()}
+function bodyUI(){const ra=rampEval('ai'),ma=mepEval('ai'),old=UB-.43-.1-F2;
+  $('#bodyRes').innerHTML=[['地坪完成面齊平','辦公 5 cm、廁所 10 cm → 廁所結構降版 5 cm',true,'wc'],['露臺、迴廊門口','室外低 2 cm＋線型截水溝，裝修 23 cm → 結構降版 20 cm',true,'ter'],
+    ['女兒牆（第 38 條，自完成面量）',`屋頂層 20 cm 吃掉高度：結構 1.10 m → 完成面只剩 ${fmt(1.1-ROOFB,2)} m；結構加高到 1.30 m`,true,'par'],['迴廊欄杆（自完成面量）','1.07 → 1.10 m；欄杆立在 RC 止水墩上',true,'rail'],
+    ['車道磚 10 cm',`沒退裝修淨高只剩 ${fmt(ra.minH-RAMPF,2)} m（壓線）；車道版整條降 10 cm → ${fmt(ra.minH,2)} m`,true,'ramp'],
+    ['天花淨高（自完成面量）',`算進地坪 5 cm 後只剩 ${fmt(old-FFL,2)} m；風管改 1500×400 → ${fmt(ma.clear,2)} m`,ma.clear>=REQ-1e-9,'ceil']]
+    .map(r=>`<tr><td>${r[0]}<button class="dz" data-d="${r[3]}" aria-pressed="${ui.bd===r[3]}">看局部大樣</button></td><td class="v">${r[1]}</td>${vc(r[2])}</tr>`).join('');
+  $$('#bodyRes .dz').forEach(b=>b.onclick=()=>setBD(ui.bd===b.dataset.d?null:b.dataset.d));
+  $('#finT').innerHTML='<tr><th>區域</th><th>做法</th><th class="n">厚度</th><th>結構版頂</th></tr>'+FINSCH.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td><td class="n">${f[2]} cm</td><td>${f[3]} ${f[4]}</td></tr>`).join('')}
+const MODS=[
+  {b:'把 4-B 柱放大為 100 cm',r:'4-B 柱改回 80 cm',c:'col',cn:'B2 柱混凝土',on:'4-B 柱 <b>80×80 → 100×100 cm</b>（綠色），地下室柱先加大。',off:'4-B 柱目前 80×80 cm（綠色標示）。',p:[24,8],pin:o=>`4-B 柱 ${o?'80→100 cm':'80×80 cm'}`},
+  {b:'在 B1 開一個管道開口',r:'取消管道開口',c:'slab',cn:'全棟樓板混凝土',on:'B1 樓板開 <b>2.4×1.6 m 管道開口</b>，四周加 15 cm 止水墩。',off:'綠色虛線是預定的機電管道開口。',p:[42.4,9.8],pin:o=>o?'管道開口 2.4×1.6 m':'預定開口'},
+  {b:'在 1F B 軸加一道剪力牆',r:'拆掉這道牆',c:'wall',cn:'全棟牆混凝土',on:'1F B 軸 5–6 間 <b>新增 30 cm RC 牆</b>，做到 2F 梁底。',off:'綠色虛線是要加牆的位置。',p:[36,8],pin:o=>o?'新增 RC 牆 30 cm':'預定加牆'},
+  {b:'把 2 軸梁加深到 110 cm',r:'2 軸梁改回 80 cm',c:'beam',cn:'全棟梁混凝土',on:'2F 樓板下的 2 軸梁 <b>50×80 → 50×110 cm</b>（平面以虛線表示版下的梁）。',off:'綠色虛線是 2F 樓板下的 2 軸梁，目前深 80 cm。',p:[8,12],pin:o=>`2 軸梁 深 ${o?'80→110':'80'} cm`},
+  {b:'在 3F 開一個 8×8 m 挑空',r:'取消挑空',c:'slab',cn:'全棟樓板混凝土',on:'3F 2–3／B–C <b>開 8×8 m 挑空</b>，四周加 1.1 m 欄杆。',off:'綠色虛線是預定的挑空範圍。',p:[12,12],pin:o=>o?'挑空 8×8 m':'預定挑空'},
+  {b:'把 4F 東側隔成兩間會議室',r:'取消隔間',c:'part',cn:'輕隔間',on:'4F 5–6／B–C <b>用輕隔間隔成兩間會議室</b>，各留一樘門；結構不變。',off:'綠色虛線是預定隔間的範圍。',p:[36,12],pin:o=>o?'會議室 ×2（輕隔間）':'預定隔間'},
+  {b:'在 5F 做植栽槽降版 30 cm',r:'取消降版',c:'drop',cn:'降版面積',on:'5F 2–3／A–B <b>樓板降 30 cm</b> 做植栽槽，梁不動、只降版。',off:'綠色虛線是預定降版的範圍。',p:[12,4],pin:o=>o?'植栽槽 降 30 cm':'預定降版'},
+  {b:'取消 6F 的 3-C 柱',r:'恢復 3-C 柱',c:'cb',cn:'全棟柱＋梁混凝土',on:'6F <b>取消 3-C 柱</b>，屋頂 C 軸、3 軸梁加深到 120 cm 承接 16 m 跨。',off:'綠色框是 6F 的 3-C 柱。',p:[16,16],pin:o=>o?'3-C 柱取消、梁加深':'3-C 柱'}];
+const modQ=(Mm,s)=>{const c=MODS[s].c,t=k=>Mm.U.reduce((a,u)=>a+u.q[k],0);if(c==='part')return ui.mod[5]?MOD_PART.reduce((a,r)=>a+Math.max(r[2]-r[0],r[3]-r[1]),0)*(LV[6][1]-LV[5][1]-SL):0;if(c==='cb')return t('col')+t('beam');if(c==='drop')return ui.mod[6]?(MOD_PLNT[2]-MOD_PLNT[0])*(MOD_PLNT[3]-MOD_PLNT[1]):0;if(c==='col')return Mm.U[0].q.col;return t(c)};
+function colUI(){const s=ui.lv,m=MODS[s],on=!!ui.mod[s],b=$('#bCol');b.setAttribute('aria-pressed',on);b.textContent=on?m.r:m.b;
+  const v=modQ(M,s),q=ui.mq[s],u=m.c==='part'||m.c==='drop'?'m²':'m³';
+  $('#colNote').innerHTML=on?`${m.on}${m.cn} ${q?fmt(q.a)+' → ':''}<b>${fmt(v)} ${u}</b>${q?`（${q.b>=q.a?'+':'−'}${fmt(Math.abs(q.b-q.a))}）`:''}，3D 模型與平面圖同時更新。`:`${m.off}按下按鈕，3D 模型、平面圖與${m.cn}（目前 ${fmt(v)} ${u}）會一起更新。`}
+function qty(){const us=ui.ql==null?M.U:[M.U[ui.ql]],s=k=>us.reduce((a,u)=>a+u.q[k],0),con=s('col')+s('beam')+s('slab')+s('wall');
+  const rows=[['柱',s('col'),'m³'],['梁',s('beam'),'m³'],[ui.ql==null?'樓板・筏基・車道':ui.ql===0?'筏基':ui.ql===1?'樓板・車道':'樓板',s('slab'),'m³'],['牆（核心筒・外牆）',s('wall'),'m³'],['混凝土合計',con,'m³','tot'],['模板',s('form'),'m²']];
+  if(ui.ql==null)rows.push(['連續壁',M.dw,'m³'],['開挖',M.exc,'m³']);
+  $('#qBody').innerHTML=rows.map(r=>`<tr class="${r[3]||''}"><td>${r[0]}</td><td class="n">${fmt(r[1])}</td><td>${r[2]}</td></tr>`).join('');
+  $$('#qB button').forEach(b=>b.classList.toggle('on',String(ui.ql)===b.dataset.k));
+  $$('button.pin.lv').forEach(b=>b.classList.toggle('on',String(ui.ql)===b.dataset.k))}
+function phUI(){const p=ui.ph;$('#phN').textContent=PH[p-1][0];$('#phI').textContent=`階段 ${p} / ${PH.length}`;$('#phT').textContent=PH[p-1][1];$('#ph').value=p;
+  $('#crN').textContent='連續壁由履帶吊車配抓斗挖槽、吊放鋼筋籠。地上 6 層的 RC 建築不設塔吊：鋼筋與模板以輪式吊車在南側工區吊放，混凝土用泵送車澆置；屋頂冷卻水塔於完工前由輪式吊車一次吊裝。'}
+function summary(){const a=mepEval('orig'),b=mepEval('ai'),c=rampEval('orig'),d=rampEval('ai');
+  const nf=E=>E.lifts.filter(l=>!l.ok).length;
+  const R=[['機電整合 2F',`${a.clashes.length} 處衝突`,`0 處衝突，天花淨高 ${fmt(b.clear,2)} m`,'風管改斷面、排水分段、灑水穿梁'],
+    ['車道 B1→1F',`淨高 ${fmt(c.minH,2)} m（法規 2.1 m）`,`淨高 ${fmt(d.minH,2)} m，坡度轉折 ${fmt(d.brk*100,1)}%`,'起坡點外移、加緩坡，梁不變（車道口連續壁頂局部打除）']];
+  $('#sumB').innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td data-l="原設計">${r[1]}</td><td class="hl" data-l="處理後">${r[2]}</td><td data-l="怎麼解決">${r[3]}</td></tr>`).join('')}
+
+const ZONES=[['c1','第一種商業區',55,360,''],['c2','第二種商業區',65,630,''],['c3','第三種商業區',65,560,''],['c4','第四種商業區',75,800,''],['r3','第三種住宅區',45,225,'一般事務所屬附條件允許使用']];
+ui.zone='c1';
+function areaCalc(){const SITE=68*42,fx0=-.275,fy0=-.5,fy1=24.275,fp=k=>(xmS(k)+.275-fx0)*(fy1-fy0);
+  const arc=(48.275-4.6)*(ARC+.5),foot=Math.max(...[2,3,4,5,6,7].map(fp)),gross=[2,3,4,5,6,7].reduce((a,k)=>a+fp(k),0)-arc,st=4.2*8+4.2*7.2,stA=st*6,bsm=48.8*24.8,b2p=(48.4-32.4)*24.8+(32.4-R2H[0])*(RW2.y1-RW2.y0+.4);
+  return{SITE,foot,gross,stA,b2:bsm-b2p,b2p,b1st:st,road:13}}
+function greenCalc(z){const r=z[2]/100,beta=z[0][0]==='c'?.5:.66,A0=68*42,Ap=LAND.driveA,Ad=Math.max((A0-Ap)*(1-r),.15*A0),base=.5*Ad*beta,alpha=.8;
+  const sum=LAND.trees.length*16*1.5+LAND.shrubA*.5+LAND.lawnA*.3+LAND.terrA*.5,T=sum*alpha;
+  const lam=(LAND.yardA+.5*(LAND.plazaA-4*4))/A0,lamC=.5*(1-r);
+  return{beta,Ad,base,T,lam,lamC,v45:A0*.045,v78:A0*.078,A0}}
+function codeUI(){const z=ZONES.find(q=>q[0]===ui.zone),A=areaCalc(),cov=A.foot/A.SITE*100,farMax=z[0][0]==='c'?Math.min(z[3],Math.max(300,A.road*50)):z[3],L=A.SITE*farMax/100,cap=.15*L,ex=A.b2+A.b1st+A.stA,over=Math.max(0,ex-cap),far=A.gross-A.stA+over,farP=far/A.SITE*100;const rs=LV.slice(0,8).map((l,k)=>{const h=LV[k+1][1]-l[1],n=Math.round(h/2/.17);return h/2/n}),mr=Math.max(...rs),tr=Math.min(...LV.slice(0,8).map((l,k)=>{const h=LV[k+1][1]-l[1],n=Math.round(h/2/.17);return 3.4/n}));
+  const doors=[[25.1,8],[4.6,1.3]];let wd=0;for(let x=0;x<=48;x+=.5)for(let y=0;y<=24;y+=.5){if(x>=24&&x<=32&&y>=8&&y<=16)continue;wd=Math.max(wd,Math.min(...doors.map(d=>Math.abs(x-d[0])+Math.abs(y-d[1]))))}
+  const ra=rampEval('ai'),ph=LV[8][1]+3.8-LV[8][1],pa=8.4*8.4+(TW+.6)*(TY+.6),ba=48*24;
+  const R=[['建蔽率',`${z[1]} ≤ ${z[2]}%（建築面積以外牆中心線計）`,`建築面積 ${fmt(A.foot,0)} m² ÷ 基地 ${fmt(A.SITE,0)} m² ＝ ${fmt(cov,1)}%`,cov<=z[2]],
+    ['容積率',`${z[1]} ≤ ${farMax}%${z[4]?'；'+z[4]:''}`,`容積樓地板 ${fmt(far,0)} m² ÷ 基地 ＝ ${fmt(farP,1)}%（地上 ${fmt(A.gross,0)} m²，扣安全梯 ${fmt(A.stA,0)} m²${over?`，超過 15% 上限的 ${fmt(over,0)} m² 計回`:''}）`,farP<=farMax],
+    ['第 162 條','機電設備、安全梯梯間等不計入容積，合計 ≤ 基地容積 15%',`B2 機電 ${fmt(A.b2,0)} m²＋各層安全梯 ${fmt(A.stA+A.b1st,0)} m²＝${fmt(ex,0)} m²，上限 ${fmt(cap,0)} m²${over?'，超出部分已計入容積':''}；B1、B2 東側停車兼防空避難`,true],
+    ...(G=>[['綠化（第 299、302 條）',`總固碳當量 TCO2 > 0.5 × A′ × β（β ${fmt(G.beta,2)}，A′ ${fmt(G.Ad,0)} m²）＝ ${fmt(G.base,0)} kgCO2e/yr`,`${LAND.trees.length} 株大喬木、灌木 ${fmt(LAND.shrubA,0)} m²、草地 ${fmt(LAND.lawnA,0)} m²、露臺灌木 ${fmt(LAND.terrA,0)} m²：TCO2 ${fmt(G.T,0)} kgCO2e/yr（α 取 0.8）`,G.T>G.base],
+      ['基地保水（第 305 條）',`保水指標 λ > 0.5 ×（1 − 法定建蔽率）＝ ${fmt(G.lamC,3)}`,`綠地 ${fmt(LAND.yardA,0)} m²（自然土層）、透水鋪面 ${fmt(LAND.plazaA-16,0)} m²：λ 約 ${fmt(G.lam,3)}（簡化估算）`,G.lam>G.lamC],
+      ['雨水滯洪（第 4-3 條、臺北市標準）',`基地 × 0.045 m³/m² ＝ ${fmt(G.v45,0)} m³；臺北市 0.078 m³/m² ＝ ${fmt(G.v78,0)} m³`,`筏基內滯洪池 ${fmt(LAND.pondV,0)} m³（${LAND.pond[0][2]-LAND.pond[0][0]} × ${LAND.pond[0][3]-LAND.pond[0][1]} m，淨深 1.0 m）`,LAND.pondV>=G.v78],
+      ['雨水貯留利用（綠建築專章）','總樓地板面積 ≥ 10,000 m² 的新建建築物適用',`總樓地板約 ${fmt(A.gross+2*1210.24+8.4*8.4+(TW+.6)*(TY+.6),0)} m²，未達門檻，不適用`,true]])(greenCalc(z)),
+    ['第 33 條','梯寬 ≥ 1.2 m、級高 ≤ 20 cm、級深 ≥ 24 cm、平台深度 ≥ 梯寬',`梯寬 ${fmt(STW,1)} m、級高 ${fmt(mr*100,1)} cm、級深 ${fmt(tr*100,1)} cm、平台 ${fmt(STW,1)} m`,STW>=1.2&&mr<=.2&&tr>=.24],
+    ['第 95 條','需設二座以上直通樓梯','2 座：核心筒、西南角樓梯塔，皆由 B2 通達屋頂',true],
+    ['第 96 條','通達六層以上或地下二層的樓層，直通樓梯應為安全梯','兩座樓梯皆 RC 牆圍塑、出入口設防火門',true],
+    ['第 93 條','居室任一點至直通樓梯步行距離 ≤ 50 m',`最遠約 ${fmt(wd,1)} m（直角路徑估算）`,wd<=50],
+    ['第 92 條','兩側有居室的走廊淨寬 ≥ 1.6 m','辦公層走廊 1.8 m',true],
+    ['第 38 條','露臺欄杆、女兒牆 ≥ 1.1 m，15～80 cm 範圍不得有可攀爬橫條','女兒牆、欄杆都從完成面量 1.1 m（屋頂結構女兒牆做 1.3 m）；植栽離牆 2.2 m',true],
+    ['第 1 條','屋頂突出物高 ≤ 6 m、面積 ≤ 建築面積 12.5%；屋頂水塔類 ≤ 2.5 m',`樓梯間（核心＋西南梯塔）高 ${fmt(ph,1)} m、面積合計 ${fmt(pa/ba*100,1)}%；冷卻水塔 2.5 m；設備遮牆為透空鰭板，高 2.4 m`,ph<=6&&pa/ba<=.125],
+    (()=>{const H=LV[4][1]+.3,W=49.3-TW,sd=(5*.6+1.6)*H+W*1.2,op=1-sd/(W*H);return['第 1 條（建築面積）','遮陽板二分之一以上透空、深度 ≤ 2.0 m 者不計入建築面積；雨遮突出 ≤ 1.0 m 不計',`基座框架深 0.9 m、南向透空率 ${fmt(op*100,0)}%；6F 屋頂板外挑 0.6 m`,op>=.5]})(),
+    (()=>{const L=32-TW-1.6;let sd=0;for(let x=TW+1.6;x<=32.01;x+=1.6)sd+=Math.abs(fD(FIN,x,8)*Math.sin(fA(FIN,x,8)))+.06;const op=1-sd/L;return['屋頂裝飾性構造物（臺北市設計範例）','屋頂遮牆、裝飾物立面透空率 ≥ 50%',`屋頂鰭板遮牆高 2.4 m，透空率 ${fmt(op*100,0)}%`,op>=.5]})(),
+    ['地下室出入口防水（實務）','車道口設截水溝、防水閘門，並加高出入口',`1F 車道口截水溝寬 30 cm、防水閘門高 1.3 m；車道頂端緩坡段 1:12`,true],
+    ['第 79-3 條','上下樓層開口之間防火構造高度 ≥ 90 cm','梁 80 cm＋窗下牆 40 cm＝1.2 m',true],
+    ['第 60、61 條','車位 2.5×5.5 m；車位前方淨空 6×5 m；雙車道寬 ≥ 5.5 m、坡度 ≤ 1:6',`車位 2.5×5.5 m、前方淨空足夠；車道寬 6.0 m、坡度 1:${fmt(1/ra.maxS,1)}；B1→B2 單車道 ${fmt(RE2.w,1)} m（全棟 ${NCAR.b1+NCAR.b2} 輛 < 50）、坡度 1:${fmt(1/RE2.maxS,1)}`,ra.maxS<=1/6+1e-9&&RE2.maxS<=1/6+1e-9],
+    ['第 62 條','停車空間樓層淨高 ≥ 2.1 m',`B1 淨高 ${fmt(LV[2][1]-BH-LV[1][1],1)} m；車道最小 ${fmt(ra.minH,2)} m`,ra.minH>=2.1],
+    ['第 79-2 條','貫穿樓層的開口應以防火構造區劃','1F 車道開口以 RC 牆圍塑，1F 與 B1 不經開口相通',true],
+    ['外殼節能（第 308 條起）','辦公類以外殼耗能 ENVLOAD 檢討','南向帷幕已設鰭板遮陽；需另以外殼節能計算書確認','w'],
+    ['無障礙設計規範','無障礙停車位寬 ≥ 3.5 m、無障礙廁所 ≥ 2.2×2.2 m、出入口無高差','B1 無障礙車位 3.5 m；各層無障礙廁所 2.2×2.2 m；1F 與廣場同高',true]];
+  $('#zone').value=ui.zone;{const ok=R.filter(r=>r[3]===true).length,w=R.filter(r=>r[3]==='w').length,ng=R.length-ok-w;$('#codeSum').innerHTML=`<b>${R.length}</b> 項檢核：<span class="ok">合格 ${ok}</span>・<span class="warn">需另案確認 ${w}</span>・<span class="ng">不合格 ${ng}</span>`}$('#codeB').innerHTML=R.map(r=>`<tr><td>${r[0]}</td><td data-l="規定">${r[1]}</td><td data-l="示範建築">${r[2]}</td><td data-l="判定" class="${r[3]==='w'?'warn':r[3]?'ok':'ng'}" style="font-weight:700;white-space:nowrap">${r[3]==='w'?'待算':r[3]?'合格':'不合格'}</td></tr>`).join('')}
+const DAYS=[['冬至',356],['春分',80],['夏至',172]];
+const SAMP={sum:[],win:[]};for(const m of [4,5,6,7,8,9,10])for(let h=8;h<=17;h++)SAMP.sum.push(sunPos(Math.round(m*30.4-15),h).v);for(const d of [356,15,46])for(let h=8;h<=17;h++)SAMP.win.push(sunPos(d,h).v);
+let FINS=null;const fins=()=>FINS||(FINS=(()=>{const o=[];for(let k=4;k<=6;k++)for(let x=TW+1.6;x<=xmS(k)+.01;x+=1.6)o.push([x,k]);return o})());
+function shadeAt(v,P){if(v[2]<=0||v[1]>=-1e-3)return null;let a=0;const F=fins(),tO=v[2]/(-v[1]);for(const[x,k] of F){const d=fD(P,x,k),t=fA(P,x,k),fh=Math.min(1,(Math.abs(d*(Math.sin(t)+Math.cos(t)*v[0]/v[1]))+.06)/1.6),fv=Math.min(1,(P.ov||0)*tO/(LV[k+1][1]-LV[k][1]-1.2));a+=1-(1-fh)*(1-fv)}return{f:a/F.length,I:-v[1]}}
+function season(P,arr){let a=0,b=0;for(const v of arr){const r=shadeAt(v,P);if(!r)continue;a+=r.f*r.I;b+=r.I}return b?a/b:0}
+function finArea(P){let a=0;for(const[x,k] of fins())a+=fD(P,x,k)*(LV[k+1][1]-LV[k][1]-1.2);for(let k=4;k<=6;k++)a+=(P.ov||0)*(xmS(k)-TW);return a}
+function finEval(P){return{P,S:season(P,SAMP.sum),W:season(P,SAMP.win),A:finArea(P)}}
+function optimize(){const ref=finArea({d0:.9,da:0,ab:0,aa:0,ov:0});let best=null,n=0;
+  for(const ov of [0,.3,.6,.9,1.2])for(const d0 of [.2,.35,.5])for(const da of [0,.3,.45])for(const ab of [-20,-10,0,10,20])for(const aa of [0,12,24]){const E=finEval({d0,da,ab:ab*Math.PI/180,aa:aa*Math.PI/180,ov});E.J=E.S-E.W-.05*E.A/ref;n++;if(!best||E.J>best.J)best=E}
+  best.n=n;return best}
+const rayHit=(p,v,b)=>{let t0=0,t1=1e9;for(let i=0;i<3;i++){if(Math.abs(v[i])<1e-9){if(p[i]<b[i]||p[i]>b[i+3])return false}else{let a=(b[i]-p[i])/v[i],c=(b[i+3]-p[i])/v[i];if(a>c){const q=a;a=c;c=q}if(a>t0)t0=a;if(c<t1)t1=c;if(t0>t1)return false}}return true};
+function occluders(){const B=[];M.U.forEach(u=>{for(const L of [u.S.bx,u.F.bx])for(const b of L)if(b[5]>.3)B.push(b)});NB.forEach(n=>B.push([n[0],n[1],0,n[2],n[3],n[4]]));return B}
+const PLAZA=[];for(let x=-7.4;x<=49;x+=1.2)for(let y=-8.4;y<=-1.8;y+=1.2)PLAZA.push([x,y,.3]);
+const NORTH=[];for(let x=-9;x<=61;x+=2)if(!(x>22&&x<26))NORTH.push([x,37.9,1.5]);
+const litFrac=(pts,v,B)=>{if(v[2]<=0)return 0;let n=0;for(const p of pts){let h=false;for(const b of B)if(rayHit(p,v,b)){h=true;break}if(!h)n++}return n/pts.length};
+let SUNC=null;function sunCache(){if(SUNC)return SUNC;const B=occluders(),hs=[];for(let h=8;h<=16;h+=.25)hs.push(sunPos(356,h).v);
+  const per=NORTH.map(p=>hs.filter(v=>v[2]>0&&!B.some(b=>rayHit(p,v,b))).length*.25),pl=hs.reduce((a,v)=>a+litFrac(PLAZA,v,B),0)*.25;
+  return SUNC={B,nAvg:per.reduce((a,b)=>a+b,0)/per.length,nMin:Math.min(...per),plaza:pl}}
+function structCalc(){const q=k=>{const D=9.1,L=k===1?4:k===8?1.96:2.94;return 1.2*D+1.6*L};
+  const cap=a=>{const Ag=a*a*1e6,As=.015*Ag;return .52*(.85*34.3*(Ag-As)+412*As)/1000};
+  const cols=[];let mx=null;
+  for(let s2=0;s2<8;s2++)for(const c of M.U[s2].cols){let N=0;for(let k=s2+1;k<=8;k++){const xm=xmK(k);if(c.x>xm)continue;N+=q(k)*((c.x===0||c.x===xm)?4:8)*((c.y===0||c.y===24)?4:8)}
+    for(let t=s2;t<8;t++){const cc=M.U[t].cols.find(o=>o.x===c.x&&o.y===c.y);if(cc)N+=1.2*cc.a*cc.a*(LV[t+1][1]-LV[t][1])*24}
+    const o={s:s2,x:c.x,y:c.y,a:c.a,N,C:cap(c.a)};o.r=o.N/o.C;cols.push(o);if(!mx||o.r>mx.r)mx=o}
+  const beams=[1,2,3,4,5,6,7,8].map(k=>{const w=2*q(k)*8/3+1.2*.5*.6*24,Mu=w*6.4;return{k,w,Mu,r:Mu/763}}),bmx=beams.reduce((a,b)=>b.r>a.r?b:a);
+  let W=0;for(let k=2;k<=8;k++)W+=9.1*(xmK(k)+.8)*24.8*1.1;
+  return{cols,mx,bmx,hmin:7500*(.8+412/1400)/45,W,V:.15*W}}
+const SB=r=>r<.5?0:r<.7?1:2;
+function structUI(){const E=structCalc(),c=E.mx,b=E.bmx;
+  $('#scLg').innerHTML=['D/C < 0.5','0.5～0.7','> 0.7'].map((t,i)=>`<span><i style="background:color-mix(in srgb,var(--brick) ${[25,55,95][i]}%,#fff)"></i>${t}</span>`).join('');
+  $('#scRes').innerHTML=[[`柱軸力最大：${LV[c.s][0]} ${XS.indexOf(c.x)+1}-${YN[YS.indexOf(c.y)]} 柱`,`${fmt(c.N/1000,2)} / ${fmt(c.C/1000,2)} MN`,c.r<1,c.r],
+    [`梁彎矩最大：${LV[b.k][0]} 內梁`,`${fmt(b.Mu,0)} / 763 kN·m`,b.r<1,b.r],
+    ['雙向版最小厚度',`${fmt(E.hmin,0)} mm，採 200 mm`,E.hmin<=200,null],
+    ['地震力初估（C = 0.15）',`W ≈ ${fmt(E.W/1000,1)} MN，V ≈ ${fmt(E.V/1000,1)} MN`,'w',null]]
+    .map(r=>`<tr><td>${r[0]}${r[3]!=null?`<br><span class="note">D/C ${fmt(r[3],2)}</span>`:''}</td><td class="v">${r[1]}</td>${vc(r[2])}</tr>`).join('')}
+const TL=.6,NXc=80,NYc=40;
+function apCells(A,fd){const occ=new Set([...A.L,...A.D,...A.S].map(([i,j])=>i+','+j)),jj=Math.floor(fd.c/TL),o=[];for(let i=4;i<NXc-2;i+=8)for(const j of [jj+2,jj-2,jj+3,jj-3])if(j>=0&&j<NYc&&!occ.has(i+','+j)){o.push([i,j]);break}return o}
+function ceilLayout(ai){const P=ai?{L:[4,3,0,0],S:[4,3,2,1],D:[8,6,1,4]}:{L:[4,3,0,0],S:[4,4,0,0],D:[6,6,0,0]};
+  const skip=(i,j)=>{const x=i*TL+.3,y=j*TL+.3;return(x>24&&x<32&&y>8&&y<16)||(x<4.6&&y<7.6)||(x>19.4&&x<23.8&&y>9&&y<15)};
+  const pick=p=>{const o=[];for(let i=0;i<NXc;i++)for(let j=0;j<NYc;j++)if(i%p[0]===p[2]&&j%p[1]===p[3]&&!skip(i,j))o.push([i,j]);return o};
+  const L=pick(P.L),S=pick(P.S),D=pick(P.D),cnt={};for(const a of [...L,...S,...D]){const k=a[0]+','+a[1];cnt[k]=(cnt[k]||0)+1}
+  return{L,S,D,conf:Object.values(cnt).reduce((a,v)=>a+(v>1?v-1:0),0),cov:Math.hypot(P.S[0]*TL/2,P.S[1]*TL/2)}}
+function heads(){const t=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+  t('#hSun',5*3*3*5*3);t('#hMep',mepEval('orig').clashes.length);t('#hIn',ceilLayout(false).conf);t('#hRamp',Math.round((2.1-rampEval('orig').minH)*100))}
+function interiorUI(){const MA=mepEval('ai'),A=ceilLayout(true),N=ceilLayout(false),lux=4800*.6*.8/(4*TL*3*TL),fd=MA.runs.find(r=>r.id==='FD'),need=fd.w>1.2,nU=need?Math.floor((fd.a1-fd.a0)/2.4)+1:0;
+  const fl=1203-64-30.2,cor=48*11.6-64,wc=26,carpet=fl-cor-wc,walls=236,tot=fl*2+walls,gm=(carpet+fl+walls)/tot*100;
+  $('#inRes').innerHTML=[['天花元件同格衝突',`各自排 ${N.conf} 處 → 0 處`,A.conf===0],['平均照度（目標 500 lx）',`約 ${fmt(lux,0)} lx`,lux>=500],['撒水頭防護距離（≤ 2.1 m）',`最遠 ${fmt(A.cov,2)} m`,A.cov<=2.1],
+    ['風管下方撒水頭（寬 > 1.2 m 應設）',need?`風管寬 ${fmt(fd.w,1)} m，加設 ${nU} 個`:`風管寬 ${fmt(fd.w,1)} m，免設`,true],['天花淨高（業主需求 2.80 m）',`${fmt(MA.clear,2)} m（機電採 AI 建議）`,MA.clear>=REQ-1e-9],['綠建材使用率（第 321 條 ≥ 45%）',`${fmt(gm,1)}%`,gm>=45],['天花維修口（60×60 cm，每室 ≥ 2 處）',`${apCells(A,fd).length} 處，排在主風管閥件下方`,apCells(A,fd).length>=2],['輕隔間高度','做到梁底、版底，不停在天花上',true]]
+    .map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td>${vc(r[2])}</tr>`).join('')}
+function greenUI(){const z=ZONES.find(q=>q[0]===ui.zone),G=greenCalc(z),Qmax=.0000173*G.A0*1000;
+  $('#grPl').innerHTML=[[`大喬木 ${LAND.trees.length} 株，每株以 16 m² 計`,LAND.trees.length*16*1.5],[`灌木 ${fmt(LAND.shrubA,0)} m²`,LAND.shrubA*.5],[`草地 ${fmt(LAND.lawnA,0)} m²`,LAND.lawnA*.3],[`5F 露臺植栽槽 ${fmt(LAND.terrA,0)} m²（喬木槽覆土 1.0 m、灌木槽 0.6 m）`,LAND.terrA*.5]].map(p=>`<li>${p[0]}，固碳 ${fmt(p[1],1)} kgCO₂e/年</li>`).join('');
+  $('#grRes').innerHTML=[[`綠化（第 302 條，${z[1]} β=${G.beta}，α=0.8）`,`${fmt(G.T,0)} > ${fmt(G.base,0)} kgCO₂e/年`,G.T>G.base],['基地保水（第 305 條）',`λ ${fmt(G.lam,3)} > ${fmt(G.lamC,3)}`,G.lam>G.lamC],
+    ['雨水貯集滯洪（第 4-3 條）',`${fmt(LAND.pondV,0)} ≥ ${fmt(G.v45,1)} m³`,LAND.pondV>=G.v45],['臺北市流出抑制（最小保水量）',`${fmt(LAND.pondV,0)} ≥ ${fmt(G.v78,1)} m³`,LAND.pondV>=G.v78],['臺北市流出抑制（最大排放量）',`抽水 2×24 L/s＝48 ≤ ${fmt(Qmax,1)} L/s，另設備用泵`,48<=Qmax]]
+    .map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td>${vc(r[2])}</tr>`).join('')}
+function designUI(){const lo=Math.round(FIN.d0*100),hi=Math.round((FIN.d0+FIN.da)*100),a1=Math.round((FIN.ab-FIN.aa)*180/Math.PI),a2=Math.round((FIN.ab+FIN.aa)*180/Math.PI);$('#finTxt').innerHTML=`<b>中段 3F–5F</b>：南向鋁鰭板深 ${lo}–${hi} cm、角度 ${a1}° 到 ${a2}°，每一片都由同一條函數算出，改參數整面跟著變${FIN.ov>.01?`；另加 ${Math.round(FIN.ov*100)} cm 水平遮陽板`:''}`;const A=areaCalc(),f=k=>(xmS(k)+.55)*24.775,rows=[['RF','樓梯間（核心＋西南梯塔）・機房',8.4*8.4+(TW+.6)*(TY+.6)],['6F','辦公（南側迴廊保守計入）',f(7)],['5F','辦公（東側露臺）',f(6)],['4F','辦公',f(5)],['3F','辦公',f(4)],['2F','辦公',f(3)],['1F','大廳・車道（南側迴廊不計）',f(2)-(48.275-4.6)*(ARC+.5)],['B1','停車兼防空避難',48.8*24.8],['B2','機電・滯洪槽',48.8*24.8]];
+  const tot=rows.reduce((a,r)=>a+r[2],0);$('#areaT').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${fmt(r[2],1)} m²</td></tr>`).join('')+`<tr class="tot"><td colspan="2">總樓地板面積</td><td class="n">${fmt(tot,1)} m²</td></tr>`}
+ui.sunD=356;ui.sunH=10;let OPT=null;
+const pct=v=>`${fmt(v*100,0)}%`,deg=r=>`${fmt(r*180/Math.PI,0)}°`;
+function sunUI(){const S=sunPos(ui.sunD,ui.sunH),tm=Math.round(ui.sunH*60),h=Math.floor(tm/60),m=tm%60,C=sunCache(),sh=shadeAt(S.v,FIN);
+  $('#sunT').textContent=`${DAYS.find(d=>d[1]===ui.sunD)[0]} ${h}:${String(m).padStart(2,'0')}`;$('#sunP').textContent=S.alt>0?`高度 ${deg(S.alt)}・方位 ${deg(S.az)}`:'日落';$('#sunH').value=ui.sunH;
+  $$('#sunD button').forEach(b=>b.classList.toggle('on',+b.dataset.k===ui.sunD));
+  $('#sunRes').innerHTML=[['南向立面遮陽率（此刻）',sh?pct(sh.f):'立面背光',true],['廣場受光（此刻）',pct(litFrac(PLAZA,S.v,C.B)),true],['冬至廣場平均日照',`${fmt(C.plaza,1)} 小時`,true],['冬至北側鄰房 1F 日照',`平均 ${fmt(C.nAvg,1)} 小時，最少 ${fmt(C.nMin,1)} 小時`,'w']]
+    .map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td>${r[2]==='w'?'<td class="s warn">參考</td>':'<td class="s"></td>'}</tr>`).join('');setPins()}
+const rg=(a,b,u)=>{a=Math.round(a);b=Math.round(b);return a===b?a+u:a+u+' 到 '+b+u};
+function optUI(){const B=finEval(FIN0);if(!OPT){$('#optRes').innerHTML=`<tr><td>原設計</td><td class="v">夏季遮陽 ${pct(B.S)}・冬季 ${pct(B.W)}・遮陽材料 ${fmt(B.A,0)} m²</td><td class="s"></td></tr>`;return}
+  const O=OPT;$('#optRes').innerHTML=[['試算組合',`${O.n} 組，${O.ms} ms`],['夏季日射進入南向玻璃',`${pct(1-B.S)} → ${pct(1-O.S)}`],['冬季日射進入南向玻璃',`${pct(1-B.W)} → ${pct(1-O.W)}`],['夏冬遮陽差（越大越好）',`${pct(B.S-B.W)} → ${pct(O.S-O.W)}`],['遮陽材料面積',`${fmt(B.A,0)} → ${fmt(O.A,0)} m²`],['最佳參數',`鰭板深 ${rg(O.P.d0*100,(O.P.d0+O.P.da)*100,' cm')}、角度 ${rg((O.P.ab-O.P.aa)*180/Math.PI,(O.P.ab+O.P.aa)*180/Math.PI,'°')}（${O.P.ab<0?'外緣偏西，擋午後西南日':O.P.ab>0?'外緣偏東，擋上午東南日':'垂直立面'}），每層加 ${Math.round((O.P.ov||0)*100)} cm 水平遮陽板`]]
+    .map(r=>`<tr><td>${r[0]}</td><td class="v">${r[1]}</td><td class="s"></td></tr>`).join('')}
+$('#sunD').innerHTML=DAYS.map(d=>`<button data-k="${d[1]}">${d[0]}</button>`).join('');
+$$('#sunD button').forEach(b=>b.onclick=()=>{ui.sunD=+b.dataset.k;sunUI()});
+$('#sunH').oninput=e=>{ui.sunH=+e.target.value;sunUI()};
+let dayT=null;$('#bDay').onclick=()=>{if(dayT){clearInterval(dayT);dayT=null;$('#bDay').setAttribute('aria-pressed',false);$('#bDay').textContent='播放一天';return}$('#bDay').setAttribute('aria-pressed',true);$('#bDay').textContent='暫停';if(ui.sunH>=17)ui.sunH=7;dayT=setInterval(()=>{ui.sunH=Math.round(ui.sunH*60+1)/60;if(ui.sunH>17)ui.sunH=7;sunUI()},40)};
+const applyFin=P=>{Object.assign(FIN,P);M=model();SUNC=null;rebuild('all');designUI();sunUI();optUI();codeUI()};
+$('#bOpt').onclick=()=>{$('#bOpt').textContent='試算中…';setTimeout(()=>{const t0=performance.now();OPT=optimize();OPT.ms=Math.round(performance.now()-t0);applyFin(OPT.P);$('#bOpt').textContent='AI 最佳化鰭板';$('#bOptR').hidden=false},30)};
+$('#bOptR').onclick=()=>{OPT=null;applyFin(FIN0);$('#bOptR').hidden=true};
+let playT=null;$('#bPlay').onclick=()=>{if(playT){clearInterval(playT);playT=null;$('#bPlay').setAttribute('aria-pressed',false);$('#bPlay').textContent='自動播放施工順序';return}
+  $('#bPlay').setAttribute('aria-pressed',true);$('#bPlay').textContent='停止播放';ui.ph=1;phUI();setPins();playT=setInterval(()=>{ui.ph=ui.ph>=PH.length?1:ui.ph+1;phUI();setPins()},1900)};
+segBtns($('#mepB'),MEPS,'mep',()=>{MEP=mepEval(ui.mep);mepUI();interiorUI();rebuild('mep');setPins()});
+segBtns($('#rampS'),{1:{n:'1F → B1'},2:{n:'B1 → B2'}},'rs',()=>{rampUI();setPins()});
+segBtns($('#rampB'),RAMPS,'ramp',()=>{M=model();rampUI();plan();bodyPlan();bodyUI();qty();figs();rebuild('all');setPins()});
+
+ui.bd=null;$('#bdBack').onclick=()=>setBD(null);ui.bl=2;$('#bdB').innerHTML=[[2,'1F'],[6,'5F 露臺'],[7,'6F 迴廊'],[8,'RF']].map(([k,n])=>`<button data-k="${k}">${n}</button>`).join('');
+$$('#bdB button').forEach(b=>b.onclick=()=>{ui.bl=+b.dataset.k;$$('#bdB button').forEach(x=>x.classList.toggle('on',x===b));bodyPlan()});$('#bdB').children[0].classList.add('on');
+$('#lvB').innerHTML=LV.slice(0,8).map((l,k)=>`<button data-k="${k}">${l[0]}</button>`).join('');
+$$('#lvB button').forEach(b=>b.onclick=()=>{ui.lv=+b.dataset.k;$$('#lvB button').forEach(x=>x.classList.toggle('on',x===b));plan();colUI();setPins()});
+$('#lvB').children[ui.lv].classList.add('on');
+$('#qB').innerHTML=`<button data-k="null">全棟</button>`+LV.map((l,k)=>`<button data-k="${k}">${l[0]}</button>`).join('');
+const pickQ=k=>{ui.ql=k;qty()};
+$$('#qB button').forEach(b=>b.onclick=()=>pickQ(b.dataset.k==='null'?null:+b.dataset.k));
+$('#inkB').innerHTML=INKS.map(([k,n])=>`<button data-k="${k}" class="${k===ui.ink?'on':''}">${n}</button>`).join('');
+$$('#inkB button').forEach(b=>b.onclick=()=>{ui.ink=b.dataset.k;$$('#inkB button').forEach(x=>x.classList.toggle('on',x===b));setAcc()});
+$('#bExp').onclick=()=>{ui.exp=!ui.exp;$('#bExp').setAttribute('aria-pressed',ui.exp);$('#bExp').textContent=ui.exp?'組回整棟':'拆開各樓層'};
+$('#ph').oninput=e=>{ui.ph=+e.target.value;phUI();setPins()};
+$('#bSpin').onclick=()=>{ui.spin=!ui.spin;$('#bSpin').setAttribute('aria-pressed',ui.spin)};
+$('#bReset').onclick=()=>{off.az=0;off.el=0;ui.spin=false;$('#bSpin').setAttribute('aria-pressed',false)};
+$('#bCol').onclick=()=>{const sL=ui.lv,qa=modQ(M,sL);ui.mod[sL]=ui.mod[sL]?0:1;ui.big=!!ui.mod[0];M=model();ui.mq[sL]={a:qa,b:modQ(M,sL)};SUNC=null;MEP=mepEval(ui.mep);plan();bodyPlan();colUI();qty();structUI();rebuild('all');setPins()};
+
+$('#zone').innerHTML=ZONES.map(q=>`<option value="${q[0]}">${q[1]}（建蔽 ${q[2]}%、容積 ${q[3]}%）</option>`).join('');$('#zone').onchange=e=>{ui.zone=e.target.value;codeUI();greenUI()};
+heads();bodyUI();figs();mepUI();rampUI();plan();bodyPlan();colUI();qty();phUI();summary();codeUI();structUI();interiorUI();greenUI();designUI();optUI();setTimeout(sunUI,1200);
+const planRO=new ResizeObserver(plan);planRO.observe($('#plan'));
+
+const rail=$('#rail');
+rail.innerHTML=CH.map((c,i)=>`<button data-i="${i}">${c.n}</button>`).join('');
+$$('button',rail).forEach(b=>b.onclick=()=>steps[+b.dataset.i].scrollIntoView({behavior:RM?'auto':'smooth',block:'start'}));
+const inkOf=()=>CH[cur].ink||ui.ink;
+function setAcc(){document.documentElement.style.setProperty('--acc',`var(--${inkOf()})`)}
+let started=false;
+function setCh(i){if(i===cur&&started)return;started=true;cur=i;ui.focus=null;off.az=0;off.el=0;
+  $$('button',rail).forEach((b,j)=>b.classList.toggle('on',j===i));$('#tbn').textContent=CH[i].n;setAcc();mepUI();setPins()}
+function onScroll(){const line=innerHeight*(innerWidth<700?.7:.5);let a=0;steps.forEach((s,i)=>{if(s.getBoundingClientRect().top<=line)a=i});setCh(a)}
+addEventListener('scroll',onScroll,{passive:true});
+
+/* ---------- 3D ---------- */
+const stage=$('#stage'),cv=$('#cv');
+let R=null;
+try{if(window.THREE)R=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){R=null}
+if(!R){$('#nogl').hidden=false;onScroll()}
+else{
+  const T3=THREE,DS=T3.DoubleSide;
+  R.localClippingEnabled=true;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setClearColor(0xffffff);
+  const scene=new T3.Scene();scene.fog=new T3.Fog(0xffffff,292,440);const cam=new T3.OrthographicCamera(-1,1,1,-1,-800,800);cam.up.set(0,0,1);
+  const plane=new T3.Plane(new T3.Vector3(0,0,-1),120),CL=[plane];
+  const probe=document.createElement('i');probe.hidden=true;document.body.appendChild(probe);
+  const rd=v=>{probe.style.color=`var(--${v})`;return new T3.Color(getComputedStyle(probe).color)};
+  const C={};for(const k of ['ink','rule','teal','brick','blue','mute','ng','green'])C[k]=rd(k);C.bg=new T3.Color(1,1,1);
+  const LM=(o={})=>new T3.LineBasicMaterial(Object.assign({transparent:true},o));
+  const FM=(o={})=>new T3.MeshLambertMaterial(Object.assign({side:DS,transparent:true,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1},o));
+  const obj=(B,fm,lm)=>{const g=new T3.Group();
+    if(B.i.length&&fm){let geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.Float32BufferAttribute(B.p,3));geo.setIndex(B.i);geo=geo.toNonIndexed();geo.computeVertexNormals();const me=new T3.Mesh(geo,fm);me.castShadow=fm.opacity>=.5&&!fm.isMeshBasicMaterial;me.receiveShadow=!fm.isMeshBasicMaterial;g.add(me)}
+    if(B.l.length&&lm){const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.Float32BufferAttribute(B.l,3));const s=new T3.LineSegments(geo,lm);if(lm.isLineDashedMaterial)s.computeLineDistances();g.add(s)}
+    return g};
+  const clear=g=>{while(g.children.length){const c=g.children.pop();c.traverse(o=>o.geometry&&o.geometry.dispose())}};
+  const grp=()=>{const g=new T3.Group();scene.add(g);return g};
+  scene.add(new T3.AmbientLight(0xffffff,.66));{const h=new T3.HemisphereLight(0xffffff,0xbfbfbf,.16);h.position.set(0,0,1);scene.add(h)}scene.add(new T3.Object3D());const dl=new T3.DirectionalLight(0xffffff,.42);scene.add(dl,dl.target);
+  dl.shadow.mapSize.set(2048,2048);Object.assign(dl.shadow.camera,{left:-75,right:75,top:75,bottom:-75,near:1,far:600});dl.shadow.bias=-.0006;dl.shadow.normalBias=.03;
+  const gp=new T3.Mesh(new T3.PlaneGeometry(280,280),new T3.ShadowMaterial({opacity:.17,depthWrite:false}));gp.position.set(26,12,.012);gp.receiveShadow=true;scene.add(gp);
+  const SUN0=sunPos(288,14.5).v,sv=new T3.Vector3(...SUN0);
+
+  const UO=LV.map(()=>{const g=grp(),s=new T3.Group(),f=new T3.Group(),d=new T3.Group();g.add(s,f,d);
+    return{g,s,f,d,dm:LM({clippingPlanes:CL}),lm:LM({clippingPlanes:CL}),fl:LM({clippingPlanes:CL}),fm:FM({clippingPlanes:CL}),nm:FM({clippingPlanes:CL}),gm:FM({opacity:.14,depthWrite:false,clippingPlanes:CL}),a:1}});
+  const dwL=LM({clippingPlanes:CL}),dwF=FM({clippingPlanes:CL,depthWrite:false}),dwD=new T3.LineDashedMaterial({dashSize:.8,gapSize:.5,transparent:true,clippingPlanes:CL}),dwG=grp();
+  const siteG=grp(),plazaG=grp(),gridL=LM({color:C.rule}),inkL=LM({opacity:.85,color:C.ink}),ctxL=LM({color:C.mute,opacity:.55}),ctxF=FM({color:C.bg});
+  const roadM=new T3.MeshBasicMaterial({color:0xefefef,transparent:true,depthWrite:false});{const m=new T3.Mesh(new T3.PlaneGeometry(120,9),roadM);m.position.set(30,-17.5,.004);m.renderOrder=-1;siteG.add(m)}
+  {const gB=Buf();for(let x=-8;x<=60;x+=4)seg(gB,[x,-9,0],[x,33,0]);for(let y=-9;y<=33;y+=4)seg(gB,[-8,y,0],[60,y,0]);siteG.add(obj(gB,null,gridL));
+   const tB=Buf(),rn=RNG(7);
+   for(let x=-14;x<=70;x+=12)if(x<16||x>32){tree(tB,x,-12.1,0,.75,rn,-11.2);rectL(tB,x-.6,-12.7,x+.6,-11.5,.02,.02)}
+   const pB=Buf();LAND.trees.forEach(([x,y],i)=>{tree(pB,x,y,0,.95+.25*rn(),rn);if(y<0){seg(pB,[x-1,y-1,.02],[x+1,y-1,.02]);seg(pB,[x+1,y-1,.02],[x+1,y+1,.02]);seg(pB,[x+1,y+1,.02],[x-1,y+1,.02]);seg(pB,[x-1,y+1,.02],[x-1,y-1,.02])}});
+   for(const[x0,y0,x1,y1] of LAND.shrub)for(let x=x0+.6;x<x1;x+=1.1){const y=y0+.75+(rn()-.5)*.5;for(let n=0;n<7;n++){const a=rn()*6.28,b=rn()*6.28;seg(pB,[x+.4*Math.cos(a),y+.4*Math.sin(a),.2+.5*rn()],[x+.4*Math.cos(b),y+.4*Math.sin(b),.2+.5*rn()])}}
+   for(const[x0,y0,x1,y1] of LAND.yards)for(let n=0;n<(x1-x0)*(y1-y0)*.35;n++){const x=x0+rn()*(x1-x0),y=y0+rn()*(y1-y0);if(LAND.shrub.some(r=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3]))continue;seg(pB,[x,y,0],[x+.08,y+.05,.22])}for(let i=0;i<16;i++)person(pB,-6+rn()*64,-8.4+rn()*6.4,0,1.55+rn()*.25,rn()*6.28);for(let i=0;i<6;i++){let x=-14+rn()*84;if(x>17&&x<31)x+=16;person(tB,x,-9.6-rn()*.9,0,1.6+rn()*.2,rn()*6.28)}
+   const xB=Buf();seg(pB,[50,-9,.02],[50,16,.02]);seg(pB,[58,-9,.02],[58,24,.02]);seg(pB,[50,16,.02],[48.4,16,.02]);seg(pB,[54,-6,.02],[54,8,.02]);seg(pB,[54,8,.02],[53.2,6.6,.02]);seg(pB,[54,8,.02],[54.8,6.6,.02]);seg(xB,[50,-9,0],[49,-11,0]);seg(xB,[58,-9,0],[59,-11,0]);
+   for(let x=-8;x<=49.9;x+=1.2)seg(pB,[x,-9,.01],[x,-1.6,.01]);for(let y=-9;y<=-1.6;y+=1.2)seg(pB,[-8,y,.01],[60,y,.01]);
+   for(const y of [-13,-13.15,-22,-22.15])seg(xB,[-30,y,0],[90,y,0]);for(let x=-30;x<90;x+=4)seg(xB,[x,-17.5,0],[x+2,-17.5,0]);
+   for(const x of [GATE[0],GATE[1]]){seg(xB,[x,-9,0],[x,-13,0]);seg(xB,[x,-13,0],[x+(x===GATE[0]?-1.2:1.2),-13,0])}seg(xB,[GATE[0],-10.2,0],[GATE[1],-10.2,0]);
+   for(let x=-10;x<=70;x+=12){if(x+6>=GATE[0]-2&&x+6<=GATE[1]+2)continue;seg(xB,[x+6,-12.6,0],[x+6,-12.6,7]);seg(xB,[x+6,-12.6,7],[x+6,-14.2,7.3]);box(xB,x+5.7,-14.6,7.1,x+6.3,-13.9,7.35)}
+   car(xB,-6,-15.3,0,'x');car(xB,40,-15.3,0,'x');car(xB,12,-19.8,0,'x');car(xB,62,-19.8,0,'x');
+   for(const[x0,y0,x1,y1,h] of NB){box(xB,x0,y0,0,x1,y1,h);for(let z=3.5;z<h-.5;z+=3.5){seg(xB,[x0,y0-.01,z],[x1,y0-.01,z]);seg(xB,[x1+.01,y0,z],[x1+.01,y1,z]);seg(xB,[x0-.01,y0,z],[x0-.01,y1,z])}}
+   siteG.add(obj(xB,ctxF,ctxL));plazaG.add(obj(pB,null,inkL));
+   seg(tB,[-8,-9,0],[60,-9,0]);seg(tB,[60,-9,0],[60,33,0]);seg(tB,[60,33,0],[-8,33,0]);seg(tB,[-8,33,0],[-8,-9,0]);siteG.add(obj(tB,null,inkL))}
+  /* 假設工程圍籬：H4.2 m＝防溢座 0.6＋鋼浪板 3.6；立柱 2C150 @≤2.4 m、C75 橫料 4 道；
+     臨路（南）＝安全走廊頂棚、埋入式不設斜撐；其他三向＝錨定式＋C75 斜撐（頂 GL+2.4）；臨路兩轉角 5 m 為透明浪板（GL+0.8 以上） */
+  const fenL=LM({color:C.ink,clippingPlanes:CL}),fenF=FM({clippingPlanes:CL}),fB=Buf(),fT=Buf(),fR=Buf();
+  {const H=4.2,DZ=.6,P=(ax,c,t,o,z)=>ax==='x'?[t,c+o,z]:[c+o,t,z],
+     BX=(B,ax,c,t0,t1,o0,o1,z0,z1)=>{const a=Math.min(o0,o1),b=Math.max(o0,o1);if(ax==='x')box(B,t0,c+a,z0,t1,c+b,z1);else box(B,c+a,t0,z0,c+b,t1,z1)},
+     L2=(B,ax,c,t0,t1,o,z)=>seg(B,P(ax,c,t0,o,z),P(ax,c,t1,o,z));
+   /* n＝工區側方向（+1／−1）；o.tk＝透空範圍 [t0,t1]；o.br＝斜撐；o.cn＝頂棚 */
+   const run=(ax,c,t0,t1,n,o={})=>{const L=t1-t0,k=Math.max(1,Math.ceil(L/2.4-1e-6)),sp=L/k,tk=o.tk||[];
+     BX(fB,ax,c,t0,t1,-.15,.15,0,DZ);
+     const inT=t=>tk.some(r=>t>r[0]-1e-6&&t<r[1]+1e-6);
+     /* 鋼浪板：外側面，肋 @0.25；透空段只畫 GL+0.6～0.8 鋼板，上方透明浪板 */
+     let a=t0;const cuts=[t0,...tk.flatMap(r=>[Math.max(r[0],t0),Math.min(r[1],t1)]),t1].filter(t=>t>=t0-1e-6&&t<=t1+1e-6).sort((x,y)=>x-y);
+     for(let i=0;i<cuts.length-1;i++){const s0=cuts[i],s1=cuts[i+1];if(s1-s0<.01)continue;const tr=inT((s0+s1)/2);
+       BX(tr?fT:fB,ax,c,s0,s1,-.17*n,-.15*n,tr?.8:DZ,H);if(tr)BX(fB,ax,c,s0,s1,-.17*n,-.15*n,DZ,.8);
+       for(let t=s0+.3;t<s1-.05;t+=.3)seg(tr?fT:fR,P(ax,c,t,-.175*n,tr?.8:DZ),P(ax,c,t,-.175*n,H))}
+     for(const z of [1.4,2.4,3.4,4.1])L2(fB,ax,c,t0,t1,.06*n,z);
+     for(let i=0;i<=k;i++){const t=t0+i*sp;BX(fB,ax,c,t-.075,t+.075,-.13*n,.02*n,DZ,H);
+       if(o.br&&!(i===0&&o.nb0)&&!(i===k&&o.nb1)){const f=P(ax,c,t,1.6*n,0);seg(fB,P(ax,c,t,0,2.4),f);seg(fB,P(ax,c,t+.07,0,2.4),[f[0]+(ax==='x'?.07:0),f[1]+(ax==='y'?.07:0),0]);BX(fB,ax,c,t-.15,t+.15,1.45*n,1.75*n,0,.2)}
+       if(!o.cn&&i%2===0)BX(fB,ax,c,t-.06,t+.06,-.06,.06,H,H+.14)}
+     if(o.cn){const oc=-1.85*n,kk=Math.max(1,Math.ceil(L/2.4-1e-6)),s2=L/kk;
+       for(let i=0;i<=kk;i++){const t=t0+i*s2;BX(fB,ax,c,t-.075,t+.075,oc-.075,oc+.075,0,H);BX(fB,ax,c,t-.15,t+.15,oc-.15,oc+.15,0,.15);seg(fB,P(ax,c,t,oc,H+.05),P(ax,c,t,.1*n,H+.05));BX(fB,ax,c,t-.06,t+.06,oc-.06,oc+.06,H+.15,H+.29)}
+       BX(fB,ax,c,t0,t1,oc-.1,.1*n,H+.1,H+.16);L2(fB,ax,c,t0,t1,oc,H);L2(fB,ax,c,t0,t1,oc,H+.1);for(const z of [.9,1.0])L2(fB,ax,c,t0,t1,oc,z)}};
+   const S=-9,N=33,W=-8,E=60,TK=5,dr=[8,9.2];
+   run('x',S,W,dr[0],1,{cn:1,tk:[[W,W+TK]]});run('x',S,dr[1],GATE[0],1,{cn:1});run('x',S,GATE[1],E,1,{cn:1,tk:[[E-TK,E]]});
+   run('y',W,S,N,1,{br:1,tk:[[S,S+TK]],nb0:1,nb1:1});run('y',E,S,N,-1,{br:1,tk:[[S,S+TK]],nb0:1,nb1:1});run('x',N,W,E,-1,{br:1,nb0:1,nb1:1});
+   /* 人行小門、大門 12 m（對開拉門）、洗車台、沉砂池、告示牌、監視器、工務所 */
+   rectL(fB,dr[0],S-.02,dr[1],S+.02,0,2.2);seg(fB,[dr[0],S,0],[dr[1],S,2.2]);
+   for(const x of GATE)box(fB,x-.25,S-.25,0,x+.25,S+.25,5);
+   for(const[a,b]of[[GATE[0]-6,GATE[0]-.3],[GATE[1]+.3,GATE[1]+6]]){const y=S-.4;rectL(fB,a,y-.02,b,y+.02,.1,H);for(let x=a+.5;x<b;x+=.5)seg(fB,[x,y,.1],[x,y,H]);seg(fB,[a,y,.1],[b,y,H]);seg(fB,[a,y,2.15],[b,y,2.15]);for(const x of [a+.4,b-.4])circ(fB,x,y,.1,.08)}seg(fB,[GATE[0]-6,S-.4,.02],[GATE[1]+6,S-.4,.02]);
+   box(fB,GATE[0]-.25,S-.25,5,GATE[1]+.25,S+.25,5.4);
+   {const x0=19,x1=22.5,y0=-7.2,y1=-2.2;seg(fB,[24.5,-9,.02],[24.5,-2.2,.02]);for(let y=-8.6;y<-2.4;y+=1.2)seg(fB,[GATE[0]+.5,y,.02],[GATE[0]+.5,y+.6,.02]);rectL(fB,x0,y0,x1,y1,-1.05,0);for(let x=x0+.17;x<x1;x+=.17)seg(fB,[x,y0+.2,0],[x,y1-.2,0]);rectL(fB,x1+.25,y0,x1+1.75,y1,-1.95,0);for(let y=y0+.5;y<y1;y+=.5)seg(fB,[x1+.25,y,0],[x1+1.75,y,0]);
+    for(const x of[x0+.02,x1-.02]){for(let y=y0+.25;y<=y1-.2;y+=1.5)seg(fB,[x,y,0],[x,y,.9]);for(const z of[.5,.9])seg(fB,[x,y0+.25,z],[x,y1-.25,z])}}
+   box(fB,44,S-.32,.9,49,S-.22,4.1);rectL(fB,44.2,S-.33,48.8,S-.33,1.1,3.9);
+   for(const[x,y]of[[W,S],[E,S],[W,N],[E,N],[GATE[0],S],[GATE[1],S]]){const xi=x<20?.3:-.3,yi=y<0?.3:-.3;box(fB,x+xi-.08,y+yi-.08,H,x+xi+.08,y+yi+.08,H+.9);box(fB,x+xi-.2,y+yi-.12,H+.8,x+xi+.2,y+yi+.12,H+1.05)}
+   for(const yy of [24,26.6])for(const zz of [0,2.7]){box(fB,51.5,yy,zz,57.56,yy+2.44,zz+2.6);for(let x=52.5;x<57;x+=1.5)rectL(fB,x,yy-.01,x+.9,yy-.01,zz+1,zz+2)}
+   for(let i=0;i<=14;i++)seg(fB,[51.4,23.2+i*.1,i*.19],[50.4,23.2+i*.1,i*.19]);seg(fB,[50.4,23.2,0],[50.4,24.6,2.7]);box(fB,50.3,24,2.6,51.5,29,2.7)}
+  const fenG=grp();fenG.add(obj(fB,fenF,fenL));const fenTL=LM({color:C.ink,clippingPlanes:CL}),fenTG=grp();fenTG.add(obj(fT,null,fenTL),obj(fR,null,fenTL));
+  /* 塔吊（原點建構，再移到位置） */
+  const crL=LM(),crF=FM(),crD=new T3.LineDashedMaterial({dashSize:1.6,gapSize:1,transparent:true}),crG=grp();
+  {const cB=Buf(),rB=Buf(),{h,r}=CRANE,m=1,cs=[[-m,-m],[m,-m],[m,m],[-m,m]],J=-r,top=h+1.8;
+    for(const c of cs)seg(cB,[c[0],c[1],0],[c[0],c[1],h]);
+    for(let z=0;z<h;z+=2)for(let i=0;i<4;i++){const a=cs[i],b=cs[(i+1)%4];seg(cB,[a[0],a[1],z],[b[0],b[1],z]);seg(cB,[a[0],a[1],z],[b[0],b[1],z+2])}
+    seg(cB,[0,-.8,h],[J,-.8,h]);seg(cB,[0,.8,h],[J,.8,h]);seg(cB,[-1,0,top],[J+1,0,top]);
+    for(let xx=0;xx>J+.5;xx-=2){seg(cB,[xx,-.8,h],[xx,.8,h]);seg(cB,[xx,-.8,h],[xx-1,0,top]);seg(cB,[xx,.8,h],[xx-1,0,top]);seg(cB,[xx-2,-.8,h],[xx-1,0,top]);seg(cB,[xx-2,.8,h],[xx-1,0,top])}
+    seg(cB,[0,-.8,h],[14,-.8,h]);seg(cB,[0,.8,h],[14,.8,h]);for(let xx=0;xx<=14;xx+=2)seg(cB,[xx,-.8,h],[xx,.8,h]);
+    const ap=[0,0,h+8];for(const c of cs)seg(cB,[c[0],c[1],h],ap);seg(cB,ap,[-30,0,top]);seg(cB,ap,[14,0,h]);
+    seg(cB,[-30,0,h],[-30,0,h-16]);box(cB,9,-1.2,h-2.4,14,1.2,h);
+    for(let i=0;i<160;i++){const a=i/160*6.2832,b=(i+1)/160*6.2832;seg(rB,[r*Math.cos(a),r*Math.sin(a),.05],[r*Math.cos(b),r*Math.sin(b),.05])}
+    crG.add(obj(cB,crF,crL),obj(rB,null,crD))}
+  /* 擋土開挖：H400 支撐雙向交疊（第二層雙拼）、雙 H400 圍令疊放、火打、角撐、千斤頂；H350 中間柱入 PC 下 4 m；車道口覆工構台（覆工板 2×1 m、H400 覆工梁 @2 m、雙 H588 主梁） */
+  const twL=LM({clippingPlanes:CL}),twF=FM({clippingPlanes:CL}),twD=new T3.LineDashedMaterial({dashSize:.5,gapSize:.35,transparent:true,clippingPlanes:CL});
+  const AN={};const mcG=grp(),mtG=grp(),gwG=grp(),p1G=grp(),plG=grp(),kpG=grp(),dkG=grp(),s1G=grp(),s2G=grp(),exG=grp(),exS=grp(),pcG=grp(),wlG=grp(),moG=grp();
+  const pb=(B,x0,y0,x1,y1,w,z0,z1)=>{const L=Math.hypot(x1-x0,y1-y0),nx=-(y1-y0)/L*w/2,ny=(x1-x0)/L*w/2;hexa(B,[[x0-nx,y0-ny,z0],[x1-nx,y1-ny,z0],[x1+nx,y1+ny,z0],[x0+nx,y0+ny,z0],[x0-nx,y0-ny,z1],[x1-nx,y1-ny,z1],[x1+nx,y1+ny,z1],[x0+nx,y0+ny,z1]])};
+  {/* 導溝 */const B=Buf();for(const r of M.DWB){const ax=(r[2]-r[0])>=(r[3]-r[1])?'x':'y',lo=ax==='x'?r[1]:r[0],hi=ax==='x'?r[3]:r[2];
+     for(const[f,o]of[[lo,-1],[hi,1]]){const a=f+o*.05,b=f+o*.25,c=f+o*.85,w0=Math.min(a,b),w1=Math.max(a,b),f0=Math.min(b,c),f1=Math.max(b,c);
+       if(ax==='x'){box(B,r[0],w0,-1.5,r[2],w1,0);box(B,r[0],f0,-.2,r[2],f1,0)}else{box(B,w0,r[1],-1.5,w1,r[3],0);box(B,f0,r[1],-.2,f1,r[3],0)}}}
+   gwG.add(obj(B,twF,twL))}
+  {/* 連續壁一期單元＋施工中單元 */const B=Buf(),X=Buf(),P=dwPanels(M.DWB);let wk=null;
+   const near=(f,x)=>P.filter(f).sort((a,b)=>Math.abs((a.r[0]+a.r[2])/2-x)-Math.abs((b.r[0]+b.r[2])/2-x))[0];wk=near(p=>!p.odd&&p.ax==='x'&&p.r[1]>20,28);const wc=near(p=>!p.odd&&p.ax==='x'&&p.r[1]<0,12);
+   for(const p of P){const r=p.r;if(!p.odd&&p!==wk&&p!==wc){box(B,r[0],r[1],BOT,r[2],r[3],r[4]);rectL(X,r[0],r[1],r[2],r[3],-22,BOT);for(const e of p.ax==='x'?[r[0]+.06,r[2]-.06]:[])for(const y of[r[1],r[3]])seg(B,[e,y,BOT],[e,y,r[4]])}}
+   const r=wk.r,ym=(r[1]+r[3])/2;rectL(X,r[0],r[1],r[2],r[3],-22,0);for(let z=-1;z>-22;z-=3)seg(X,[r[0],ym,z],[r[2],ym,z]);seg(B,[r[0],r[1],-.3],[r[2],r[1],-.3]);seg(B,[r[0],r[3],-.3],[r[2],r[3],-.3]);
+   p1G.add(obj(B,twF,twL),obj(X,null,twD));
+   /* 50 t 履帶吊車掛抓斗挖北側單元；大型履帶吊車吊放南側鋼筋籠；洗槽機清槽；穩定液儲槽在東側 */
+   const C=Buf(),cx=(r[0]+r[2])/2;PL(C,MC50,Math.PI/2,[18.5,2.15],[cx,ym]);
+   {const Gb=Buf(),Rb=Buf();{const a=r[1]+.08,b=r[3]-.08;for(const o of[-1.4,1.15])box(Gb,cx+o,a,-.6,cx+o+.25,b,3.6);box(Gb,cx-1.15,a,-.6,cx+1.15,b,.4);box(Gb,cx-.4,a+.05,.4,cx+.4,b-.05,3);for(const z of[1.4,2.4])box(Gb,cx-1.15,a+.1,z,cx+1.15,b-.1,z+.22);box(Gb,cx-1,a,3.6,cx+1,b,4);
+     for(const sg of[-1,1])hexa(Gb,[[cx,a,-2.6],[cx+sg*.3,a,-2.7],[cx+sg*.3,b,-2.7],[cx,b,-2.6],[cx,a,-.6],[cx+sg*1.4,a,-.6],[cx+sg*1.4,b,-.6],[cx,b,-.6]]);for(const sg of[-1,1])seg(Gb,[cx+sg*.3,ym,1.4],[cx+sg*1.2,ym,-.9]);
+     for(const o of[-.45,.45])box(Gb,cx+o-.12,ym-.3,4,cx+o+.12,ym+.3,4.6)}
+    for(const o of[-.45,.45])seg(Rb,[cx+o,ym,0],[cx+o,ym,-1]);AN.grab=grp();AN.grab.add(obj(Gb,twF,twL));AN.grabR=grp();AN.grabR.add(obj(Rb,null,twL));AN.grabR.position.z=15.4;plG.add(AN.grab,AN.grabR)}
+   const W2=wc.r,c2=(W2[0]+W2[2])/2,y2=(W2[1]+W2[3])/2;
+   PL(C,MCB,Math.PI,[0,12.2],[c2,y2]);
+   {const Cb=Buf(),Rb=Buf(),a=W2[0]+.3,b=W2[2]-.3;for(const o of[-1.5,1.5])seg(Cb,[c2,y2,11.6],[c2+o,y2,10.6]);for(const yy of[y2-.25,y2+.25])for(let x=a;x<=b+1e-6;x+=.25)seg(Cb,[x,yy,-3],[x,yy,10.6]);for(let z=-3;z<=10.6;z+=.5)rectL(Cb,a,y2-.25,b,y2+.25,z,z);
+    seg(Rb,[c2,y2,0],[c2,y2,-1]);AN.cage=grp();AN.cage.add(obj(Cb,twF,twL));AN.cageR=grp();AN.cageR.add(obj(Rb,null,twL));AN.cageR.position.z=18.2;plG.add(AN.cage,AN.cageR)}
+   rectL(C,W2[0],W2[1],W2[2],W2[3],-.3,0);
+   {const N3=near(p=>p.odd&&p.ax==='x'&&p.r[1]>20&&p.w<5.5,40).r;PL(C,MWS,Math.PI,[4.6,-5.58],[(N3[0]+N3[2])/2,(N3[1]+N3[3])/2],.5)}
+   for(const[x0,x1]of[[50.4,52.8],[53.1,55.5]]){box(C,x0,3,0,x1,9,2.6);for(let y=3.6;y<9;y+=1.2)seg(C,[x0-.01,y,.1],[x0-.01,y,2.5])}box(C,56,3.5,0,58,6.5,3.2);for(let z=.6;z<3.2;z+=.5)seg(C,[55.99,3.6,z],[55.99,6.4,z]);
+   for(const[a,b]of[[[51.6,9,.3],[51.6,10.5,.3]],[[51.6,10.5,.3],[49.6,10.5,.3]],[[49.6,10.5,.3],[49.6,26.4,.3]],[[49.6,26.4,.3],[cx,26.4,.3]],[[cx,26.4,.3],[cx,ym,.3]]])seg(C,a,b);
+   {const x0=34,x1=45,y0=.8,y1=y0+3.3;for(const z of[.25,.85])for(let y=y0;y<=y1+1e-6;y+=.25)seg(C,[x0,y,z],[x1,y,z]);for(let x=x0;x<=x1+1e-6;x+=.5){rectL(C,x,y0,x,y1,.25,.85)}for(let x=x0+1;x<x1;x+=2.5)box(C,x,y0-.3,0,x+.3,y1+.3,.25)}
+   plG.add(obj(C,twF,twL))}
+  /* 抽水井（深井）：開挖面下保持 1 m 以上水位，打到 GL−20；筏基完成後封井 */
+  const WELLS=[[10,4],[46,9],[42,4],[10,20],[28,20],[42,20]];
+  {const B=Buf(),X=Buf();for(const[x,y]of WELLS){rectL(B,x-.3,y-.3,x+.3,y+.3,BOT,.9);box(B,x-.45,y-.45,.9,x+.45,y+.45,1.2);rectL(X,x-.3,y-.3,x+.3,y+.3,-20,BOT);seg(B,[x,y,1.2],[x,y,1.6]);seg(B,[x,y,1.6],[x+1.2,y,1.6])}
+   seg(B,[10,4,1.6],[10,-.2,1.6]);seg(B,[10,-.2,1.6],[23.75,-.2,1.6]);seg(B,[23.75,-.2,1.6],[23.75,-2.2,0]);wlG.add(obj(B,twF,twL),obj(X,null,twD))}
+  /* 安全觀測：連續壁內傾度管、牆外水位觀測井、支撐應變計、鄰房沉陷點 */
+  {const B=Buf();for(const[x,y]of[[12,-.8],[36,-.8],[12,24.8],[36,24.8],[-.8,12],[48.8,12]]){circ(B,x,y,.02,.18);seg(B,[x,y,0],[x,y,.5]);box(B,x-.12,y-.12,.5,x+.12,y+.12,.62)}
+   for(const[x,y]of[[-4.5,12],[54,14],[24,29.5],[6,-5.5]]){circ(B,x,y,.02,.25);box(B,x-.2,y-.2,0,x+.2,y+.2,.8);seg(B,[x,y,.8],[x,y,1.1])}
+   for(const[x,y]of[[-8.6,4],[-8.6,20],[60.6,6],[60.6,22],[10,33.6],[40,33.6]]){box(B,x-.15,y-.15,1,x+.15,y+.15,1.3);seg(B,[x,y,1.15],[x+(x<0?-.4:x>59?.4:0),y+(y>32?.4:0),1.15])}
+   moG.add(obj(B,twF,twL))}
+  /* 支撐配置：中間柱落在支撐交點、避開核心筒與電梯井，也不落在梁線上；跨越核心筒那一格放寬到 9.6 m */
+  const S1Z=-2,S2Z=-6,KPB=BOT-4,SX=[4,11,17.5,23.2,32.8,39,44.4],SY=[4,12,20],KPS=SX.flatMap(x=>SY.map(y=>[x,y]));
+  /* 平面任意方向的方塊：p0→p1 為軸線，o0～o1 為左側法向偏移 */
+  const ob=(B,p0,p1,o0,o1,z0,z1)=>{const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,q=(p,o,z)=>[p[0]+nx*o,p[1]+ny*o,z];
+    hexa(B,[q(p0,o0,z0),q(p1,o0,z0),q(p1,o1,z0),q(p0,o1,z0),q(p0,o0,z1),q(p1,o0,z1),q(p1,o1,z1),q(p0,o1,z1)])};
+  /* H 型鋼：腹板垂直（支撐、角撐、火打）／腹板水平、翼板貼牆（圍令） */
+  const hS=(B,p0,p1,c,z0,z1,w=.4)=>{const f=.045;ob(B,p0,p1,c-w/2,c+w/2,z0,z0+f);ob(B,p0,p1,c-w/2,c+w/2,z1-f,z1);ob(B,p0,p1,c-.015,c+.015,z0+f,z1-f)};
+  const hW=(B,p0,p1,z0,z1)=>{const f=.045,zm=(z0+z1)/2;ob(B,p0,p1,0,f,z0,z1);ob(B,p0,p1,.4-f,.4,z0,z1);ob(B,p0,p1,f,.4-f,zm-.015,zm+.015)};
+  {/* 中間柱：H350 插入 φ80 cm 鑽掘樁，PC 面以下虛線 */const B=Buf(),X=Buf();for(const[x,y]of KPS){const top=y===4&&x>10&&x<34?-1.1:S1Z+.45;
+     box(B,x-.175,y-.175,BOT,x+.175,y-.15,top);box(B,x-.175,y+.15,BOT,x+.175,y+.175,top);box(B,x-.012,y-.15,BOT,x+.012,y+.15,top);
+     for(const z of[BOT,KPB])circ(X,x,y,z,.4);for(const[a,b]of[[-.4,0],[.4,0],[0,-.4],[0,.4]])seg(X,[x+a,y+b,KPB],[x+a,y+b,BOT])}kpG.add(obj(B,twF,twL),obj(X,null,twD))}
+  {/* 覆工構台：主梁擱在 y=4 那排中間柱上，另一端擱在連續壁頂 */const B=Buf(),x0=11,x1=32.8,y0=-.4,y1=4.6;box(B,x0,y0,-.1,x1,y1,.1);for(let x=x0+2;x<x1;x+=2)seg(B,[x,y0,.102],[x,y1,.102]);for(let y=y0+1;y<y1;y+=1)seg(B,[x0,y,.102],[x1,y,.102]);
+   for(let x=x0+1;x<x1;x+=2)box(B,x-.2,y0,-.5,x+.2,y1,-.1);for(const o of[-.34,.34])box(B,x0-.5,4+o-.15,-1.1,x1+.5,4+o+.15,-.5);
+   for(let x=x0;x<=x1+1e-6;x+=2)seg(B,[x,y1,.1],[x,y1,1.2]);for(const z of[.6,1.2])seg(B,[x0,y1,z],[x1,y1,z]);for(const x of[x0,x1]){for(const z of[.6,1.2])seg(B,[x,y0,z],[x,y1,z]);for(let y=y0+.5;y<y1;y+=2)seg(B,[x,y,.1],[x,y,1.2])}
+   dkG.add(obj(B,twF,twL))}
+  /* 每層支撐：雙 H400 圍令上下疊放、擱在牆面托架上；y 向支撐在下、x 向在上，交點以中間柱托架承接；
+     支撐兩端火打、四角角撐、南端與西端千斤頂（全面架設完成後才預壓）；第二層為雙拼 H400 */
+  const mkS=(G,zc,dbl)=>{const B=Buf(),zt=zc+.4,zb=zc-.4,I0=-.4,I1=48.4,J0=-.4,J1=24.4,d=.4,FB=1.2,offs=dbl?[-.25,.25]:[0],hw=dbl?.45:.2;
+    const sides=[[[I0,J0],[I1,J0]],[[I1,J0],[I1,J1]],[[I1,J1],[I0,J1]],[[I0,J1],[I0,J0]]];
+    for(const[p0,p1]of sides){hW(B,p0,p1,zb,zc);hW(B,p0,p1,zc,zt);
+      const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1]),ux=(p1[0]-p0[0])/L,uy=(p1[1]-p0[1])/L;
+      for(let t=1.5;t<L-1;t+=3){const a=[p0[0]+ux*t,p0[1]+uy*t],b=[a[0]+ux*.2,a[1]+uy*.2];ob(B,a,b,0,.42,zb-.14,zb);ob(B,a,b,0,.03,zb-.7,zb-.14);
+        seg(B,[a[0]-uy*.03+ux*.1,a[1]+ux*.03+uy*.1,zb-.7],[a[0]-uy*.4+ux*.1,a[1]+ux*.4+uy*.1,zb-.14])}}
+    for(const x of SX){for(const o of offs)hS(B,[x+o,J0+d],[x+o,J1-d],0,zb,zc);
+      if(dbl)for(let y=J0+1.5;y<J1-1;y+=2)box(B,x-.27,y-.06,zc-.05,x+.27,y+.06,zc);
+      box(B,x-hw-.08,J0+d+.25,zb+.04,x+hw+.08,J0+d+.95,zc-.04);seg(B,[x-hw-.081,J0+d+.6,zb+.12],[x-hw-.081,J0+d+.6,zc-.12]);
+      for(const[yw,sg]of[[J0+d,1],[J1-d,-1]])for(const k of[-1,1])hS(B,[x+k*(hw+FB),yw],[x+k*hw,yw+sg*FB],0,zb+.04,zc-.04,.3)}
+    for(const y of SY){for(const o of offs)hS(B,[I0+d,y+o],[I1-d,y+o],0,zc,zt);
+      if(dbl)for(let x=I0+1.5;x<I1-1;x+=2)box(B,x-.06,y-.27,zt-.05,x+.06,y+.27,zt);
+      box(B,I0+d+.25,y-hw-.08,zc+.04,I0+d+.95,y+hw+.08,zt-.04);seg(B,[I0+d+.6,y-hw-.081,zc+.12],[I0+d+.6,y-hw-.081,zt-.12]);
+      for(const[xw,sg]of[[I0+d,1],[I1-d,-1]])for(const k of[-1,1])hS(B,[xw,y+k*(hw+FB)],[xw+sg*FB,y+k*hw],0,zc+.04,zt-.04,.3)}
+    const cb=(cx,cy,sx,sy)=>hS(B,[cx+sx*2.4,cy],[cx,cy+sy*2.4],0,zc+.02,zt-.02);
+    cb(I0+d,J0+d,1,1);cb(I1-d,J0+d,-1,1);cb(I0+d,J1-d,1,-1);cb(I1-d,J1-d,-1,-1);
+    for(const[x,y]of KPS){box(B,x-.32,y-.32,zb-.16,x+.32,y+.32,zb);for(const o of[-.3,.3])seg(B,[x+o,y-.35,zt],[x+o,y+.35,zt])}
+    G.add(obj(B,twF,twL))};
+  mkS(s1G,S1Z,0);mkS(s2G,S2Z,1);
+  const exc=(B,x,y,z,ex,ez)=>{for(const o of[-1,1])box(B,x-1.9,y+o*1-.3,z,x+1.9,y+o*1+.3,z+.8);box(B,x-1.4,y-1.2,z+.8,x+1.1,y+1.2,z+1.9);box(B,x+.1,y-1.2,z+1.9,x+1,y-.3,z+2.9);
+    const a=[x+1.1,y+.3,z+1.6],m=[x+(ex-x)*.55,y+.3,z+3.6],e=[ex,y+.3,ez];for(const o of[-.12,.12]){seg(B,[a[0],a[1]+o,a[2]],[m[0],m[1]+o,m[2]]);seg(B,[m[0],m[1]+o,m[2]],[e[0],e[1]+o,e[2]])}box(B,ex-.4,y,ez-.6,ex+.4,y+.6,ez)};
+  {const B=Buf();PL(B,MEX,Math.PI,[0,0],[14.25,15.5]);PL(B,MEX,Math.PI,[0,0],[35.9,15.5]);PL(B,MEX,0,[0,0],[7.5,8.6]);exS.add(obj(B,twF,twL))}
+  {const B=Buf();
+   {/* 伸縮臂抓斗機：履帶與底盤不動，上部在迴轉盤上轉；臂端垂吊外筒，內筒伸縮，末端蛤殼抓斗 */
+    const T=AN.tele=grp(),lo=Buf(),up=Buf(),R0=5.5;T.position.set(25.6,2.6,.1);
+    for(const o of[-1,1]){box(lo,o*1.15-.3,-1.9,0,o*1.15+.3,1.9,.75);for(let y=-1.7;y<1.8;y+=.34)seg(lo,[o*1.15-.3,y,.75],[o*1.15+.3,y,.75])}box(lo,-.9,-1.1,.3,.9,1.1,.8);for(let i=0;i<24;i++){const a=i/24*6.2832,b=(i+1)/24*6.2832;seg(lo,[Math.cos(a)*.85,Math.sin(a)*.85,.9],[Math.cos(b)*.85,Math.sin(b)*.85,.9])}
+    T.add(obj(lo,twF,twL));const U=AN.teleU=grp();T.add(U);
+    box(up,-1.35,-1.9,.9,1.35,1.2,1.15);hexa(up,[[-1.35,-2.45,1.15],[1.35,-2.45,1.15],[1.35,-.9,1.15],[-1.35,-.9,1.15],[-1.35,-2.45,1.75],[1.35,-2.45,1.75],[1.35,-.9,2.1],[-1.35,-.9,2.1]]);box(up,-1.35,-.9,1.15,.1,.6,1.95);box(up,.35,-.5,1.15,1.3,1.1,2.75);rectL(up,1.31,-.3,1.31,.95,1.9,2.6);rectL(up,.5,1.11,1.2,1.11,1.9,2.6);
+    /* 實心構件：a→b 的箱形桿，w 為半寬、t 為半厚 */
+    const bm=(B,a,b,w,t,xo=0)=>{const dy=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dy,dz)||1,ny=-dz/L*t,nz=dy/L*t;hexa(B,[[xo-w,a[0]-ny,a[1]-nz],[xo+w,a[0]-ny,a[1]-nz],[xo+w,b[0]-ny,b[1]-nz],[xo-w,b[0]-ny,b[1]-nz],[xo-w,a[0]+ny,a[1]+nz],[xo+w,a[0]+ny,a[1]+nz],[xo+w,b[0]+ny,b[1]+nz],[xo-w,b[0]+ny,b[1]+nz]])};
+    bm(up,[.7,1.6],[2.5,5.7],.22,.32);bm(up,[2.5,5.7],[R0-.05,7.7],.22,.3);for(const o of[-.34,.34]){bm(up,[1.25,1.35],[2.0,3.6],.07,.09,o);bm(up,[2.0,3.6],[2.3,4.6],.045,.05,o)}
+    bm(up,[3.1,6.55],[4.5,8.5],.08,.1);bm(up,[4.5,8.5],[R0-.32,9.3],.05,.06);box(up,-.3,.45,1.15,.3,.95,1.75);
+    for(let y=-2.2;y<-1;y+=.2)seg(up,[-1.351,y,1.3],[-1.351,y,1.95]);rectL(up,-1.351,-.8,-1.351,.5,1.25,1.85);box(up,-.5,-1.6,2.1,-.3,-1.4,2.7);
+    box(up,-.3,R0-.3,5,.3,R0+.3,9.6);for(const z of[5,6.6,8,9.6])rectL(up,-.36,R0-.36,.36,R0+.36,z,z);U.add(obj(up,twF,twL));
+    const ib=Buf();box(ib,-.2,R0-.2,-1,.2,R0+.2,0);rectL(ib,-.26,R0-.26,.26,R0+.26,-.5,-.5);AN.teleI=grp();AN.teleI.add(obj(ib,twF,twL));AN.teleI.position.z=5;U.add(AN.teleI);
+    const K=AN.teleK=grp();U.add(K);const hb=Buf();box(hb,-.55,R0-.35,.95,.55,R0+.35,1.3);box(hb,-.15,R0-.2,.5,.15,R0+.2,.95);K.add(obj(hb,twF,twL));
+    AN.jaw=[-1,1].map(sg=>{const g=grp(),b=Buf();hexa(b,[[0,-.45,-.62],[sg*.75,-.45,-.42],[sg*.75,.45,-.42],[0,.45,-.62],[sg*.1,-.45,.05],[sg*1.0,-.45,.05],[sg*1.0,.45,.05],[sg*.1,.45,.05]]);hexa(b,[[sg*.75,-.45,-.42],[sg*1.0,-.45,-.1],[sg*1.0,.45,-.1],[sg*.75,.45,-.42],[sg*.75,-.45,.05],[sg*1.0,-.45,.05],[sg*1.0,.45,.05],[sg*.75,.45,.05]]);
+      for(const y of[-.3,0,.3])seg(b,[0,y,-.62],[sg*-.06,y,-.74]);seg(b,[sg*.9,0,.05],[sg*.42,0,.72]);g.add(obj(b,twF,twL));g.position.set(sg*.12,R0,.5);K.add(g);return g});
+    exG.add(T)}
+   {const b=Buf();PL(b,MTR,-Math.PI/2,[0,0],[20.75,0]);AN.truck=grp();AN.truck.add(obj(b,twF,twL));AN.truck.position.set(0,-4.7,0);exG.add(AN.truck)}
+   PL(B,MTR,-Math.PI/2,[0,0],[31.05,3.2],.1);
+   {const z=.13,A=(x0,y0,x1,y1)=>{seg(B,[x0,y0,z],[x1,y1,z]);const d=Math.sign(y1-y0)*.6;seg(B,[x1,y1,z],[x1-.35,y1-d,z]);seg(B,[x1,y1,z],[x1+.35,y1-d,z])};
+    A(27.25,-10.2,27.25,-1.5);A(30.5,-1,30.5,-.2);A(20.75,-1.2,20.75,-8.6)}
+   exG.add(obj(B,twF,twL))}
+  {const B=Buf();box(B,-.4,-.4,BOT,48.4,24.4,BOT+.1);pcG.add(obj(B,twF,twL))}
+  {const B=Buf(),o=[42,-5.2],tp=[40,2.5,40],bf=[o[0]+.5,o[1],3.2];PL(B,MTC,0,[0,0],o);
+   const P=t=>[bf[0]+(tp[0]-bf[0])*t,bf[1]+(tp[1]-bf[1])*t,bf[2]+(tp[2]-bf[2])*t],L=[];[[0,.3,.46],[.29,.54,.39],[.53,.78,.32],[.77,1,.25]].forEach(([t0,t1,w])=>{L.push(BM3(P(t0),P(t1),w,w*1.15));for(const k of[-1,1])for(const j of[-1,1]){}});
+   L.push(BM3([bf[0]-.5,bf[1]+1.5,2.9],P(.07),.16,.16),BM3(P(.07),P(.13),.1,.1),BM3(P(.985),[tp[0],tp[1]+.5,tp[2]+.15],.3,.35));PL(B,L,0,[0,0],[0,0]);for(const t of[.3,.54,.78]){const p=P(t);rectL(B,p[0]-.5,p[1]-.5,p[0]+.5,p[1]+.5,p[2],p[2])}for(const o of[-.12,.12])seg(B,[tp[0]+o,tp[1]+.5,tp[2]],[tp[0]+o,tp[1]+.5,30.6]);box(B,tp[0]-.3,tp[1]+.2,29.9,tp[0]+.3,tp[1]+.8,30.6);box(B,tp[0]-.08,tp[1]+.42,29.4,tp[0]+.08,tp[1]+.58,29.9);mcG.add(obj(B,twF,twL))}
+  /* 階段切換不跳格：每組假設工程有自己的出現量 a（0–1），用來淡入、由上落位或往下長出 */
+  const FXS=[];const fxAdd=(G,mode,par)=>{const r={G,mode,a:0,t0:0,par,ms:[]};const seen=new Map();G.traverse(o=>{if(!o.material||o.userData.fx)return;o.userData.fx=1;let c=seen.get(o.material);if(!c){c=o.material.clone();c.transparent=true;c.clippingPlanes=o.material.clippingPlanes;seen.set(o.material,c);r.ms.push([o.material,c,!!o.isMesh])}o.material=c});FXS.push(r);return r};
+  let FX={};
+  const soL=LM({clippingPlanes:CL}),soF=FM({clippingPlanes:CL}),soB=Buf();box(soB,-.4,-.4,-1,48.4,24.4,0);const soG=obj(soB,soF,soL);scene.add(soG);
+  const prD=new T3.LineDashedMaterial({dashSize:.8,gapSize:.7,transparent:true,clippingPlanes:CL});let prG=null,prE=-1;
+  function proj(E){if(Math.abs(E-prE)<.01)return;prE=E;if(prG){scene.remove(prG);clear(prG)}const B=Buf();
+    for(const[x,y]of[[0,0],[0,24],[32,0],[32,24]])seg(B,[x,y,BOT],[x,y,25.5+8*E]);for(const[x,y]of[[48,0],[48,24]])seg(B,[x,y,BOT],[x,y,17.1+6*E]);
+    prG=obj(B,null,prD);scene.add(prG)}
+  /* 機電、車道標尺、吊件 */
+  const mepG=grp(),mepL=LM({color:C.ink,clippingPlanes:CL}),mepF=FM({color:C.bg,clippingPlanes:CL}),mepS=LM({clippingPlanes:CL}),mepD=new T3.LineDashedMaterial({dashSize:.5,gapSize:.4,transparent:true,color:C.mute});
+  const rdG=grp(),rdL=LM({color:C.ink});
+  const capM=new T3.MeshBasicMaterial({side:DS}),capM2=new T3.MeshBasicMaterial({side:DS}),capG=grp();let capKey='';
+  const colH=grp(),colHF=FM({color:C.teal,opacity:.9,clippingPlanes:CL}),colHL=LM({color:C.teal,clippingPlanes:CL,depthTest:false}),colHP=new T3.MeshBasicMaterial({color:C.teal,side:DS});colHL.depthTest=false;let colHk='',colHt=-9,colHc=[24,8];
+  const buildColH=()=>{const s=ui.lv,on=!!ui.mod[s],k=`${s}|${ui.mod.join('')}`;if(k===colHk)return;if(colHk&&colHk.split('|')[0]===String(s))colHt=performance.now()/1000;colHk=k;while(colH.children.length)colH.remove(colH.children[0]);
+    const B=Buf(),z=LV[s][1],zt=LV[s+1][1],zc=z+1.2+.01,ol=(q,a,b)=>{rectL(B,q[0],q[1],q[2],q[3],a,a);if(b!=null){rectL(B,q[0],q[1],q[2],q[3],b,b);for(const[x,y]of[[q[0],q[1]],[q[2],q[1]],[q[2],q[3]],[q[0],q[3]]])seg(B,[x,y,a],[x,y,b])}};colHc=MODS[s].p;
+    if(s===0){const a=(ui.big?1:COL)+.03;box(B,24-a/2,8-a/2,z,24+a/2,8+a/2,zt-SL);const m=new T3.Mesh(new T3.PlaneGeometry(a,a),colHP);m.position.set(24,8,zc);colH.add(m)}
+    if(s===1)ol([MOD_OPEN[0]-.15,MOD_OPEN[1]-.15,MOD_OPEN[2]+.15,MOD_OPEN[3]+.15],z+.02,on?z+.17:null);
+    if(s===2){if(on)box(B,...MOD_WALL.slice(0,2),z,...MOD_WALL.slice(2),LV[3][1]-BH);else ol(MOD_WALL,z+.02)}
+    if(s===3)ol([8-BW/2,.25,8+BW/2,23.75],z-BH-(on?.3:0),z-SL);
+    if(s===4)ol(MOD_VOID,z+.02,on?z+1.1:null);
+    if(s===5){if(on)for(const r of MOD_PART)box(B,r[0],r[1],z,r[2],r[3],zt-SL-.05);else ol(MOD_ROOM,z+.02)}
+    if(s===6)ol(MOD_PLNT,z-(on?.3:0)+.02,on?z:null);
+    if(s===7){const a=COL+.06;ol([16-a/2,16-a/2,16+a/2,16+a/2],z,zt-SL)}
+    const g=obj(B,colHF,colHL);g.traverse(o=>{if(o.isLine||o.isLineSegments)o.renderOrder=9});colH.add(g)};
+  const detG=grp(),DM={st:FM({color:0xd9a497}),scr:FM({color:0xe7e4dd}),scr2:FM({color:0xd8d4cc}),fin:FM({color:0xf1e6da}),ins:FM({color:0xfaf3cf}),mem:FM({color:0x262626}),mtl:FM({color:0x9aa1a7}),gl:FM({color:0xbfdde6,opacity:.55,depthWrite:false}),duct:FM({color:0xdfe4ea}),soil:FM({color:0xd7ccb4})},DLn=LM({color:C.ink,opacity:.9}),DLs=LM({color:C.ink,opacity:.35});
+  buildDetG=k=>{clear(detG);if(!k)return;const D=DETS()[k],c=D.c,dep=.9,B={},bf=t=>B[t]||(B[t]=Buf()),Ln=Buf(),Ls=Buf();
+    const pt=(u,z,o=.002)=>D.pn==='y'?[u,c+o,z]:[c+o,u,z];
+    const bx=(u0,u1,z0,z1,t)=>{if(D.pn==='y')box(bf(t),u0,c+.004,z0,u1,c+dep,z1);else box(bf(t),c+.004,u0,z0,c+dep,u1,z1);
+      if(t==='ins')for(let u=u0;u<u1-.01;u+=.03){seg(Ls,pt(u,z0),pt(Math.min(u+.015,u1),z1));seg(Ls,pt(Math.min(u+.015,u1),z1),pt(Math.min(u+.03,u1),z0))}
+      if(t==='soil')for(let u=u0;u<u1;u+=.12)seg(Ls,pt(u,z0),pt(Math.min(u+.12,u1),Math.min(z1,z0+.12)))};
+    (D.P||[]).forEach(r=>bx(...r));
+    (D.S||[]).forEach(([u0,u1,o0,o1,t])=>{const n=Math.max(1,Math.round((u1-u0)/.1)),p=(u,z,w)=>D.pn==='y'?[u,c+w,z]:[c+w,u,z];
+      for(const o of [o0,o1])for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,b=u0+(u1-u0)*(i+1)/n;seg(t==='soil'?Ls:Ln,pt(a,D.zf(a)+o,-.001),pt(b,D.zf(b)+o,-.001))}for(const u of [u0,u1])seg(Ln,pt(u,D.zf(u)+o0,-.001),pt(u,D.zf(u)+o1,-.001));
+      for(let i=0;i<n;i++){const a=u0+(u1-u0)*i/n,b=u0+(u1-u0)*(i+1)/n,za=D.zf(a),zb=D.zf(b);hexa(bf('s_'+t),[p(a,za+o0,.004),p(b,zb+o0,.004),p(b,zb+o0,dep),p(a,za+o0,dep),p(a,za+o1,.004),p(b,zb+o1,.004),p(b,zb+o1,dep),p(a,za+o1,dep)])}
+      if(t==='soil')for(let u=u0;u<u1;u+=.12)seg(Ls,pt(u,D.zf(u)+o0),pt(Math.min(u+.12,u1),D.zf(u)+o0+.12))});
+    (D.mesh||[]).forEach(([u0,u1,z])=>{for(let u=u0;u<u1;u+=.06)seg(Ls,pt(u,z),pt(Math.min(u+.03,u1),z))});
+    if(D.ffl){const[u0,u1,z]=D.ffl;for(let u=u0;u<u1;u+=.05)seg(Ln,pt(u,z,-.001),pt(Math.min(u+.025,u1),z,-.001))}
+    if(D.hang){const[u0,u1,za,zb,s]=D.hang;for(let u=u0+.3;u<u1;u+=s)seg(Ln,pt(u,za),pt(u,zb))}
+    (D.L||[]).forEach(([ax,az,lx,lz])=>{if(ax!==lx||az!==lz){box(Ln,...(D.pn==='y'?[ax-.006,c-.004,az-.006,ax+.006,c-.002,az+.006]:[c-.004,ax-.006,az-.006,c-.002,ax+.006,az+.006]))}});
+    (D.dims||[]).forEach(([u,z0,z1])=>{const d=.025;seg(Ln,pt(u,z0,-.003),pt(u,z1,-.003));for(const z of [z0,z1]){seg(Ln,pt(u-d,z-d,-.003),pt(u+d,z+d,-.003));seg(Ln,pt(u-.06,z,-.003),pt(u+.06,z,-.003))}});
+    for(const t in B)detG.add(obj(B[t],DM[t.replace('s_','')],t==='gl'||t.startsWith('s_')?null:DLn));detG.add(obj(Ln,null,DLn),obj(Ls,null,DLs))};
+
+  const scM=[0,1,2].map(()=>new T3.MeshBasicMaterial({transparent:true,opacity:.9,side:DS,fog:false})),scG=grp();
+  function buildStruct(){clear(scG);const E=structCalc(),B=[Buf(),Buf(),Buf()];for(const c of E.cols){const h=c.a/2+.06;box(B[SB(c.r)],c.x-h,c.y-h,LV[c.s][1],c.x+h,c.y+h,LV[c.s+1][1]-SL)}B.forEach((b,i)=>scG.add(obj(b,scM[i],null)));scG.userData.mx=E.mx}
+  const CEILZ=mepEval('ai').ceil,ceilG=grp(),ceL=LM({color:C.mute,opacity:.55}),ceF=FM({color:C.bg}),ceA=LM(),ceS=new T3.MeshBasicMaterial({side:DS});
+  function buildCeil(){clear(ceilG);const A=ceilLayout(true),G=Buf(),Lb=Buf(),Sb=Buf(),Db=Buf();
+    for(let i=0;i<=NXc;i++)seg(G,[i*TL,0,0],[i*TL,24,0]);for(let j=0;j<=NYc;j++)seg(G,[0,j*TL,0],[48,j*TL,0]);
+    A.L.forEach(([i,j])=>box(Lb,i*TL+.04,j*TL+.04,0,i*TL+.56,j*TL+.56,.06));A.D.forEach(([i,j])=>{box(Db,i*TL+.06,j*TL+.06,0,i*TL+.54,j*TL+.54,.04);rectL(Db,i*TL+.16,j*TL+.16,i*TL+.44,j*TL+.44,.05,.05)});
+    A.S.forEach(([i,j])=>box(Sb,i*TL+.24,j*TL+.24,-.08,i*TL+.36,j*TL+.36,0));
+    const fd=mepEval('ai').runs.find(r=>r.id==='FD');apCells(A,fd).forEach(([i,j])=>{const a=i*TL+.04,b=j*TL+.04,c=i*TL+.56,d=j*TL+.56;rectL(Db,a,b,c,d,.03,.03);seg(Db,[a,b,.03],[c,d,.03]);seg(Db,[c,b,.03],[a,d,.03])});if(fd.w>1.2)for(let x=fd.a0;x<=fd.a1+.01;x+=2.4)box(Sb,x-.07,fd.c-.07,.6,x+.07,fd.c+.07,.74);
+    ceilG.add(obj(G,null,ceL),obj(Lb,ceF,ceA),obj(Db,ceF,ceA),obj(Sb,ceS,null))}
+  const grF=new T3.MeshBasicMaterial({transparent:true,opacity:.35,side:DS}),grG=grp(),rnF=new T3.MeshBasicMaterial({transparent:true,opacity:.55,side:DS}),rnG=grp();
+  {const B=Buf();for(const r of LAND.yards)box(B,r[0],r[1],0,r[2],r[3],.04);for(const r of LAND.shrub)box(B,r[0],r[1],0,r[2],r[3],.3);for(const r of LAND.plaza)box(B,r[0],r[1],0,r[2],r[3],.02);box(B,44.6,1,17.13,46.2,21.6,18.18);box(B,33,20.4,17.13,44.6,21.65,17.78);grG.add(obj(B,grF,null));
+   const T=Buf();for(const r of LAND.pond)box(T,r[0],r[1],FFS,r[2],r[3],-8.6);rnG.add(obj(T,rnF,null))}
+  function buildCap(key,mode,ks){if(key===capKey)return;capKey=key;clear(capG);if(!mode)return;const P=[],I=[],q=(a,b,c,d)=>{const n=P.length/3;P.push(...a,...b,...c,...d);I.push(n,n+1,n+2,n,n+2,n+3)};
+    const units=M.U.filter(u=>ks.includes(u.k));
+    if(mode.z!=null){const c=mode.z,z=c-.005;units.forEach(u=>{for(const B of [u.S,u.M,u.F])for(const b of B.bx)if(b[2]<c&&b[5]>c)q([b[0],b[1],z],[b[3],b[1],z],[b[3],b[4],z],[b[0],b[4],z])});
+      M.DWB.forEach(r=>{if(c<r[4])q([r[0],r[1],z],[r[2],r[1],z],[r[2],r[3],z],[r[0],r[3],z])})}
+    const P2=[],I2=[],q2=(a,b,c,d)=>{const n=P2.length/3;P2.push(...a,...b,...c,...d);I2.push(n,n+1,n+2,n,n+2,n+3)};
+    if(mode.y!=null){const c=mode.y,y=c-.01;units.forEach(u=>{for(const b of [...u.S.bx,...u.M.bx])if(b[1]<c&&b[4]>c)q([b[0],y,b[2]],[b[3],y,b[2]],[b[3],y,b[5]],[b[0],y,b[5]]);for(const b of u.Fn.bx)if(b[1]<c&&b[4]>c)q2([b[0],y-.005,b[2]],[b[3],y-.005,b[2]],[b[3],y-.005,b[5]],[b[0],y-.005,b[5]])});
+      const RP=M.RE.P;if(c>RW.y0&&c<RW.y1)for(let i=0;i<RP.length-1;i++){const[xa,za]=RP[i],[xb,zb]=RP[i+1];q([xb,y,zb-.25-RAMPF],[xa,y,za-.25-RAMPF],[xa,y,za-RAMPF],[xb,y,zb-RAMPF]);q2([xb,y-.005,zb-RAMPF],[xa,y-.005,za-RAMPF],[xa,y-.005,za],[xb,y-.005,zb])}
+      if(c>RW2.y0&&c<RW2.y1)for(let i=0;i<RP2.length-1;i++){const[xa,za]=RP2[i],[xb,zb]=RP2[i+1];q([xb,y,zb-.25-RAMPF],[xa,y,za-.25-RAMPF],[xa,y,za-RAMPF],[xb,y,zb-RAMPF]);q2([xb,y-.005,zb-RAMPF],[xa,y-.005,za-RAMPF],[xa,y-.005,za],[xb,y-.005,zb])}
+      M.DWB.forEach(r=>{if(r[1]<c&&r[3]>c)q([r[0],y,-22],[r[2],y,-22],[r[2],y,r[4]],[r[0],y,r[4]])})}
+    if(P2.length){const g2=new T3.BufferGeometry();g2.setAttribute('position',new T3.Float32BufferAttribute(P2,3));g2.setIndex(I2);capG.add(new T3.Mesh(g2,capM2))}
+    if(!P.length)return;const geo=new T3.BufferGeometry();geo.setAttribute('position',new T3.Float32BufferAttribute(P,3));geo.setIndex(I);capG.add(new T3.Mesh(geo,capM))}
+  const liftG=grp(),liftL=LM({color:C.ink}),liftF=FM({color:C.bg});
+
+  function build(){UO.forEach((o,k)=>{clear(o.s);clear(o.f);clear(o.d);const u=M.U[k];o.s.add(obj(u.S,o.fm,o.lm));if(u.M.p.length)o.s.add(obj(u.M,o.fm,o.lm));o.d.add(obj(u.D,o.fm,o.dm));o.d.add(obj(u.Fn,o.nm,o.dm));o.f.add(obj(u.F,o.fm,o.fl));if(u.G.i.length)o.f.add(obj(u.G,o.gm,null))});
+    clear(mtG);mtG.add(obj(M.U[0].M,twF,twL));
+    clear(dwG);const B=Buf(),X=Buf();M.DWB.forEach(r=>{box(B,r[0],r[1],BOT,r[2],r[3],r[4]);rectL(X,r[0],r[1],r[2],r[3],-22,BOT)});
+    for(const q of dwPanels(M.DWB)){const r=q.r,e=q.t==='母'?.06:0;if(q.ax==='x'){for(const y of[r[1],r[3]])for(const x of e?[r[0],r[0]+e,r[2]-e,r[2]]:[r[0]])seg(B,[x,y,BOT],[x,y,r[4]])}else{for(const x of[r[0],r[2]])for(const y of e?[r[1],r[1]+e,r[3]-e,r[3]]:[r[1]])seg(B,[x,y,BOT],[x,y,r[4]])}}
+    dwG.add(obj(B,dwF,dwL),obj(X,null,dwD));
+    clear(rdG);const E=M.RE,D=Buf();seg(D,[E.xc,20.05,E.zc],[E.xc,20.05,E.top]);seg(D,[E.xc-.4,20.05,E.zc],[E.xc+.4,20.05,E.zc]);seg(D,[E.xc-.4,20.05,E.top],[E.xc+.4,20.05,E.top]);rdG.add(obj(D,null,rdL))}
+  function buildMep(){clear(mepG);const B=Buf(),S=Buf(),D=Buf();
+    for(const r of MEP.runs){const t0=r.top(r.a0),t1=r.top(r.a1),h=r.h,w=r.w/2,c=r.c;
+      if(r.ax==='x')hexa(B,[[r.a0,c-w,t0-h],[r.a1,c-w,t1-h],[r.a1,c+w,t1-h],[r.a0,c+w,t0-h],[r.a0,c-w,t0],[r.a1,c-w,t1],[r.a1,c+w,t1],[r.a0,c+w,t0]]);
+      else box(B,c-w,r.a0,t0-h,c+w,r.a1,t0)}
+    if(ui.mep==='ai')box(B,27.9,21.9,F2,28.1,22.1,MEP.runs.find(r=>r.id==='DR').top(28)-.17);
+    for(const s of MEP.sleeves){const p=s.p;box(S,p[0]-.27,p[1]-.13,p[2]-.13,p[0]+.27,p[1]+.13,p[2]+.13)}
+    const z=MEP.ceil;seg(D,[0,16.3,z],[48,16.3,z]);seg(D,[0,23.7,z],[48,23.7,z]);for(let x=0;x<=48;x+=4)seg(D,[x,16.3,z],[x,23.7,z]);
+    mepG.add(obj(B,mepF,mepL),obj(S,null,mepS),obj(D,null,mepD))}
+  function buildLift(){clear(liftG);const B=Buf(),sp=CRO[ui.crane].split&&CH[cur].id==='crane';
+    if(sp){box(B,10.4,16.5,25.5,11.9,19.5,28);box(B,12.1,16.5,25.5,13.6,19.5,28)}else box(B,10.5,16.5,25.5,13.5,19.5,28);
+    box(B,26.6,9,4.5,29.4,15,4.75);box(B,3,-4,4.5,9,-1,4.8);box(B,-.6,-.7,21.3,.6,-.5,24.6);box(B,-.4,23.6,0,.4,24.4,4.2);
+    liftG.add(obj(B,liftF,liftL))}
+  rebuild=w=>{if(w==='all'){capKey='';buildStruct();buildCeil();build();buildMep();buildLift()}else if(w==='mep'){buildMep();buildCeil()}else if(w==='crane')buildLift()};
+  rebuild('all');
+
+  /* 標籤 */
+  const pinsEl=$('#pins');let PINS=[],LDR=null;
+  setPins=()=>{const id=CH[cur].id,L=[];
+    if(id==='draw'){const m=MODS[ui.lv];L.push({p:[m.p[0],m.p[1],LV[ui.lv][1]+1.2],t:m.pin(!!ui.mod[ui.lv]),c:'tag',ox:'8px'})}
+    if(id==='model'||id==='qty')LV.forEach((l,k)=>L.push({p:[xmK(k)+2.2,24.4,l[1]-.3],u:k,t:l[0],c:'lv',ox:'0px',k}));
+    if(id==='sun')L.push({p:()=>{const v=sunPos(ui.sunD,ui.sunH).v;const h=Math.hypot(v[0],v[1])||1;return[24+v[0]/h*34,12+v[1]/h*34,34+Math.max(v[2],0)*14]},t:'☀ 太陽方向',c:'cap'});
+    if(id==='design')LV.forEach(l=>L.push({p:[-1.2,-1,l[1]],t:`${l[0]} ${l[1]>0?'+':''}${fmt(l[1],2)}`,c:'tag',ox:'-100%'}));
+    if(id==='struct'){const mx=structCalc().mx;L.push({p:[mx.x,mx.y,(LV[mx.s][1]+LV[mx.s+1][1])/2],t:`最大 D/C ${fmt(mx.r,2)}`,c:'cap',ox:'10px'})}
+    if(id==='interior'){const lift=()=>CEILZ+st.cl;L.push({p:()=>[48.6,24,lift()],t:'天花板（展開）',c:'tag',ox:'0px'},{p:()=>[48.6,20,lift()+.7],t:'風管下撒水頭',c:'tag',ox:'0px'},{p:[48.6,24,F2+.8],t:'2F 家具配置',c:'tag',ox:'0px'})}
+    if(id==='green'){L.push({p:[16,8,-8.6],t:`筏基滯洪池 ${fmt(LAND.pondV,0)} m³`,c:'cap'},{p:[46,6,17.8],t:'露臺植栽',c:'tag'},{p:[26,32.2,.6],t:'灌木帶',c:'tag'},{p:[20,-5,.3],t:'透水鋪面',c:'tag'},{p:[-4.7,12,.3],t:'草地',c:'tag'},{p:[26,28,.3],t:'草地與喬木',c:'tag'})}
+    if(id==='mep'){const seen={},xr=MEP.runs.filter(r=>r.ax==='x'&&!seen[r.sys]&&(seen[r.sys]=1)).sort((a,b)=>a.c-b.c);xr.forEach((r,i)=>L.push({p:[r.a1+.8+i*2.2,r.c,r.top(r.a1)-r.h/2],t:r.n,c:'tag',ox:'0px'}));MEP.runs.filter(r=>r.ax==='y').forEach(r=>L.push({p:[r.c,r.a0-.6,r.top(r.a0)-r.h/2],t:r.n,c:'tag'}));
+      MEP.clashes.forEach(c=>L.push({p:c.p,t:'',c:'dot sm'}));MEP.bad.forEach(s=>L.push({p:s.p,t:'',c:'bad'}));
+      L.push({p:[1,23.7,MEP.ceil],t:`天花 淨高 ${fmt(MEP.clear,2)} m`,c:'cap '+(MEP.clear>=REQ-1e-9?'ok':'ng'),ox:'0px'})}
+    if(id==='body'&&ui.bd){const D=DETS()[ui.bd],w=(u,z)=>D.pn==='y'?[u,D.c,z]:[D.c,u,z];D.L.forEach(l=>L.push({p:w(l[2],l[3]),a:(l[0]!==l[2]||l[1]!==l[3])?w(l[0],l[1]):null,t:l[4],c:'tag dl',ox:l[5]}));(D.dims||[]).forEach(d=>L.push({p:w(d[0],(d[1]+d[2])/2),t:d[3],c:'cap dm',ox:d[4]==='0px'?'8px':'calc(-100% - 8px)'}))}
+    if(id==='body'&&!ui.bd){L.push({p:[21.6,12,LV[7][1]-.05],t:'廁所降版 5 cm',c:'tag'},{p:[40,12,LV[6][1]-DROP],t:'露臺降版 20 cm',c:'tag'},{p:[21,12,LV[8][1]+ROOFB],t:'屋頂層 20 cm',c:'tag'},{p:[48.4,12,LV[6][1]+1.13],t:'女兒牆：完成面起 1.1 m',c:'tag'},{p:[32.4,12,LV[8][1]+1.3],t:'結構女兒牆 1.3 m',c:'tag'},{p:[44,12,LV[6][1]-DROP-BH],t:'梁跟著降 20 cm',c:'tag'})}
+    if(id==='ramp'&&ui.rs==='2'){const E=RE2;L.push({p:[E.xc,2.65,(E.zc+E.top)/2],t:`梁下淨高 ${fmt(E.minH,2)} m`,c:'cap '+(E.minH>=2.1-1e-9?'ok':'ng'),ox:'8px'});
+      L.push({p:[12.6,2.6,-3.6],t:'B1',c:'tag'},{p:[45.5,2.6,-7.8],t:'B2',c:'tag'},{p:[R2H[2]+.25,2.65,-4.9],t:'開口邊梁',c:'tag'},{p:[13.9,2.6,-1.4],t:'號誌',c:'tag'},{p:[24,2.6,-1.2],t:'1F 版',c:'tag'})}
+    else if(id==='ramp'){const E=M.RE;L.push({p:[E.xc,20.05,(E.zc+E.top)/2],t:`最小淨高 ${fmt(E.minH,2)} m`,c:'cap '+(E.minH>=2.1-1e-9?'ok':'ng'),ox:'8px'});
+      L.push({p:[E.P[0][0],20,.6],t:'車道口',c:'tag'},{p:[E.xe,20,-3.6],t:'B1',c:'tag'},{p:[32,20.05,.35],t:'5 軸',c:'tag'})}
+    if(id==='temp'){const p=ui.ph,t=(x,y,z,s,c='tag')=>L.push({p:[x,y,z],t:s,c});
+      if(p===1){t(-5.5,-9,4.4,'轉角透空 5 m');t(10,-10.8,4.4,'安全走廊 淨高 4.2 m');t(24,-9,5.4,'大門 12 m');t(20.75,-4.7,.3,'洗車台（出場車道）');t(60,14,4.3,'圍籬 H4.2 m＋斜撐');t(54.5,26,5.4,'工務所')}
+      if(p===2){t(24,25,1.5,'50 t 履帶吊車＋抓斗');t(15.1,-.8,11,'履帶吊車吊放鋼筋籠');t(37.4,22,14,'洗槽機');t(53,6,2.7,'穩定液設備');t(-1.5,20,0,'導溝');t(6.2,-.8,0,'母單元（先做）');t(39,2.5,1,'鋼筋籠組立台')}
+      if(p===3){t(12,-.8,.7,'傾度管');t(-4.5,12,1.1,'水位觀測井');t(10,20,1.6,'抽水井');t(17.5,12,-1.5,'中間柱 H350＋φ80 樁');t(24,2,.2,'覆工構台');t(-.8,12,0,'連續壁 厚 80 cm');t(1.8,-.8,0,'轉角公單元')}
+      if(p===4){t(11,8,-1.6,'第一層支撐 H400');t(46.6,1.2,-1.6,'角撐');t(48,16,-2.4,'雙 H400 圍令');t(4,1.4,-2.2,'火打');t(39,.9,-2.2,'千斤頂預壓 60 t');t(30,18,-3,'開挖 GL−3.0','cap')}
+      if(p===5){t(11,8,-5.6,'第二層支撐 雙拼 H400');t(30,18,-7,'開挖 GL−7.0','cap');t(25.6,8.1,9.8,'伸縮臂抓斗機');t(31.05,3.2,2.8,'土方車（倒車進場）');t(20.75,-4.7,2.8,'洗車後直行出場')}
+      if(p===6){t(30,18,BOT+.1,'開挖至底 GL−10.6','cap');t(44,-.8,-16,'連續壁入土段（虛線）');t(17.5,12,-12.6,'中間柱入 PC 下 4 m');t(14.25,15.5,-7.4,'怪手在支撐格間作業')}
+      if(p===7){t(4,4,FFS,'基礎版 80 cm');t(8,12,-9,'地梁');t(30,12,PITZ,'電梯機坑');t(46.3,1.9,-9.8,'集水坑')}
+      if(p===8){t(11,8,-1.6,'第一層支撐（保留）')}
+      if(p===10||p===11){t(42,-5.2,3.4,'輪式吊車（支腳 6.6 m）')}
+      if(p===12){t(44,-.8,-16,'連續壁入土段 GL−10.6～−22（虛線）')}}
+    if(id==='crane'){const E=craneEval(ui.crane);E.lifts.forEach((l,i)=>L.push({p:l.p,t:`${i+1} ${l.ok?'✓':'✗'}`,c:'cap '+(l.ok?'ok':'ng')}));
+      L.push({p:[(GATE[0]+GATE[1])/2,-9,2.8],t:'南側大門',c:'tag'})}
+    pinsEl.innerHTML='';PINS=L;
+    L.forEach(p=>{const qb=id==='qty'&&p.c==='lv',e=document.createElement(qb?'button':'span');e.className='pin '+p.c;e.textContent=p.t;
+      if(qb){e.dataset.k=p.k;e.onclick=()=>pickQ(ui.ql===p.k?null:p.k)}pinsEl.appendChild(e);p.el=e});
+    LDR=null;if(L.some(p=>/\b(dl|tag|cap)\b/.test(p.c))){LDR=document.createElementNS('http://www.w3.org/2000/svg','svg');LDR.setAttribute('class','ldr');pinsEl.prepend(LDR)}
+    for(const p of L){p.w=p.el.offsetWidth;p.h=p.el.offsetHeight}
+    if(id==='qty')qty();if(id==='crane')buildLift()};
+  const pv=new T3.Vector3(),tv=new T3.Vector3();
+  function updPins(W,H){const B=[];
+    for(const p of PINS){const q=typeof p.p==='function'?p.p():p.p;pv.set(q[0],q[1],q[2]+(p.u!=null?p.u*st.E:0));pv.project(cam);const x=(pv.x+1)/2*W,y=(1-pv.y)/2*H;
+      const av=/\b(tag|cap)\b/.test(p.c)&&!p.c.includes('lv');if(p.c.includes('dl')||p.c.includes('dm')||av){const o=p.ox||'-50%',w=p.w||0,h=p.h||16,l=o==='0px'?x:o==='8px'?x+8:o==='-100%'?x-w:o.startsWith('calc')?x-w-8:x-w/2;
+        let ax=null,ay=null;if(p.a){pv.set(...p.a);pv.project(cam);ax=(pv.x+1)/2*W;ay=(1-pv.y)/2*H}B.push({p,l:Math.max((cardR||0)+6,Math.min(l,W-w-6)),t:y-h/2,w,h,ax,ay,o,av,x0:x,y0:y,l0:l});continue}
+      p.el.style.transform=`translate(${x}px,${y}px) translate(${p.ox||'-50%'},-50%)`}
+    if(!B.length){if(LDR)LDR.innerHTML='';return}
+    B.sort((a,b)=>a.t-b.t);const g=3;
+    for(let i=0;i<B.length;i++){let moved=true,n=0;while(moved&&n++<40){moved=false;for(let j=0;j<i;j++){const A=B[j],C=B[i];if(C.l<A.l+A.w+g&&A.l<C.l+C.w+g&&C.t<A.t+A.h+g&&A.t<C.t+C.h+g){C.t=A.t+A.h+g;moved=true}}}}
+    let d='';for(const b of B){b.p.el.style.transform=`translate(${b.l}px,${b.t}px)`;if(b.av&&(Math.abs(b.t-(b.y0-b.h/2))>4||Math.abs(b.l-b.l0)>4)){b.ax=b.x0;b.ay=b.y0}
+      if(b.ax!=null){const ex=b.o==='-100%'?b.l+b.w:b.o==='0px'?b.l:b.l+b.w/2,ey=b.o==='-50%'?(b.ay<b.t?b.t:b.t+b.h):b.t+b.h/2;d+=`M${b.ax.toFixed(1)} ${b.ay.toFixed(1)}L${ex.toFixed(1)} ${ey.toFixed(1)}`}}
+    if(LDR)LDR.innerHTML=`<path d="${d}"/>`}
+
+  const st={E:0,clip:120,pn:'z',hh:27,az:-38,el:27,t:new T3.Vector3(25,12,3),acc:new T3.Color(),dw:1,fen:0,cr:0,soT:0,cx:12,cy:-5,rot:0,site:1,init:false};
+  function tgt(){const c=CH[cur],v=Object.assign({},c.v),T={det:1,E:0,clip:120,pn:'z',ua:LV.map(()=>1),fac:1,dw:1,fen:0,cr:0,soil:null,mep:0,rd:0,lift:0,site:1,ck:'ai',v};
+    if(c.id==='hero'||c.id==='show'||c.id==='sun'){T.ua[0]=T.ua[1]=0;T.dw=0}
+    if(c.id==='model'){T.site=0;T.E=ui.exp?4.2:0;if(!ui.exp)Object.assign(v,{t:[25,12,6],hh:28,wn:68})}
+    else if(c.id==='design'){T.site=0;T.ua[0]=T.ua[1]=0;T.dw=0}
+    else if(c.id==='struct'){T.site=0;T.det=0;T.fac=0;T.dw=.1;T.sc=1;T.ua=T.ua.map(()=>.18)}
+    else if(c.id==='interior'){T.site=0;T.clip=7.1;T.ceil=1;T.ua=T.ua.map((_,k)=>k===3?1:k===4?.0:k<3?.05:0);T.dw=0}
+    else if(c.id==='green'){T.gr=1;T.det=0;T.fac=0;T.dw=.08;T.ua=T.ua.map(()=>.14);T.fen=0}
+    else if(c.id==='mep'){T.det=0;T.clip=8.42;T.fac=0;T.mep=1;T.dw=.1;T.site=0;T.ua=T.ua.map((_,k)=>k===3||k===4?1:.07);
+      const g=mepUI.groups&&ui.focus!=null?mepUI.groups[ui.focus]:null;if(g){const p=g.i>=0?MEP.clashes[g.i].p:MEP.bad[0].p;Object.assign(v,{t:p,hh:3.2,wn:12})}}
+    else if(c.id==='ramp'){T.det=0;T.pn='y';T.fac=0;T.rd=1;T.site=0;T.dw=.12;if(ui.rs==='2'){T.clip=-2.6;T.ua=T.ua.map((_,k)=>k<=1?1:k===2?.3:0);Object.assign(v,{t:[30,2.6,-4.6],wn:36})}else{T.clip=-20;T.ua=T.ua.map((_,k)=>k===1||k===2?1:k===3?.3:0)}}
+    else if(c.id==='crane'){T.cr=1;T.fen=1;T.lift=1;T.ck=ui.crane}
+    else if(c.id==='body'){if(ui.bd){const D=DETS()[ui.bd];T.pn=D.pn;T.clip=-(D.c+.9);Object.assign(v,D.v);T.site=0;T.dw=0;T.ua=T.ua.map(()=>.12)}else{T.pn='y';T.clip=-12;T.fac=0;T.site=0;T.dw=0;T.ua[0]=T.ua[1]=0}}
+    else if(c.id==='draw'){const z=LV[ui.lv][1]+1.2;T.clip=z;v.t=[24,12,z-3]}
+    else if(c.id==='qty'){T.site=0;T.det=0;T.fac=0;if(ui.ql!=null){T.ua=T.ua.map((_,k)=>k===ui.ql?1:.1);T.dw=.15}}
+    else if(c.id==='temp'){const p=ui.ph,S=PHS[p-1];T.ua=T.ua.map((_,k)=>k<=S.u?1:0);T.fac=p>=11?1:0;T.cr=0;T.det=p>=12?1:0;T.fen=p<=11?1:0;T.soil=S.soil;T.dw=p>=3?1:0;T.tw=S;T.site=1;Object.assign(v,{hh:24,wn:76,t:[24,11,3]});if(p>=4&&p<=9){T.pn='x';T.clip=-8;T.site=0;Object.assign(v,{t:[29,11,-4.5],az:198,el:18,hh:13,wn:46})}}
+    return T}
+
+  const ro=new ResizeObserver(()=>{R.setSize(stage.clientWidth,stage.clientHeight,false);cardR=null});ro.observe(stage);
+  let cardR=null,run=true;const io=new IntersectionObserver(e=>{run=e[0].isIntersecting});io.observe($('#story'));
+  const lerp=(a,b,f)=>a+(b-a)*f;
+  let drag=null;
+  cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;off.az-=(e.clientX-drag.x)*.35;off.el=Math.max(-20,Math.min(40,off.el+(e.clientY-drag.y)*.25));drag.x=e.clientX;drag.y=e.clientY});
+  const up=()=>{drag=null;cv.style.cursor='grab'};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+  function step(){const W=stage.clientWidth,H=stage.clientHeight;if(!W||!H)return;
+    const T=tgt(),f=(RM||!st.init)?1:.085;st.init=true;
+    if(cardR==null){const c=steps[2].querySelector('.card');cardR=W>=700?Math.min(W*.5,c.offsetLeft+c.offsetWidth+24):0}
+    const s=cardR/W,asp=W/H,need=Math.max(T.v.hh,T.v.wn/2/(asp*(1-s)));
+    if(ui.spin&&CH[cur].id==='show')off.az+=.15;
+    if(T.pn!==st.pn){st.pn=T.pn;plane.normal.set(T.pn==='x'?1:0,T.pn==='y'?1:0,T.pn==='z'?-1:0);st.clip=T.pn==='z'?120:80}
+    const cOff=st.pn==='z'?120:80,tc=T.pn!=='z'&&T.clip===120?80:T.clip;
+    st.E=lerp(st.E,T.E,f);st.clip=lerp(st.clip,tc,f);st.hh=lerp(st.hh,need,f);st.az=lerp(st.az,T.v.az+off.az,f);st.el=lerp(st.el,Math.max(2,Math.min(86,T.v.el+off.el)),f);
+    st.t.lerp(tv.set(...T.v.t),f);plane.constant=st.clip;
+    {const id=CH[cur].id,tgtS=id==='sun'?sunPos(ui.sunD,ui.sunH).v:SUN0,sh=['hero','model','design','sun','show','temp'].includes(id);sv.lerp(pv.set(...tgtS),RM?1:.25).normalize();
+     const up=Math.max(sv.z,.02);dl.position.set(st.t.x+sv.x*200,st.t.y+sv.y*200,st.t.z+up*200);dl.target.position.copy(st.t);dl.castShadow=sh&&sv.z>.02;gp.visible=sh&&sv.z>.02;dl.intensity=sv.z>0?.42:0}
+    st.acc.lerp(C[inkOf()],f);const lc=st.acc,fc=lc.clone().lerp(C.bg,.9),lk=lc.clone().lerp(C.ink,.38);
+    UO.forEach((o,k)=>{o.a=lerp(o.a,T.ua[k],f);const a=o.a;o.g.visible=a>.01;o.g.position.z=k*st.E;o.f.visible=T.fac>.5;
+      o.lm.color.copy(lk);o.lm.opacity=a;o.fl.color.copy(lc);o.fl.opacity=a*.62;o.dm.color.copy(lc);o.dm.opacity=a*.5;o.d.visible=T.det>.5;o.fm.color.copy(fc);o.fm.opacity=a>.97?1:a*.15;o.nm.color.copy(lc).lerp(C.bg,.72);o.nm.opacity=a>.97?1:a*.25;o.fm.depthWrite=a>.97;o.gm.color.copy(lc);o.gm.opacity=.14*a});
+    st.dw=lerp(st.dw,T.dw,f);dwL.color.copy(lc);dwL.opacity=st.dw;dwD.color.copy(lc);dwD.opacity=st.dw*.7;dwG.visible=st.dw>.01;dwF.color.copy(fc);dwF.opacity=st.dw*.35;
+    st.site=lerp(st.site,T.site,f);siteG.visible=st.site>.02;plazaG.visible=st.site>.02&&st.fen<.5;gridL.opacity=st.site;roadM.opacity=st.site;inkL.opacity=st.site*.75;ctxL.opacity=st.site*.5;ctxF.opacity=st.site;ctxF.depthWrite=st.site>.97;
+    st.fen=lerp(st.fen,T.fen,f);fenG.visible=st.fen>.01;fenL.opacity=st.fen*.8;
+    const cp=CRO[T.ck];st.cx=lerp(st.cx,cp.x,f);st.cy=lerp(st.cy,cp.y,f);st.rot=Math.atan2(12-st.cy,24-st.cx)-Math.PI;
+    st.cr=lerp(st.cr,T.cr,f);crG.visible=st.cr>.01;crG.position.set(st.cx,st.cy,0);crG.rotation.z=st.rot;
+    crL.color.copy(lc);crL.opacity=st.cr;crF.color.copy(lc);crF.opacity=st.cr;crD.color.copy(lc);crD.opacity=st.cr*.9;
+    soG.visible=T.soil!=null;if(T.soil!=null){st.soT=lerp(st.soT,T.soil,f);soG.position.z=st.soT;soG.scale.z=st.soT-BOT;soL.color.copy(lc);soF.color.copy(fc)}
+    {const w=T.tw||{},now=performance.now()/1000,sm=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
+     if(!FX.ex){FX.truck=fxAdd(AN.truck,'fade');FX.ex=fxAdd(exG,'fade');FX.truck.par=FX.ex;FX.mc=fxAdd(mcG,'fade');FX.mt=fxAdd(mtG,'fade');FX.wl=fxAdd(wlG,'grow');FX.mo=fxAdd(moG,'fade');FX.gw=fxAdd(gwG,'fade');FX.p1=fxAdd(p1G,'grow');FX.pl=fxAdd(plG,'fade');FX.kp=fxAdd(kpG,'grow');FX.dk=fxAdd(dkG,'drop');FX.s1=fxAdd(s1G,'drop');FX.s2=fxAdd(s2G,'drop');FX.exS=fxAdd(exS,'fade');FX.pc=fxAdd(pcG,'fade')}
+     const want={ex:w.ex,mc:w.mc,mt:w.mt,wl:w.wl,mo:w.mo,gw:w.gw,p1:w.p1,pl:w.pl,kp:w.kp,dk:w.dk,s1:w.s1,s2:w.s2,exS:w.ex&&T.soil!=null&&T.soil<-9,pc:w.pc,truck:w.ex};
+     /* 土方車：沿車頭方向駛出大門，兩端淡入淡出 */
+     const tu=(now%10)/10,ty=-1.2-tu*9.5;AN.truck.position.y=ty;const tfa=sm(tu/.12)*(1-sm((tu-.86)/.14));
+     for(const k in want){const r=FX[k],tg=want[k]?1:0;if(tg&&r.a<.02)r.t0=now;r.a=RM?tg:lerp(r.a,tg,Math.min(1,f*.45));const e=sm(r.a),al=e*(r.par?sm(r.par.a):1)*(k==='truck'?tfa:1);r.G.visible=al>.01;
+       for(const[o,c,mesh]of r.ms){c.color.copy(o.color);c.opacity=(mesh?1:o.opacity)*al;if(mesh)c.depthWrite=al>.97}
+       if(r.mode==='drop')r.G.position.z=(1-e)*3.5;else if(r.mode==='grow')r.G.scale.z=Math.max(e,.001)}
+     /* 抓斗：下槽、閉斗、提起，鋼索跟著伸縮 */
+     {const u=(now%8)/8,d=sm(u/.4)-sm((u-.55)/.4),gz=RM?0:-17*d;AN.grab.position.z=gz;AN.grabR.scale.z=15.4-(4.6+gz)}
+     /* 鋼筋籠：這個階段出現後由吊車慢慢放進槽內 */
+     {const d=RM?1:sm((now-FX.pl.t0-1.2)/9),cz=-19*d;AN.cage.position.z=cz;AN.cageR.scale.z=18.2-(11.6+cz)}
+     /* 伸縮臂抓斗機：張斗下探 → 閉斗 → 縮回提起 → 上部迴轉到車斗 → 開斗 → 轉回 */
+     {const u=RM?0:(now%11)/11,sg=(a,b)=>sm((u-a)/(b-a)),bot=(T.soil!=null?st.soT:BOT)+.35,UPZ=3.2,bz=UPZ+(bot-UPZ)*(sg(0,.26)-sg(.36,.58)),jw=1-sg(.26,.34)+sg(.8,.86)-sg(.94,1),th=-1.25*(sg(.58,.76)-sg(.88,1));
+      AN.teleU.rotation.z=th;AN.teleK.position.z=bz;AN.teleI.scale.z=Math.max(.05,5-(bz+1.25));AN.jaw.forEach((g,i)=>g.rotation.y=(i?-1:1)*jw*.6)}
+     
+     exS.position.z=st.soT;twL.color.copy(lc);twF.color.copy(fc);twD.color.copy(lc);fenF.color.copy(fc);fenF.opacity=st.fen;fenTL.color.copy(lc);fenTL.opacity=st.fen*.4;fenL.color.copy(lc);fenTG.visible=fenG.visible}
+    {const id=CH[cur].id,near=Math.abs(st.clip-tc)<.2;
+     if(id==='draw')buildCap(`z${ui.lv}|${ui.mod.join('')}|${ui.ramp}`,{z:LV[ui.lv][1]+1.2},LV.map((_,k)=>k));else if(id==='ramp')buildCap(`y${ui.ramp}|${ui.rs}`,{y:ui.rs==='2'?2.6:20},ui.rs==='2'?[0,1,2]:[1,2,3]);else if(id==='body')buildCap('body',{y:12},[2,3,4,5,6,7,8]);
+     capG.visible=(id==='draw'||id==='ramp'||(id==='body'&&!ui.bd))&&near;colH.visible=id==='draw';if(id==='draw'){buildColH();const pu=Math.max(0,1-(performance.now()/1000-colHt)/1.4),sc=1+(ui.lv===0?.9:.25)*pu*pu;colH.scale.set(sc,sc,1);colH.position.set(colHc[0]*(1-sc),colHc[1]*(1-sc),0)}detG.visible=id==='body'&&!!ui.bd;capM.color.copy(lc);capM2.color.copy(lc).lerp(C.bg,.62)}
+    scG.visible=!!T.sc;scM.forEach((m,i)=>{m.color.copy(lc).lerp(C.bg,[.75,.45,.05][i])});
+    st.cl=lerp(st.cl||0,T.ceil?3.2:0,f);ceilG.visible=!!T.ceil;ceilG.position.z=CEILZ+st.cl;ceA.color.copy(lc);ceS.color.copy(C.ink);ceF.color.copy(C.bg);
+    grG.visible=!!T.gr;rnG.visible=!!T.gr;grF.color.copy(C.green);rnF.color.copy(C.blue);
+    mepG.visible=T.mep>0;mepS.color.copy(lc);mepD.opacity=.9;rdG.visible=T.rd>0;liftG.visible=T.lift>0;
+    proj(Math.round(st.E*100)/100);if(prG){prG.visible=st.E>.08;prD.color.copy(lc);prD.opacity=Math.min(1,st.E/2)*.7}
+    const hw=st.hh*asp;cam.left=-hw*(1+s);cam.right=hw*(1-s);cam.top=st.hh;cam.bottom=-st.hh;cam.updateProjectionMatrix();
+    const az=st.az*Math.PI/180,el=st.el*Math.PI/180;cam.position.set(st.t.x+Math.cos(el)*Math.cos(az)*300,st.t.y+Math.cos(el)*Math.sin(az)*300,st.t.z+Math.sin(el)*300);cam.lookAt(st.t);
+    R.render(scene,cam);updPins(W,H)}
+  function frame(){requestAnimationFrame(frame);if(!run)return;try{step()}catch(err){const n=$('#nogl');n.hidden=false;n.textContent='3D 錯誤：'+err.message}}
+  onScroll();setPins();requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
