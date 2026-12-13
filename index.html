@@ -39,6 +39,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 .scale b{display:block;color:var(--ink);font-size:15px}
 
 .card{position:absolute;left:max(3vw,16px);bottom:max(4vh,16px);width:min(424px,calc(100% - 32px));background:#fff;border:1px solid var(--ink);padding:26px 26px 18px;z-index:3;box-shadow:0 8px 30px rgba(0,0,0,.06)}
+/* 廠商合作：詢價視窗、明細表、試算器 */
+.iq{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:16px}
+.iq[hidden]{display:none}
+.iq form{background:#fff;border:1px solid var(--ink);width:min(440px,100%);max-height:100%;overflow-y:auto;padding:22px 22px 16px}
+.iq h3{margin:0 0 4px;font-size:19px}
+.iq label{display:block;font-size:13px;color:var(--mute);margin:10px 0 3px}
+.iq input,.iq textarea,.roi input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:7px 9px;border:1px solid var(--rule);background:#fff}
+.iq textarea{min-height:64px;resize:vertical}
+.iq .spec{font-size:13px;background:#f4f6f5;padding:8px 10px;margin:8px 0 0;word-break:break-all}
+.iq .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.iq .msg{font-size:13px;color:var(--teal);margin:8px 0 0;min-height:1em}
+.vq{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+details.qx{margin:0 0 12px;font-size:13px}
+details.qx summary{cursor:pointer;color:var(--teal)}
+details.qx table{width:100%;border-collapse:collapse;margin-top:6px}
+details.qx th,details.qx td{padding:3px 6px 3px 0;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+details.qx th:first-child,details.qx td:first-child{text-align:left;white-space:normal}
+details.qx th{font-weight:500;color:var(--mute)}
+.roi{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13px;margin:6px 0}
+.roi label{color:var(--mute)}
+.roi output{grid-column:1/-1;font-size:15px;padding:8px 0;border-top:1px solid var(--rule)}
+.tag2{display:inline-block;font-size:11px;padding:0 6px;border:1px solid var(--rule);color:var(--mute);margin-left:4px;vertical-align:1px}
+.note2{font-size:12px;color:var(--mute);margin:4px 0 10px}
 .card .n{font:700 12px "Hanken Grotesk","Noto Sans TC",sans-serif;letter-spacing:.14em;color:var(--teal);margin:0 0 10px}
 .card h1,.card h2{margin:0 0 8px;line-height:1.15;letter-spacing:-.01em}
 .card h1{font-size:clamp(24px,2.3vw,28px)}
@@ -231,12 +254,20 @@ button.pin.lab{font:inherit;font-size:13px;font-weight:500;color:var(--ink);line
     <div class="scale" id="scale" aria-hidden="true"></div>
   </div>
   <div class="card" id="card" aria-live="polite"></div>
+  <div class="iq" id="iq" hidden role="dialog" aria-modal="true" aria-labelledby="iqh"></div>
   <button class="skip" id="skip" hidden>跳過 →</button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
-const DEMO='demo.html';let TOPW=false;try{TOPW=self===top}catch(e){}const SHR=TOPW?'<button class="lnk sh" id="shr">複製這組規格的連結</button>':'';
+const DEMO='demo.html';
+/* 聯絡方式：填好就會出現在詢價視窗與總結頁；email 有值時「送出」會開啟寄信，沒有值時改為複製詢價內容 */
+const CONTACT={email:'',line:'',tel:''};
+/* 碳排係數（A1–A3，kgCO2e）：鋁 ICE v3.0 一般鋁 13.1／kg；再生鋁 4.5／kg（估，需廠商 EPD）；玻璃 ICE v3.0 一般玻璃 1.44／kg，
+   6+6 膠合約 31 kg/m²；Low-E 複層以 45／m² 估。鋁料米重以 0.8 kg/m 示範，正式版逐支型材「米重 × 切割長度」 */
+const VCF={al:13.1,alR:4.5,alKg:.8,g:{cl:31*1.44,le:45,fr:31*1.44}};
+/* 裝修組合碳排（每 m²，示範估算，正式計算依廠商 EPD） */
+const TCF={part:21,tile:26,c4:14,c2:8,c3:25};let TOPW=false;try{TOPW=self===top}catch(e){}const SHR=TOPW?'<button class="lnk sh" id="shr">複製這組規格的連結</button>':'';
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -851,9 +882,12 @@ function setFo(id){if(id!==S.fo)S.mepSys=null;introEnd();S.user=false;const nd=i
 /* ---------- 章節二：建材廠商元件（以一樘鋁窗示範：產品＝1:1 元件，買家直接選類型、尺寸、顏色、玻璃） ---------- */
 const VT={fp:['上固定・下推開',9800],ff:['上下固定',7200],lv:['上固定・下百葉',8600]},VW_=[.9,1.2,1.5],VH_=[1.8,2.1,2.4],
   VC={bk:['霧黑',0x2b2d2f,1.05],gy:['深灰',0x6a7075,1.05],ch:['香檳',0xc9b697,1.05],wh:['白',0xf2f2ef,1]},VG={cl:['6+6 膠合清玻',0xd8ecea,.42,1],le:['Low-E 複層',0x9cc9b4,.6,1.25],fr:['霧面',0xf4f7f7,.92,1.1]};
-Object.assign(S,{vs:0,vt:'fp',vw:1.2,vh:2.4,vc:'bk',vg:'cl',vn:2,va:0,vo:0,voT:0,vcut:false});const VCUT=R?[new T3.Plane(new T3.Vector3(0,0,-1),1.25)]:[];
+Object.assign(S,{vr:0,vp:0,vl:'brand',vs:0,vt:'fp',vw:1.2,vh:2.4,vc:'bk',vg:'cl',vn:2,va:0,vo:0,voT:0,vcut:false});const VCUT=R?[new T3.Plane(new T3.Vector3(0,0,-1),1.25)]:[];
 const vSpec=()=>{const W=S.vw,Hh=S.vh,fw=.047,ht=Hh-.584,fr=2*(W+Hh)+(W-2*fw)+(S.vt==='fp'?2*((W-2*fw)+(ht-fw-.03)):0),ga=(W-2*fw)*((.584-fw-.03)+(S.vt==='lv'?0:(ht-fw-.03))),area=W*Hh,
-    price=Math.round(area*VT[S.vt][1]*VC[S.vc][2]*VG[S.vg][3]/10)*10;return{fr,ga,area,price,code:`AW-${S.vt.toUpperCase()}-${Math.round(W*1000)}×${Math.round(Hh*1000)}-${S.vc.toUpperCase()}-${S.vg.toUpperCase()}`,hw:S.vt==='fp'?'把手 1、四連桿 2':S.vt==='lv'?'百葉片 '+Math.floor((ht-.14)/.09)+' 片':'無'}};
+    price=Math.round(area*VT[S.vt][1]*VC[S.vc][2]*VG[S.vg][3]/10)*10;return{fr,ga,area,price,code:`AW-${S.vt.toUpperCase()}-${Math.round(W*1000)}×${Math.round(Hh*1000)}-${S.vc.toUpperCase()}-${S.vg.toUpperCase()}`,hw:S.vt==='fp'?'把手 1、四連桿 2':S.vt==='lv'?'百葉片 '+Math.floor((ht-.14)/.09)+' 片':'無',
+    lv:S.vt==='lv'?Math.floor((ht-.14)/.09):0,co:fr*VCF.alKg*(S.vr?VCF.alR:VCF.al)+ga*VCF.g[S.vg],co0:fr*VCF.alKg*VCF.al+ga*VCF.g[S.vg],
+    oc:{fp:'23-17 13 13 21',ff:'23-17 13 13 11',lv:'23-17 13 13 29'}[S.vt]}};
+const vSpecR=()=>{const o=S.vr;S.vr=1;const a=vSpec();S.vr=o;return a.co/a.co0};
 const vMaxN=()=>Math.max(1,Math.floor(4.0/(S.vw+.25)));
 let VM=null,vKey='';
 function buildVend(){if(!R)return;if(!G.vend){G.vend=new T3.Group();scene.add(G.vend);VM={fr:FM(0x2b2d2f),gl:FM(0xd8ecea,.42),fl:LM(0x8f959a),dl:new T3.LineBasicMaterial({color:0x151515})};VM.gl.depthWrite=false;VM.fr.polygonOffsetUnits=60}
@@ -881,23 +915,30 @@ function buildVend(){if(!R)return;if(!G.vend){G.vend=new T3.Group();scene.add(G.
   /* 尺寸線：寬、高、框深 */const cx=xs[0],e=.14,k=.035,dm=(a,b)=>{Dm.seg(a,b);for(const p of[a,b])Dm.seg([p[0]-k,p[1],p[2]-k],[p[0]+k,p[1],p[2]+k])};
   dm([cx-W/2,-fd-.02,zb-e],[cx+W/2,-fd-.02,zb-e]);dm([cx-W/2-e,-fd-.02,zb],[cx-W/2-e,-fd-.02,zb+Hh]);
   G.vend.add(Wl.obj(M.cn,M.lf),F.obj(VM.fr,VM.fl),D.obj(M.dk,M.l),Gl.obj(VM.gl,M.gll),Dm.obj(null,VM.dl));G.vend.userData={cx,zb}}
-function goV(i){introEnd();S.vs=clamp(i,0,3);S.vcut=false;S.zoomT=1;S.pan=[0,0];if(S.step!==9){go(9)}else{S.voT=0;render();sync(1)}}
+function goV(i){introEnd();S.vs=clamp(i,0,4);S.vcut=false;S.zoomT=1;S.pan=[0,0];if(S.step!==9){go(9)}else{S.voT=0;render();sync(1)}}
 function cardV(){const sp=vSpec(),W=S.vw,Hh=S.vh,mob=MOB(),cmp=mob||innerHeight<=760,n=Math.min(S.vn,vMaxN()),wall=S.vs>=2,zb=wall?.35:0,cx=wall&&n>1?-((n-1)*(W+.35))/2:0;let h='',tags=[];
   const seg=(key,opts,cur)=>`<div class="seg" data-vk="${key}">${opts.map(([v,t])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${t}</button>`).join('')}</div>`,
-    table=m=>cmp?`<table class="vt"><tr><th>規格碼</th><td>${sp.code}</td></tr><tr><th>數量</th><td>鋁料 ${fmt(sp.fr*m,1)} m・玻璃 ${fmt(sp.ga*m,2)} m²</td></tr></table>`:`<table class="vt"><tr><th>規格碼</th><td>${sp.code}</td></tr><tr><th>外框尺寸</th><td>${Math.round(W*1000)} × ${Math.round(Hh*1000)} mm（1:1）</td></tr><tr><th>鋁料總長</th><td>${fmt(sp.fr*m,1)} m</td></tr><tr><th>玻璃面積</th><td>${fmt(sp.ga*m,2)} m²</td></tr><tr><th>五金</th><td>${sp.hw}${m>1?' × '+m:''}</td></tr></table>`,price=m=>`<div class="kf"><div><b>NT$ ${fmt(sp.price*m)}</b><span>${m>1?m+' 樘・':''}參考價・${mob?'僅供參考':'僅供示範，以廠商報價為準'}</span></div>${SHR}</div>`,
-    nav=`<div class="nav"><button data-vgo="${S.vs-1}">${S.vs?'← 上一步':'← 回主頁'}</button>${S.vs<3?`<button class="next" data-vgo="${S.vs+1}">下一步 →</button>`:`<button class="next" data-go="0">回主頁 →</button>`}</div>`,top=`<p class="n">章節二・建材廠商元件　${S.vs+1} ／ 4</p>`;
+    table=m=>cmp?`<table class="vt"><tr><th>規格碼</th><td>${sp.code}</td></tr><tr><th>數量</th><td>鋁料 ${fmt(sp.fr*m,1)} m・玻璃 ${fmt(sp.ga*m,2)} m²</td></tr></table>`:`<table class="vt"><tr><th>規格碼</th><td>${sp.code}</td></tr><tr><th>外框尺寸</th><td>${Math.round(W*1000)} × ${Math.round(Hh*1000)} mm（1:1）</td></tr><tr><th>鋁料總長</th><td>${fmt(sp.fr*m,1)} m</td></tr><tr><th>玻璃面積</th><td>${fmt(sp.ga*m,2)} m²</td></tr><tr><th>五金</th><td>${sp.hw}${m>1?' × '+m:''}</td></tr></table>`,price=m=>`<div class="kf">${S.vp?`<div><b>向廠商詢價</b><span>${m>1?m+' 樘・':''}這家廠商選擇不公開價格</span></div>`:`<div><b>NT$ ${fmt(sp.price*m)}</b><span>${m>1?m+' 樘・':''}參考價・${mob?'僅供參考':'僅供示範，以廠商報價為準'}</span></div>`}<div><b>${fmt(sp.co*m)}<small> kgCO2e</small></b><span>碳排・製造階段${S.vr?'・再生鋁':''}<span class="tag2">ICE 係數</span></span></div></div><div class="vq"><button class="btn teal" data-iq="quote">向廠商詢價</button>${SHR}</div>`,
+    nav=`<div class="nav"><button data-vgo="${S.vs-1}">${S.vs?'← 上一步':'← 回主頁'}</button>${S.vs<4?`<button class="next" data-vgo="${S.vs+1}">下一步 →</button>`:`<button class="next" data-go="0">回主頁 →</button>`}</div>`,top=`<p class="n">章節二・建材廠商元件　${S.vs+1} ／ 5</p>`;
   if(S.vs===0){h=`${top}<h2>一樘窗，就是一件商品</h2><p>我們把廠商的產品做成 1:1 的 3D 元件。這樘窗的每一支鋁料、玻璃、五金，都是照實際斷面和尺寸建的。它不是示意圖，是可以直接放進設計裡的商品本身。</p><div class="act"><button class="btn" id="vcut">${S.vcut?'看整樘':'拉近看細部'}</button></div>`;
     tags=S.vcut?[[[.575,-.05,1.3],'邊框（實際擠型斷面）'],[[.53,-.03,1.22],'窗扇框'],[[.3,0,1.12],'6+6 膠合玻璃'],[[.52,-.03,.95],'把手'],[[.5,-.04,.82],'壓條']]:[[[0,-.01,2.2],'上段固定窗'],[[0,-.01,.95],'下段推開窗扇'],[[-.56,-.05,1.55],'鋁框（實際斷面，深 100 mm）'],[[.1,-.009,2.05],'6+6 膠合玻璃'],[[.52,-.04,1.05],'把手']]}
-  if(S.vs===1){h=`${top}<h2>買家自己選</h2>${cmp?'':'<p>同一樘窗做成可調的元件：選類型、尺寸、顏色、玻璃，規格和數量跟著算好。</p>'}<p class="lb">類型</p>${seg('vt',Object.keys(VT).map(k=>[k,VT[k][0]]),S.vt)}<p class="lb">寬 × 高</p><div class="two">${seg('vw',VW_.map(v=>[v,v*1000]),S.vw)}${seg('vh',VH_.map(v=>[v,v*1000]),S.vh)}</div><p class="lb">框色／玻璃</p><div class="chk" data-vk="vc">${Object.keys(VC).map(k=>`<button data-v="${k}" aria-pressed="${k===S.vc}"><i class="sw" style="background:#${VC[k][1].toString(16).padStart(6,'0')}"></i>${VC[k][0]}</button>`).join('')}</div>${seg('vg',Object.keys(VG).map(k=>[k,VG[k][0]]),S.vg)}${price(1)}${table(1)}`}
-  if(S.vs===2){const A=[['建築師事務所','直接放進設計圖。尺寸、開向、五金都是真的，不用照型錄重畫，也不會畫錯。'],['營造廠','數量、鋁料長度、玻璃面積自動算出來，拿去叫料、排施工，不用再人工算。'],['建設公司','換一種玻璃或顏色，馬上看到外觀和價差，做決定有依據。']];
+  if(S.vs===1){h=`${top}<h2>買家自己選</h2>${cmp?'':'<p>同一樘窗做成可調的元件：選類型、尺寸、顏色、玻璃，規格和數量跟著算好。</p>'}<p class="lb">類型</p>${seg('vt',Object.keys(VT).map(k=>[k,VT[k][0]]),S.vt)}<p class="lb">寬 × 高</p><div class="two">${seg('vw',VW_.map(v=>[v,v*1000]),S.vw)}${seg('vh',VH_.map(v=>[v,v*1000]),S.vh)}</div><p class="lb">框色／玻璃</p><div class="chk" data-vk="vc">${Object.keys(VC).map(k=>`<button data-v="${k}" aria-pressed="${k===S.vc}"><i class="sw" style="background:#${VC[k][1].toString(16).padStart(6,'0')}"></i>${VC[k][0]}</button>`).join('')}</div>${seg('vg',Object.keys(VG).map(k=>[k,VG[k][0]]),S.vg)}<p class="lb">鋁料</p>${seg('vr',[[0,'一般鋁'],[1,`再生鋁（碳排少 ${Math.round((1-vSpecR())*100)}%）`]],S.vr)}${price(1)}${table(1)}${cmp||innerHeight<860?'':`<p class="lb">廠商設定：價格要不要公開</p>${seg('vp',[[0,'顯示參考價'],[1,'只顯示「向廠商詢價」']],S.vp)}`}`}
+  if(S.vs===2){const A=[['建築師事務所','直接放進設計圖。尺寸、開向、五金都是真的，不用照型錄重畫，也不會畫錯。公共工程招標可切換成不帶品牌的「性能規格版」，得標後送審再換回這家的型號。'],['營造廠','數量、鋁料長度、玻璃面積自動算出來，拿去叫料、排施工，不用再人工算。'],['建設公司','換一種玻璃或顏色，馬上看到外觀和價差，做決定有依據。']];
     h=`${top}<h2>放進設計裡，三種人都用得到</h2><p class="lb">這面牆要幾樘</p>${seg('vn',[1,2,3].filter(v=>v<=vMaxN()).map(v=>[v,v+' 樘']),n)}<div class="seg" data-vk="va">${A.map((a,i)=>`<button data-v="${i}" class="${i===S.va?'on':''}">${a[0]}</button>`).join('')}</div><p>${A[S.va][1]}</p>${price(n)}${table(n)}`}
-  if(S.vs===3){h=`${top}<h2>廠商得到什麼</h2><ol class="big3"><li><b>01</b>產品在設計階段就被選進圖裡，不是等到發包才比價</li><li><b>02</b>規格、尺寸、五金跟著元件走，現場不會做錯</li><li><b>03</b>買家自己換類型和材質，業務不用一張一張重報</li></ol><p class="lb">我們怎麼做</p><ol class="how"><li>拿型錄和斷面圖</li><li>做成可調的 1:1 元件</li><li>交付元件庫，買家直接用</li></ol><p class="hint">聯絡方式準備中</p>`}
-  if(wall)tags=[[[cx,-.01,zb+Hh-.3],sp.code]];
+  if(S.vs===3){const br=S.vl==="brand",RP=[['寬','長度',Math.round(W*1000)+' mm'],['高','長度',Math.round(Hh*1000)+' mm'],['窗型','整數',{fp:1,ff:2,lv:3}[S.vt]+'（'+VT[S.vt][0]+'）'],['推開扇可見','是／否',S.vt==='fp'?'是':'否'],['百葉可見','是／否',S.vt==='lv'?'是':'否'],['百葉片數','整數',S.vt==='lv'?sp.lv+'（公式）':'0'],['鋁料總長','長度',fmt(sp.fr,1)+' m（公式）'],['玻璃面積','面積',fmt(sp.ga,2)+' m²（公式）'],['框色','材料',VC[S.vc][0]],['玻璃','材料',VG[S.vg][0]],['製造商','文字',br?'（廠商名稱）':'—'],['型號','文字',br?'（廠商型號）':'—'],['IKJ_Code','文字',br?sp.code:'—'],['IKJ_CarbonPerUnit','數字',fmt(sp.co)+' kgCO2e'],['OmniClass','文字',sp.oc],['MasterFormat','文字','08 51 13'],['PCCES','文字','085200 鋁窗']];
+    h=`${top}<h2>放進 Revit，長這樣</h2>${cmp?'':'<p>網頁上能選的類型、尺寸、顏色、玻璃，在 Revit 裡是同一組參數。建築師拖進圖裡改尺寸，鋁料、玻璃、百葉片數、碳排自己重算；明細表直接拉得出型號和規格碼。</p>'}${seg('vl',[['brand','品牌版（民間案、送審）'],['perf','性能規格版（公共工程招標）']],S.vl)}<p class="note2">${br?'品牌版帶製造商與型號，民間案設計階段直接用，公共工程得標後送審時換上。':'性能規格版只寫尺寸與性能，不帶品牌，符合招標文件不得指定商標的規定；參數名稱和品牌版一樣，換版不用重畫。'}</p><table class="vt"><tr><th>參數</th><td><b>值</b></td></tr>${RP.map(r=>`<tr><th>${r[0]}</th><td>${r[2]}<span class="tag2">${r[1]}</span></td></tr>`).join('')}</table><p class="note2">交付：.rfa 族群＋類型目錄、參數說明表、明細表樣板、IFC，以簽約時談定的 Revit 版本為準。</p>`}
+  if(S.vs===4){h=`${top}<h2>廠商得到什麼</h2><ol class="big3"><li><b>01</b>民間案：建設公司、室內設計在設計階段就直接選用你的產品</li><li><b>02</b>公共工程：得標後營造廠送審，你的元件參數齊全，同等品審查最快通過</li><li><b>03</b>買家自己換類型和材質，業務不用一張一張重報；每一筆「向廠商詢價」都附規格碼，直接是名單</li><li><b>04</b>每個尺寸的碳排都算好，低碳款的差距一眼看得到</li></ol>
+    <details class="qx"><summary>值不值得？自己算</summary><div class="roi"><label>業務每月重報次數<input type="number" min="0" data-roi="a" value="20"></label><label>每次花幾小時<input type="number" min="0" step=".5" data-roi="b" value="1.5"></label><label>業務時薪（元）<input type="number" min="0" data-roi="c" value="500"></label><label>每年規格錯誤退換貨成本（元）<input type="number" min="0" data-roi="d" value="60000"></label><label>元件庫費用（元）<input type="number" min="0" data-roi="e" value="90000"></label><output id="roo"></output></div><p class="note2">預設值只是範例，請改成你們自己的數字。</p></details>
+    <details class="qx"><summary>交付什麼</summary><ul class="svc"><li>.rfa 族群＋類型目錄（以簽約談定的 Revit 版本）</li><li>2D 平立面符號、參數說明表、明細表樣板</li><li>IFC 檔、分類碼（OmniClass／MasterFormat／PCCES）、碳排參數</li><li>品牌版＋性能規格版兩套，公共工程也能用</li><li>網頁版選配器（就是這一頁），可放上你的官網</li></ul></details>
+    <details class="qx"><summary>元件怎麼到建築師手上</summary><ol class="how"><li>放上你的官網下載區與網頁選配器</li><li>協助準備上架 BIMobject、台灣建築中心 BIM 元件庫的資料</li><li>建築師下載或選配，按「向廠商詢價」，你收到附規格碼的名單</li></ol></details>
+    <details class="qx" ${innerHeight>860&&!MOB()?'open':''}><summary>合作方式</summary><table><tr><th>方案</th><th>內容</th><th>參考價（未稅）</th></tr><tr><td>免費樣品</td><td>1 款，3 個工作天</td><td>0</td></tr><tr><td>單品元件</td><td>含所有尺寸、2D、分類碼、碳排</td><td>3,500–18,000</td></tr><tr><td>產品線</td><td>10 款以上 9 折、30 款以上 8 折</td><td>依款數</td></tr></table><p class="note2">付款：簽約 40%、樣品確認 30%、交付 30%。我們提供元件製作、計算與資料準備，不代辦、不保證取得任何標章。</p></details>
+    <div class="act"><button class="btn teal" data-iq="sample">寄型錄給我們，3 天回一件免費樣品</button></div>`}
+  if(wall)tags=[[[cx,-.01,zb+Hh-.3],S.vs===3&&S.vl!=='brand'?'性能規格版（不帶品牌）':sp.code]];
   const rw=S.vs===0,T=tags.map(([p,t])=>({w:1,p,t})).concat(rw&&S.vcut?[]:[{dim:1,w:1,p:[rw?0:cx,-.07,zb-.14],t:'寬 '+(rw?1170:Math.round(W*1000))},{dim:1,w:1,p:[(rw?-.585:cx-W/2)-.14,-.07,rw?1.24:zb+Hh/2],t:'高 '+(rw?2480:Math.round(Hh*1000))}]);
   $('#card').innerHTML=h+nav;setPins([],T);
   $$('#card [data-vgo]').forEach(b=>b.onclick=()=>{const i=+b.dataset.vgo;i<0?go(0):goV(i)});$$('#card [data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
-  $$('#card [data-vk]').forEach(g=>g.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=g.dataset.vk,v=b.dataset.v;S[k]=['vw','vh','vn','va'].includes(k)?+v:v;if(k==='vt')S.voT=0;render();sync(0)}));{const sh=$('#shr');if(sh)sh.onclick=()=>{try{navigator.clipboard.writeText(location.href).then(()=>{sh.textContent='已複製連結'})}catch(e){}}}
-  const vc=$('#vcut');if(vc)vc.onclick=()=>{S.vcut=!S.vcut;S.azT=S.vcut?.95:.5;LT.az=S.azT;S.elo=0;S.zoomT=1;S.pan=[0,0];render()}}
+  $$('#card [data-vk]').forEach(g=>g.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const k=g.dataset.vk,v=b.dataset.v;S[k]=['vw','vh','vn','va','vr','vp'].includes(k)?+v:v;if(k==='vt')S.voT=0;render();sync(0)}));{const sh=$('#shr');if(sh)sh.onclick=()=>{try{navigator.clipboard.writeText(location.href).then(()=>{sh.textContent='已複製連結'})}catch(e){}}}
+  roi();const vc=$('#vcut');if(vc)vc.onclick=()=>{S.vcut=!S.vcut;S.azT=S.vcut?.95:.5;LT.az=S.azT;S.elo=0;S.zoomT=1;S.pan=[0,0];render()}}
 
 /* ---------- 視角 ---------- */
 const VW=()=>{const s=S.step,c=sw([SW/2,0,SH/2]);if((s===0||s===8)&&S.fo){const f=FOC[S.fo];return{t:f.t,h:f.node?f.h*1.25:f.h,el:f.node?(f.ve!=null?f.ve:.3):f.el}}return{
@@ -993,7 +1034,7 @@ function card(){$('#card').classList.toggle('hero',S.step===0&&!S.fo);if(S.step=
     tags=FOC.mep.tags.filter((q,i)=>!mob||[0,1,2,3,5,6,8,10].includes(i)).map(([p,t])=>({w:1,p,t}));$('#card').innerHTML=h;setPins([],tags);bind();return}
   if((s===0||s===8)&&S.fo){const f=FOC[S.fo];h=`${locSvg(f)}<p class="n">${FLN[f.k]}・${f.node?'節點大樣':'空間大樣'}</p><h2>${f.n}</h2><p>${f.d}</p>${[[0,'這一層的空間'],[1,'這一層的節點']].map(([nd,tt])=>{const L=Object.keys(FOC).filter(i=>FOC[i].k===f.k&&!!FOC[i].node===!!nd);return L.length?`<p class="lb">${tt}</p><div class="chk sc">${L.map(i=>`<button data-fo="${i}" aria-pressed="${i===S.fo}">${FOC[i].n}</button>`).join('')}</div>`:''}).join('')}<div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=f.tags.map(([p,t])=>({w:1,p,t})).concat(f.dims.map(([a,b,t])=>({dim:1,w:1,p:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],t})));$('#card').innerHTML=h;setPins([],tags);bind();return}
-  if(s===0)h=`<p class="n">BEAI 智慧建築</p><h1>把建築和建材，<br>做成能選、能算的<br class="dk"> 3D 元件</h1><p class="lead">牆、窗、一整棟房子都拆成元件：換材料、算數量、動工前先抓錯，在模型裡一次看懂。</p><div class="ents"><button class="ent" data-go="2"><em>01</em><b>3D 建築</b><span>業主、設計、施工：先在模型裡看懂、估價、抓錯</span><i>→</i></button><button class="ent" id="tov"><em>02</em><b>建材廠商元件</b><span>廠商：把產品做成買家可以直接選的 1:1 元件</span><i>→</i></button></div><p class="hint">也可以直接點房子的樓層看大樣　<button class="lnk" id="cut">${S.cut?'看外觀':'剖開看室內'}</button>　<button class="lnk" data-fo="mep">看機電管線</button></p>`;
+  if(s===0)h=`<p class="n">BEAI 智慧建築</p><h1>把建築和建材，<br>做成能選、能算的<br class="dk"> 3D 元件</h1><p class="lead">牆、窗、一整棟房子都拆成元件：換材料、算數量、動工前先抓錯，在模型裡一次看懂。</p><div class="ents"><button class="ent" data-go="2"><em>01</em><b>3D 建築</b><span>業主、設計、施工：先在模型裡看懂、估價、抓錯</span><i>→</i></button><button class="ent" id="tov"><em>02</em><b>我是建材設備廠商</b><span>把你的產品做成建築師直接選的 1:1 元件，附碳排與 Revit 參數</span><i>→</i></button></div><p class="hint">也可以直接點房子的樓層看大樣　<button class="lnk" id="cut">${S.cut?'看外觀':'剖開看室內'}</button>　<button class="lnk" data-fo="mep">看機電管線</button></p>`;
   if(s===0||s===8){const m=CMP(),FL=m?['書房','餐廚','臥室','浴室']:['1F 玄關＋書房','2F 餐廚＋後陽台','3F 臥室・洗衣','4F 浴室＋閣樓'];
     pins=FL.map((t,k)=>({p:[-BX,FP[k].y1,k*H+1.5],t,c:'l',k,fn:()=>showDet(k)})).concat(Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).map(i=>({det:FOC[i].k,p:FOC[i].a,t:FOC[i].n,c:'ok',fn:()=>setFo(i)})),[0,1,2,3].map(k=>{const N=Object.keys(FOC).filter(i=>FOC[i].node&&FOC[i].k===k);return{det:k,p:[BX,FP[k].y1-.6,k*H+2.3],t:'◎ 節點大樣 '+N.length+' 個',c:'ok',fn:()=>setFo(N[0])}}),[
       {det:2,p:[.3,2.7,Z0+2.2],t:m?'拆這面牆 →':'① 點這面牆：拆開看構件 →',c:'go',fn:()=>go(2)},{det:2,p:[1.95,-4.2,Z0+.9],t:m?'整層估價 →':'② 這一層：數量估價自己算 →',c:'go',fn:()=>go(3)},{det:1,p:[1.9,-1.06,4.4],t:m?'機電管線 →':'③ 整棟機電管線：透視看 →',c:'go',fn:()=>setFo('mep')}])}
@@ -1001,14 +1042,14 @@ function card(){$('#card').classList.toggle('hero',S.step===0&&!S.fo);if(S.step=
     const YA={track:.047,stud:.046,ins:.025,bA:-.056,bB:.056,rc:0,post:.08,rail:.12,stone:.16,frame:.05,metalins:.048,clip:.078,al:.104,mortar:.015,glue:.02,tile:.03};
     const AX={stud:[2.4175,SH-.03],post:[2.2795,SH],frame:[2.455,SH],clip:[2.455,2.0],rail:[SW*.86,2.276],track:[SW*.86,SH],rc:[SW*.86,SH+.1]};YA.rc=-.1;
     tags=w.L.map(([id,name,ex])=>{const a=AX[id]||[SW*.86,SH-.02];return{p:[a[0],YA[S.wt+id]??YA[id],a[1]],t:name,ex}}).concat([{dim:1,p:[SW/2,-.5,-.25],t:`寬 ${SW*1000}`},{dim:1,p:[-.25,-.5,SH/2],t:`高 ${SH*1000}`}])}
-  if(s===3){const T=S.hl;h=`${n}<h2>整層一起用，數量估價自己算</h2>${S.placed?`<div class="kf"><div><b>NT$ ${T?fmt(AREA[T]*PRICE[T]/1e4,1):fmt(tot()/1e4,0)}<small>萬</small></b><span>${T?`${TNAME[T]}・${fmt(AREA[T],1)} m²`:'這一層裝修合計'}・示範單價</span></div></div><p class="lb">點一種，看它用在哪</p><div class="chk">${Object.keys(TNAME).map(k=>`<button data-hl="${k}" aria-pressed="${S.hl===k}">${TNAME[k].replace('天花',' 天花').replace('矽酸鈣板','').replace('礦纖板','')}</button>`).join('')}</div>`:'<p>把同一套牆和天花，套用到整層樓。</p>'}${S.placed?'':'<div class="act"><button class="btn teal" id="put">套用到整層</button></div>'}`}
+  if(s===3){const T=S.hl;h=`${n}<h2>整層一起用，數量估價自己算</h2>${S.placed?`<div class="kf"><div><b>NT$ ${T?fmt(AREA[T]*PRICE[T]/1e4,1):fmt(tot()/1e4,0)}<small>萬</small></b><span>${T?`${TNAME[T]}・${fmt(AREA[T],1)} m²`:'這一層裝修合計'}・示範單價</span></div><div><b>${fmt((T?AREA[T]*TCF[T]:Object.keys(TNAME).reduce((a,k)=>a+AREA[k]*TCF[k],0))/1000,2)}<small> tCO2e</small></b><span>碳排（示範估算）</span></div></div><details class="qx"><summary>看數量明細</summary><table><tr><th>品項</th><th>數量 m²</th><th>單價</th><th>小計</th><th>kgCO2e</th></tr>${Object.keys(TNAME).map(k=>`<tr><td>${TNAME[k]}</td><td>${fmt(AREA[k],1)}</td><td>${fmt(PRICE[k])}</td><td>${fmt(AREA[k]*PRICE[k])}</td><td>${fmt(AREA[k]*TCF[k])}</td></tr>`).join('')}<tr><td><b>合計</b></td><td></td><td></td><td><b>${fmt(Object.keys(TNAME).reduce((a,k)=>a+AREA[k]*PRICE[k],0))}</b></td><td><b>${fmt(Object.keys(TNAME).reduce((a,k)=>a+AREA[k]*TCF[k],0))}</b></td></tr></table><p class="note2">單價與碳排皆為示範值。<button class="lnk" id="csv">下載 CSV</button></p></details><p class="lb">點一種，看它用在哪</p><div class="chk">${Object.keys(TNAME).map(k=>`<button data-hl="${k}" aria-pressed="${S.hl===k}">${TNAME[k].replace('天花',' 天花').replace('矽酸鈣板','').replace('礦纖板','')}</button>`).join('')}</div>`:'<p>把同一套牆和天花，套用到整層樓。</p>'}${S.placed?'':'<div class="act"><button class="btn teal" id="put">套用到整層</button></div>'}`}
   if(s===3&&!S.placed)pins=[{p:sw([SW/2,0,SH]),t:'剛剛那面牆'}];
   if(s===6){h=`${n}<h2>動工前，先抓錯</h2>${S.fixed?'<div class="kf"><div><b class="ok">0<small>處</small></b><span>衝突</span></div><div><b>900×120</b><span>風管改扁（原 450×500）</span></div></div><p>風管整個藏進天花板上面了，圖面先改好，工地就不用拆。</p>':S.found?'<div class="kf"><div><b>2.4<small>m</small></b><span>天花板高</span></div><div><b class="bad">2.1<small>m</small></b><span>風管最低</span></div></div><p>照圖施工，風管會穿出天花板 30 cm，到工地才發現就得拆掉重做。</p>':'<p>這是一段房間，可以轉轉看。紅色的風管有問題，點一下紅點。</p>'}${S.found&&!S.fixed?'<div class="act"><button class="btn teal" id="fix">風管改扁</button></div>':''}`;
     pins=[{p:[-1.5,-3.05,Z0+1.3],t:'天花板高 2.4 m'},{p:[.2,-3,ZB+.3],t:'梁'},{p:[-.8,-3,ZC+.01],t:'天花板'},{p:[.9,-3,ZS+.12],t:'上層樓板'},{p:[.9,-3,Z0-.12],t:'樓板'},{p:[-.7,-2.4,Z0+.6],t:'人 1.7 m'}];
     if(!S.fixed)pins.push({p:[1.5,-3.05,Z0+1.0],t:'風管最低 2.1 m',c:'l'});
     if(!S.found)pins.push({p:[.75,-2.15,(ZB-.5+ZC)/2],hit:()=>{S.found=true;render()},t:'問題點'});else pins.push({p:[.3,-2.4,S.fixed?ZB-.1:(ZB-.5+ZC)/2],t:S.fixed?'✓ 風管整個在天花板上面':'✕ 風管穿出天花板 30 cm',c:S.fixed?'ok':'bad'})}
   if(s===7){const i=Math.floor(clamp(S.p,0,.999)*STG.length);h=`${n}<h2>裝修，先演一遍順序</h2><p>按播放，看一層樓怎麼裝修完成。</p><div class="kf"><div><b id="kst">${i+1}<small>/ ${STG.length}</small></b><span id="ksn">${STG[i]}</span></div></div><div class="chips" id="chips">${STG.map((q,j)=>`<span class="${j===i?'on':j<i?'d':''}">${q}</span>`).join('')}</div><div class="act"><button class="btn solid" id="play">${S.play?'❚❚ 暫停':'▶ 播放'}</button></div><input type="range" id="pp" min="0" max="1" step="0.001" value="${S.p}" aria-label="施工進度">`}
-  if(s===8)h=`<p class="n">就是這樣</p><h2>從一面牆，到一整棟房子</h2><div class="kf"><div><b>${NF}</b><span>層樓</span></div><div><b>${Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).length}</b><span>個空間大樣</span></div><div><b>${Object.keys(FOC).filter(i=>FOC[i].node).length}</b><span>個節點大樣</span></div></div><ul class="svc"><li><b>①</b>把構件做成參數化元件：換材料、算數量、估價一次完成</li><li><b>②</b>用 3D 模型取代一疊圖紙：先抓錯、先演施工</li></ul><div class="act"><a class="btn teal" href="${DEMO}">看完整 3D 示範 →</a><button class="btn" data-go="0">再玩一次</button></div><div class="quick ch"><button data-fo="mep">整棟機電管線 →</button><button id="tov">下一章：建材廠商元件 →</button></div><p class="hint">聯絡方式準備中</p>`;
+  if(s===8)h=`<p class="n">就是這樣</p><h2>從一面牆，到一整棟房子</h2><div class="kf"><div><b>${NF}</b><span>層樓</span></div><div><b>${Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).length}</b><span>個空間大樣</span></div><div><b>${Object.keys(FOC).filter(i=>FOC[i].node).length}</b><span>個節點大樣</span></div></div><ul class="svc"><li><b>①</b>把構件做成參數化元件：換材料、算數量、估價一次完成</li><li><b>②</b>用 3D 模型取代一疊圖紙：先抓錯、先演施工</li></ul><div class="act"><a class="btn teal" href="${DEMO}">看完整 3D 示範 →</a><button class="btn" data-go="0">再玩一次</button></div><div class="quick ch"><button data-fo="mep">整棟機電管線 →</button><button id="tov">下一章：建材廠商元件 →</button></div><div class="act"><button class="btn teal" data-iq="coop">找我們合作 →</button></div>`;
   const nav=s>=1&&s<=7?`<div class="nav"><button data-go="${nxt(s,-1)}">← 上一步</button><button class="next ${S.done.has(s)?'pulse':''}" data-go="${nxt(s,1)}">${s===7?'看總結':'下一步'} →</button></div>`:'';
   $('#card').innerHTML=h+nav;setPins(pins,tags);bind()}
 function bind(){
@@ -1026,7 +1067,7 @@ function bind(){
   const pl=$('#play');if(pl)pl.onclick=()=>{if(S.p>=1)S.p=0;S.play=!S.play;render()};
   const pp=$('#pp');if(pp)pp.oninput=e=>{S.p=+e.target.value;S.play=false;S.done.add(7);chips()}}
 function chips(){const c=$('#chips');if(!c)return;const i=Math.floor(clamp(S.p,0,.999)*STG.length);{const a=$('#kst'),b=$('#ksn');if(a)a.innerHTML=`${i+1}<small>/ ${STG.length}</small>`;if(b)b.textContent=STG[i]}[...c.children].forEach((e,j)=>e.className=j===i?'on':j<i?'d':'')}
-function dots(){if(S.step===9){$('#dots').innerHTML=[0,1,2,3].map(i=>`<button aria-label="建材廠商元件 第 ${i+1} 步" class="${i===S.vs?'on':''} ${i<S.vs?'done':''}" data-vgo="${i}"></button>`).join('');$$('#dots [data-vgo]').forEach(b=>b.onclick=()=>goV(+b.dataset.vgo));return}$('#dots').innerHTML=FLOW.map((v,i)=>`<button aria-label="${i===0?'開始':v===8?'總結':'第 '+i+' 步'}" class="${v===S.step?'on':''} ${i<fi(S.step)?'done':''}" data-go="${v}"></button>`).join('');$$('#dots [data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go))}
+function dots(){if(S.step===9){$('#dots').innerHTML=[0,1,2,3,4].map(i=>`<button aria-label="建材廠商元件 第 ${i+1} 步" class="${i===S.vs?'on':''} ${i<S.vs?'done':''}" data-vgo="${i}"></button>`).join('');$$('#dots [data-vgo]').forEach(b=>b.onclick=()=>goV(+b.dataset.vgo));return}$('#dots').innerHTML=FLOW.map((v,i)=>`<button aria-label="${i===0?'開始':v===8?'總結':'第 '+i+' 步'}" class="${v===S.step?'on':''} ${i<fi(S.step)?'done':''}" data-go="${v}"></button>`).join('');$$('#dots [data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go))}
 function go(s){introEnd();S.user=false;s=FLOW.includes(s)||s===9?s:0;const from=S.step;S.fo=null;S.zoomT=1;S.elo=0;S.pan=[0,0];
   if(s===0||s===8){S.azT=-.42;S.hf=2}
   if(s===0){Object.assign(S,{wt:'part',eT:1,e:1,placed:true,placeT:1,place:1,hl:null,found:false,fixed:false,p:1,play:false});S.done.clear()}
@@ -1039,17 +1080,17 @@ function render(){dots();card()}
 /* 每個畫面有自己的網址片段：瀏覽器上一頁回上一步，重新整理留在原畫面 */
 let HS=0;function hs(){const s=S.step;if(s===9)return'#v'+(S.vs+1)+'/'+[S.vt,S.vw,S.vh,S.vc,S.vg,S.vn].join(',');if((s===0||s===8)&&S.fo)return'#d/'+S.fo;return s?'#s'+s:''}
 function sync(push){if(HS)return;try{const h=hs(),cur=location.hash.length>1?location.hash:'';if(h===cur)return;history[push?'pushState':'replaceState'](null,'',h||location.pathname+location.search)}catch(e){}}
-function fromHash(){const h=location.hash;HS=1;try{let m;if(m=h.match(/^#v([1-4])(?:\/(.*))?/)){if(m[2]){const a=decodeURIComponent(m[2]).split(',');if(VT[a[0]])S.vt=a[0];if(VW_.includes(+a[1]))S.vw=+a[1];if(VH_.includes(+a[2]))S.vh=+a[2];if(VC[a[3]])S.vc=a[3];if(VG[a[4]])S.vg=a[4];if([1,2,3].includes(+a[5]))S.vn=+a[5]}goV(+m[1]-1)}
+function fromHash(){const h=location.hash;HS=1;try{let m;if(m=h.match(/^#v([1-5])(?:\/(.*))?/)){if(m[2]){const a=decodeURIComponent(m[2]).split(',');if(VT[a[0]])S.vt=a[0];if(VW_.includes(+a[1]))S.vw=+a[1];if(VH_.includes(+a[2]))S.vh=+a[2];if(VC[a[3]])S.vc=a[3];if(VG[a[4]])S.vg=a[4];if([1,2,3].includes(+a[5]))S.vn=+a[5]}goV(+m[1]-1)}
   else if((m=h.match(/^#d\/(\w+)/))&&FOC[m[1]]){if(S.step!==0)go(0);setFo(m[1])}else if(m=h.match(/^#s(\d)/)){const k=+m[1];if(k>=6&&k!==8){S.placed=true;S.placeT=1;S.place=1}go(k)}else go(0)}catch(e){}HS=0}
 addEventListener('popstate',fromHash);
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(S.step===9){if(e.key==='ArrowRight')goV(S.vs+1);if(e.key==='ArrowLeft')goV(S.vs-1);return}if(e.key==='ArrowRight')go(nxt(S.step,1));if(e.key==='ArrowLeft')go(nxt(S.step,-1))});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||!$('#iq').hidden)return;if(S.step===9){if(e.key==='ArrowRight')goV(S.vs+1);if(e.key==='ArrowLeft')goV(S.vs-1);return}if(e.key==='ArrowRight')go(nxt(S.step,1));if(e.key==='ArrowLeft')go(nxt(S.step,-1))});
 $('#home').onclick=e=>{e.preventDefault();go(0)};
 const MENU=[['參數化元件',[[2,'一面牆的構件'],[3,'整層套用與估價']]],['3D 模型取代圖紙',[[6,'動工前抓錯'],[7,'裝修施工順序']]]];
 function menu(open){const m=$('#menu'),b=$('#mbtn');m.hidden=!open;b.setAttribute('aria-expanded',open);if(!open)return;
   m.innerHTML=`<h3>章節一・3D 建築</h3>`+MENU.map(([g,L])=>`<h3>${g}</h3>${L.map(([k,t])=>`<button class="it" data-mgo="${k}">${t}<small>${fi(k)} ／ 4</small></button>`).join('')}`).join('')+
    `<details><summary>大樣索引（空間 ${Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).length}・節點 ${Object.keys(FOC).filter(i=>FOC[i].node).length}）</summary>${FLN.map((n,k)=>`<p>${n}</p><div class="chk">${Object.keys(FOC).filter(i=>FOC[i].k===k).map(i=>`<button data-mfo="${i}">${FOC[i].node?'◎ ':''}${FOC[i].n}</button>`).join('')}</div>`).join('')}</details>`+
    `<button class="it" data-mfo="mep">整棟機電管線與安全設備<small>五大管線</small></button>`+
-   `<h3>章節二・建材廠商元件</h3>${['一樘窗就是一件商品','買家自己選','放進設計裡','廠商得到什麼'].map((t,i)=>`<button class="it" data-vmgo="${i}">${t}<small>${i+1} ／ 4</small></button>`).join('')}<h3>更多</h3><a class="it" href="${DEMO}">完整 3D 示範網站<small>→</small></a><button class="it" data-mgo="0">從頭玩一次<small>導覽</small></button><button class="it" data-mgo="8">我們做什麼（總結）<small></small></button><div class="it" style="color:var(--mute)">聯絡方式準備中</div>`;
+   `<h3>章節二・建材廠商元件</h3>${['一樘窗就是一件商品','買家自己選','放進設計裡','放進 Revit 長這樣','廠商得到什麼'].map((t,i)=>`<button class="it" data-vmgo="${i}">${t}<small>${i+1} ／ 5</small></button>`).join('')}<h3>更多</h3><a class="it" href="${DEMO}">完整 3D 示範網站<small>→</small></a><button class="it" data-mgo="0">從頭玩一次<small>導覽</small></button><button class="it" data-mgo="8">我們做什麼（總結）<small></small></button><button class="it" data-iq="coop">找我們合作<small>寄型錄、免費樣品</small></button>`;
   $$('[data-mfo]').forEach(x=>x.onclick=()=>{menu(false);if(S.step!==0)go(0);setFo(x.dataset.mfo)});
   $$('[data-vmgo]').forEach(x=>x.onclick=()=>{menu(false);goV(+x.dataset.vmgo)});
   $$('[data-mgo]').forEach(x=>x.onclick=()=>{menu(false);const k=+x.dataset.mgo;if(k>=6&&k!==8){S.placed=true;S.placeT=1;S.place=1}go(k)})}
@@ -1079,7 +1120,22 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if((S.step===0||S.step===8)&&!RM&&!S.fo&&!S.user)S.azT-=dt*.1;/* 整棟才慢慢自轉；進到大樣（空間或節點）就停 */
   if(S.step===7&&S.play){S.p=Math.min(1,S.p+dt/16);const pp=$('#pp');if(pp)pp.value=S.p;chips();if(S.p>=1){S.play=false;S.done.add(7);render()}}
   pose(dt);if(INTRO.on)introStep(dt);place(dt);if(R)R.render(scene,cam);updPins();requestAnimationFrame(loop)}
-setShade(true);render();if(location.hash.length>1)fromHash();introStart();{const l=$('#ld');if(l){l.style.transition='opacity .35s';l.style.opacity=0;setTimeout(()=>l.remove(),400)}}requestAnimationFrame(loop);
+/* ---------- 廠商合作：詢價視窗、試算器、CSV ---------- */
+function roi(){const g=k=>+(($(`[data-roi="${k}"]`)||{}).value||0),o=$('#roo');if(!o)return;const save=g('a')*12*g('b')*g('c')+g('d'),fee=g('e');o.innerHTML=save>0?`一年約省 <b>NT$ ${fmt(save)}</b>，元件庫費用約 <b>${fmt(fee/save*12,1)}</b> 個月回本`:'填入數字後自動計算'}
+addEventListener('hashchange',()=>{const q=$('#iq');if(q&&!q.hidden){q.hidden=true;q.innerHTML=''}});
+document.addEventListener('input',e=>{if(e.target.closest('.roi'))roi()});
+document.addEventListener('click',e=>{const c=e.target.closest('#csv');if(c){const rows=[['品項','數量m2','單價','小計','kgCO2e']].concat(Object.keys(TNAME).map(k=>[TNAME[k],AREA[k].toFixed(1),PRICE[k],Math.round(AREA[k]*PRICE[k]),Math.round(AREA[k]*TCF[k])]));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='beai-quantity.csv';a.click();return}
+  const b=e.target.closest('[data-iq]');if(b){e.preventDefault();openIQ(b.dataset.iq)}});
+function openIQ(mode){const q=$('#iq'),inV=S.step===9,sp=inV?vSpec():null,n=inV&&S.vs>=2?Math.min(S.vn,vMaxN()):1,
+  T={quote:['向廠商詢價','填好送出，廠商會依這組規格回覆報價。'],sample:['寄型錄，拿免費樣品','留下聯絡方式並附上型錄 PDF、斷面 DWG，我們 3 個工作天內回一件 1:1 樣品元件。'],coop:['找我們合作','留下聯絡方式，我們會在 1 個工作天內回覆。']}[mode]||['聯絡我們',''],
+  ct=[CONTACT.email&&`Email：<a href="mailto:${CONTACT.email}">${CONTACT.email}</a>`,CONTACT.line&&`LINE：${CONTACT.line}`,CONTACT.tel&&`電話：${CONTACT.tel}`].filter(Boolean).join('　');
+  q.innerHTML=`<form><h3 id="iqh">${T[0]}</h3><p class="hint">${T[1]}</p>${sp&&mode==='quote'?`<p class="spec">規格碼 ${sp.code}・${n} 樘<br>${location.href}</p>`:''}<label>公司／姓名<input name="who" required autocomplete="organization"></label><label>電話或 Email<input name="how" required></label><label>${mode==='quote'?'專案名稱與地點':'產品類別與預計款數'}<input name="what"></label><label>備註<textarea name="note"></textarea></label>${mode==='sample'?'<p class="note2">型錄與斷面圖請在寄出的信件中附上。</p>':''}${ct?`<p class="note2">${ct}</p>`:''}<p class="msg" id="iqm"></p><div class="row"><button type="button" class="btn" id="iqx">取消</button><button type="submit" class="btn teal">${CONTACT.email?'送出':'複製詢價內容'}</button></div></form>`;
+  q.hidden=false;const f=q.querySelector('form');f.who.focus();
+  const close=()=>{q.hidden=true;q.innerHTML=''};$('#iqx').onclick=close;q.onclick=e=>{if(e.target===q)close()};q.onkeydown=e=>{if(e.key==='Escape')close()};
+  f.onsubmit=e=>{e.preventDefault();const body=[T[0],sp&&mode==='quote'?`規格碼：${sp.code}（${n} 樘）`:'',sp&&mode==='quote'?`連結：${location.href}`:'',`公司／姓名：${f.who.value}`,`聯絡：${f.how.value}`,`${mode==='quote'?'專案':'產品'}：${f.what.value}`,`備註：${f.note.value}`].filter(Boolean).join('\n');
+    if(CONTACT.email){location.href=`mailto:${CONTACT.email}?subject=${encodeURIComponent('BEAI '+T[0])}&body=${encodeURIComponent(body)}`;$('#iqm').textContent='已開啟寄信，送出後就完成。'}
+    else{try{navigator.clipboard.writeText(body).then(()=>{$('#iqm').textContent='已複製詢價內容（示範版尚未設定收件信箱）。'})}catch(err){$('#iqm').textContent=body}}}}
+setShade(true);render();if(location.hash.length>1)fromHash();else{try{if(new URLSearchParams(location.search).get('for')==='vendor')goV(0)}catch(e){}}introStart();{const l=$('#ld');if(l){l.style.transition='opacity .35s';l.style.opacity=0;setTimeout(()=>l.remove(),400)}}requestAnimationFrame(loop);
 })();
 
 </script>
