@@ -295,7 +295,6 @@ function buildFit(){const B={},mk=(t,st)=>B[t+'|'+st]||(B[t+'|'+st]=new GB());co
     {const g=mk(t,4);g.at([0,0,0]);const md=t==='c4'?[1.2,.455]:[1.2,.6];for(let x=x0+.45;x<x1;x+=.9)for(let y=y0+.45;y<y1;y+=.9)g.seg([x,y,ZC+.04],[x,y,ZB]);
       for(let y=y0+.6;y<y1;y+=md[0])g.box(x0,y-.019,ZC+.04,x1,y+.019,ZC+.08);for(let x=x0+.3;x<x1;x+=md[1])g.seg([x,y0,ZC+.02],[x,y1,ZC+.02])}
     {const g=mk(t,5);g.at([0,0,0]);g.box(x0,y0,ZC,x1,y1,ZC+.012);const md=t==='c4'?[1.82,.91]:[.6,.6];for(let x=x0+md[0];x<x1;x+=md[0])g.seg([x,y0,ZC-.001],[x,y1,ZC-.001]);for(let y=y0+md[1];y<y1;y+=md[1])g.seg([x0,y,ZC-.001],[x1,y,ZC-.001])}}
-  {const g=mk('mep',2);g.at([0,0,0]);g.seg([-1.5,-2.9,ZS-.12],[-1.5,4.2,ZS-.12]);for(const y of[-2.6,-1.4,2.2,3.6])g.seg([-1.5,y,ZS-.12],[-1.5,y,ZC+.02]);g.seg([-1.5,-1.8,ZS-.12],[1.6,-1.8,ZS-.12]);g.seg([1.6,-1.8,ZS-.12],[1.6,-1.8,ZC+.02]);g.seg([-1,1.6,Z0+.05],[-1,4.2,Z0+.05]);g.seg([-1,4.2,Z0+.05],[-1,4.2,ZS-.05])}
   return B}
 /* 梁（3F 天花上方） */
 function buildBeams(){const g=new GB();for(const y of[-3.2,-.6,4.2])g.box(-1.95,y-.15,ZB,1.95,y+.15,ZS);for(const x of[-1.8,1.8])g.box(x-.15,-3.2,ZB,x+.15,4.35,ZS);return g}
@@ -488,6 +487,8 @@ const M=R?{f:FM(0xffffff),fs:FM(0xf4f4f4),wa:FM(0xfbfbfb),l:LM(),lg:LM(0xb5b5b5)
   duct:FM(0xd5dde0),stn:FM(0xefe9df),ceilS:FM(0xf2ead8),ceilT:FM(0xf2ead8,.78),mpn:FM(0xe8ecee),red:FM(0xb8432f),redl:LM(0xb8432f),tealF:FM(0x1f8a84),teal:LM(0x1f8a84),hiF:FM(0x9fd3cf),ctxf:FM(0xffffff,.3),wp:FM(0xf3f2ee),fu:FM(0xdfe3e4),cn:FM(0xd0cec9),wc:FM(0xdcbd94),lw:LM(0x6b4a2a,.55),dk:FM(0x62676b),wd:FM(0xc79c6e),ctxl:LM(0x151515,.15),dim:LM()}:{};
 /* 機電：每個系統一個顏色（只在「機電」畫面出現）；設備（插座、開關、燈、警報器、冷氣、熱水器、水塔…）平常就在模型裡 */
 const MEPC={e:[0xef7d00,'電力'],l:[0x7c5cc4,'弱電／網路'],c:[0x1f78d1,'給水'],h:[0xd6264f,'熱水'],s:[0x6d4c2f,'污水（馬桶）'],w:[0x8a99a6,'雜排水'],v:[0x3aa76d,'通氣管'],u:[0xe2572b,'埋地排水管'],r:[0x18a6b8,'雨水'],g:[0xf0d400,'瓦斯'],f:[0xc07a45,'冷媒管'],k:[0x86c5ec,'冷凝水'],x:[0xb4bcc3,'排風管']};
+/* 平常畫面看到的是真的管子顏色：不鏽鋼、PVC 灰、瓦斯管黃、冷媒管保溫黑 */
+const REALC={e:0xaab0b4,l:0xbfc3c6,c:0xa9b4bc,h:0xd8dad6,s:0x8d969b,w:0x8d969b,v:0x8d969b,u:0xe2572b,r:0x8d969b,g:0xe0b800,f:0x2e3032,k:0xd6dad6,x:0xc4cace};
 const MP=R?{Ch:FM(0xf7f6f2),Dv:FM(0xf5f5f2),Dg:FM(0x9aa1a7),Dk:FM(0x40464b),Ss:FM(0xc9cfd4),Rd:FM(0xc8402e)}:{};if(R)for(const k in MEPC)MP[k]=FM(MEPC[k][0]);
 const CLIP=R?[new T3.Plane(new T3.Vector3(0,0,-1),ZS-.05),new T3.Plane(new T3.Vector3(0,0,1),-(Z0-.35))]:[],CLIP3=R?[new T3.Plane(new T3.Vector3(0,0,-1),ZS+.35),new T3.Plane(new T3.Vector3(0,0,1),-(Z0-.35)),new T3.Plane(new T3.Vector3(0,1,0),3.9),new T3.Plane(new T3.Vector3(0,-1,0),-2.1)]:[];
 const CLIPM=R?Object.values(M).concat(Object.values(MP)):[];if(R)for(const x of CLIPM){x.clipShadows=true;if(!x.clippingPlanes)x.clippingPlanes=[]}if(R)for(const k of['gl','ceil','ceilT','ctxf'])M[k].depthWrite=false;
@@ -642,10 +643,13 @@ function buildDetails(){const F=[];for(const id in DTD){const D=DTD[id],B=D.solo
    管線平常藏在牆、樓板、天花裡，只在「機電」畫面出現（建築變半透明）；看得到的設備（插座、開關、燈、警報器、冷氣、熱水器、水塔、電錶…）平常就在模型裡。
    依據：建築技術規則建築設備編、用戶用電設備裝置規則（115.11.04）、自來水用戶用水設備標準、下水道用戶排水設備標準、住宅用火災警報器設置辦法、建築技術規則設計施工編第 38 條。 */
 function buildMEP(){
-  const SY={},DV=[0,1,2,3,4].map(()=>({})),sy=k=>SY[k]||(SY[k]=new GB()),dv=(f,k)=>DV[f][k]||(DV[f][k]=new GB()),AX='xyz',zr=y=>zfR(y);
-  /* 管：正交折線，逐段沿主軸放樣（排水的小坡度一樣畫得出來）；轉角各多伸 0.9 個半徑，接頭不留縫 */
-  const P=(k,r,...pts)=>{r=Math.max(r,.016);/* 細管畫粗一點，整棟看的時候才看得到 */const g=sy(k),n=r>.03?12:8;for(let i=0;i+1<pts.length;i++){const a=pts[i],b=pts[i+1],d=[0,1,2].map(j=>b[j]-a[j]),m=d.map(Math.abs),ax=m[0]>=m[1]&&m[0]>=m[2]?0:m[1]>=m[2]?1:2;if(m[ax]<1e-4)continue;
-    const s=Math.sign(d[ax]),A=a.slice(),B=b.slice();A[ax]-=s*r*.9;B[ax]+=s*r*.9;g.loft(ring(A[0],A[1],A[2],r,AX[ax],n),ring(B[0],B[1],B[2],r,AX[ax],n))}};
+  const SY={},SYU={},SEG=[],DV=[0,1,2,3,4].map(()=>({})),sy=k=>SY[k]||(SY[k]=new GB()),syu=k=>SYU[k]||(SYU[k]=new GB()),dv=(f,k)=>DV[f][k]||(DV[f][k]=new GB()),AX='xyz',zr=y=>zfR(y);
+  /* 管：正交折線，逐段沿主軸放樣（排水的小坡度一樣畫得出來）；轉角各多伸 0.9 個半徑，接頭不留縫。
+     地面以下的部分另外收（平常看不到，只在機電畫面出現）；每一段也記下來，第 4 步取 3F 那一段 */
+  const P=(k,r,...pts)=>{r=Math.max(r,.016);/* 細管畫粗一點，整棟看的時候才看得到 */const n=r>.03?12:8;for(let i=0;i+1<pts.length;i++){const a=pts[i],b=pts[i+1],d=[0,1,2].map(j=>b[j]-a[j]),m=d.map(Math.abs),ax=m[0]>=m[1]&&m[0]>=m[2]?0:m[1]>=m[2]?1:2;if(m[ax]<1e-4)continue;
+    const s=Math.sign(d[ax]),A=a.slice(),B=b.slice();A[ax]-=s*r*.9;B[ax]+=s*r*.9;SEG.push({k,r,n,ax,a:A.slice(),b:B.slice()});
+    const put=(g,p,q)=>g.loft(ring(p[0],p[1],p[2],r,AX[ax],n),ring(q[0],q[1],q[2],r,AX[ax],n)),lo=Math.min(A[2],B[2]),hi=Math.max(A[2],B[2]);
+    if(hi<=0)put(syu(k),A,B);else if(lo<0&&ax===2){const O=[A[0],A[1],0];if(A[2]<B[2]){put(syu(k),A,O);put(sy(k),O,B)}else{put(sy(k),A,O);put(syu(k),O,B)}}else put(sy(k),A,B)}};
   const bx=(f,k,a,b,c,d,e,h)=>dv(f,k).box(a,b,c,d,e,h),cy=(f,k,x,y,z0,z1,r,n)=>dv(f,k).loft(ring(x,y,z0,r,'z',n||16),ring(x,y,z1,r,'z',n||16)),
     cyy=(f,k,x,y0,y1,z,r,n)=>dv(f,k).loft(ring(x,y0,z,r,'y',n||16),ring(x,y1,z,r,'y',n||16));
   /* 牆上面板（插座、開關）：W 西牆內面、E 東牆內面、F 朝 +y 的牆面、B 朝 −y 的牆面；c 為牆面座標、a 為沿牆位置 */
@@ -786,10 +790,25 @@ function buildMEP(){
   bx(1,'Dv',-1.948,2.44,5.6,-1.936,2.56,5.7);
   ext(0,.3,-.62,0);ext(1,-1.6,.45,z1);ext(2,-.25,-.45,z2);ext(3,1.82,2.0,z3);
 
-  const sys=[],dev=DV;for(const k in SY)sys.push([k,SY[k]]);return{sys,dev}}
+  return{sys:Object.entries(SY),under:Object.entries(SYU),dev:DV,seg:SEG}}
+/* 第 4 步「機電管線」：取整棟管線在 3F 的那一段；天花裡的管線改走梁下、風管下面（這一段示範有梁和風管） */
+function buildFitMEP(seg){const S2={},g=k=>S2[k]||(S2[k]=new GB()),AX='xyz',zlo=Z0-.3,zc=ZC+.05,short={e:1,l:1,f:1,k:1};
+  for(const q of seg){const a=q.a.slice(),b=q.b.slice(),zhi=short[q.k]?zc+.08:ZB-.005;
+    if(q.ax===2){if(Math.max(a[2],b[2])<zlo||Math.min(a[2],b[2])>zhi)continue;const c=z=>Math.max(zlo,Math.min(zhi,z));a[2]=c(a[2]);b[2]=c(b[2]);if(Math.abs(a[2]-b[2])<.01)continue}
+    else if(Math.min(a[2],b[2])<zlo||Math.max(a[2],b[2])>zhi)continue;
+    g(q.k).loft(ring(a[0],a[1],a[2],q.r,AX[q.ax],q.n),ring(b[0],b[1],b[2],q.r,AX[q.ax],q.n))}
+  const P=(k,r,...pts)=>{const n=8;for(let i=0;i+1<pts.length;i++){const a=pts[i],b=pts[i+1],d=[0,1,2].map(j=>b[j]-a[j]),m=d.map(Math.abs),ax=m[0]>=m[1]&&m[0]>=m[2]?0:m[1]>=m[2]?1:2;if(m[ax]<1e-4)continue;
+    const s=Math.sign(d[ax]),A=a.slice(),B=b.slice();A[ax]-=s*r*.9;B[ax]+=s*r*.9;g(k).loft(ring(A[0],A[1],A[2],r,AX[ax],n),ring(B[0],B[1],B[2],r,AX[ax],n))}};
+  /* 電：西牆裡的分路立管→天花上的主幹（梁下、風管下）→各燈、插座、開關的下引管 */
+  P('e',.016,[-2.02,-.25,zc],[-1.05,-.25,zc],[-1.05,3.1,zc],[1.1,3.1,zc],[2.02,3.1,zc]);P('e',.016,[-1.05,-.25,zc],[-1.05,-2.0,zc],[.9,-2.0,zc],[2.02,-2.0,zc],[2.02,1.4,zc]);
+  P('e',.016,[-1.05,.8,zc],[-.6,.8,zc]);P('e',.016,[-1.05,-1.8,zc],[-2.02,-1.8,zc]);P('e',.016,[-1.05,2.55,zc],[-2.02,2.55,zc]);P('e',.016,[.3,3.1,zc],[.3,3.0,zc]);P('e',.016,[-.6,-2.0,zc],[-.6,-2.0,ZC+.01]);
+  /* 弱電：電視插座 */P('l',.016,[-2.04,.3,zc+.04],[-.95,.3,zc+.04],[-.95,-1.3,zc+.04],[2.04,-1.3,zc+.04]);
+  /* 冷氣：冷媒管、冷凝水從室內機往後牆走，接到後面的室外機 */P('f',.016,[1.85,-1.9,zc+.07],[1.52,-1.9,zc+.07],[1.52,4.62,zc+.07]);P('k',.016,[1.85,-1.75,zc+.03],[1.4,-1.75,zc+.03],[1.4,4.62,zc+.03]);
+  return Object.entries(S2)}
 if(R){const F=buildDetails(),MM={cn:M.cn,fu:M.fu,wd:M.wd,bd:M.bd,mt:M.mt,mo:M.mo,tl:M.tl,st:M.st,al:M.al,dk:M.dk,wf:M.wf,gg:M.gl,wpf:M.hiF};G.dt=[];for(let k=0;k<NF;k++){const o=new T3.Group();if(F[k])for(const c in F[k])o.add(F[k][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});G.bldg.add(o);G.dt.push(o)}
   G.solo={};for(const key of Object.keys(F))if(key.startsWith('s_')){const o=new T3.Group();for(const c in F[key])o.add(F[key][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});o.visible=false;G.bldg.add(o);G.solo[key.slice(2)]=o}
-  {const Q=buildMEP();G.mep=new T3.Group();G.mep.visible=false;scene.add(G.mep);for(const[k,g]of Q.sys)G.mep.add(g.obj(MP[k],null));Q.dev.forEach((D,f)=>{for(const k in D)G.wa[f].add(D[k].obj(MP[k],M.lf))})}
+  {const Q=buildMEP();G.mep=new T3.Group();G.mep.visible=false;scene.add(G.mep);G.mepU=new T3.Group();G.mep.add(G.mepU);for(const[k,g]of Q.sys)G.mep.add(g.obj(MP[k],null));for(const[k,g]of Q.under)G.mepU.add(g.obj(MP[k],null));Q.dev.forEach((D,f)=>{for(const k in D)G.wa[f].add(D[k].obj(MP[k],M.lf))});
+   G.fitMep=new T3.Group();G.fitMep.visible=false;G.fit.add(G.fitMep);for(const[k,g]of buildFitMEP(Q.seg))G.fitMep.add(g.obj(MP[k],null))}
   {const z2=Z0+2.4,z1=H+2.6;FOC.cb.tags.push([[XI+.03,-2.594,z2+.047],'主架＋吊筋：離窗簾盒 15 cm 內'],[[-1.795,-2.66,z2+.028],'副架（帽型）末端鎖進 U 型料']);FOC.cv.tags.push([[X0+.03,2.874,z1+.047],'主架＋吊筋：離燈槽 15 cm 內'],[[-1.8,2.94,z1+.028],'副架（帽型）末端鎖進 U 型料']);FOC.lc.tags.push([[XI+.03,3.794,z2+.047],'主架＋吊筋：離燈槽 15 cm 內'],[[-1.795,3.86,z2+.028],'副架（帽型）末端鎖進 U 型料'])}}
 Object.assign(FOC,{
   win:{k:1,node:1,n:'鋁窗（上固定下推開）',d:'整樘鋁窗：上段固定、下段往外推開，把手在右側，玻璃是 6+6 膠合。每一支鋁料都是照實際斷面建的。這張是從室內看的立面。',a:[-BX,-2.215,H+1.4],t:[-1.95,-2.215,H+1.35],h:3.7,az:Math.PI/2,el:0,c:[-1.85,0],dp:.4,z:[H-.3,2*H+.002],
@@ -822,6 +841,7 @@ const MLAW=['廚房、洗衣機、浴室插座各走專用分路；浴室、陽�
   '住宅用火災警報器：臥室、有臥室那層的樓梯裝偵煙式，廚房裝定溫式；裝在房間中央，離牆或梁 60 cm 以上、離冷氣出風口 1.5 m 以上（住宅用火災警報器設置辦法第 3、4、5 條）',
   '法規沒有強制、但建議加的：每層一具滅火器、廚房的瓦斯警報器與一氧化碳警報器、客廳和書房也裝住警器',
   '廚房排風、熱水器排氣都朝後巷，不朝兩側鄰地（設計施工編第 45 條：朝鄰地的排氣口要離境界線 2 m 以上）'];
+function mepColor(sys){if(!R||G.mc===sys)return;G.mc=sys;for(const k in MEPC)MP[k].color.setHex(sys?MEPC[k][0]:REALC[k])}
 function mepIso(){if(!R)return;const sel=S.fo==='mep'?S.mepSys:null;for(const k in MEPC)MP[k].visible=!sel||sel===k}
 /* 機電畫面：建築材質改成幾乎透明（記住原本的值，離開時還原），陰影關掉 */
 function mepGhost(on){if(!R||G.mg===on)return;G.mg=on;for(const m of Object.values(M).concat(MP.Ch)){const u=m.userData;if(!u.g0)u.g0=[m.opacity,m.transparent,m.depthWrite];if(on){m.opacity=Math.min(u.g0[0],m.isLineBasicMaterial?.075:.045);m.transparent=true;m.depthWrite=false}else{m.opacity=u.g0[0];m.transparent=u.g0[1];m.depthWrite=u.g0[2]}m.needsUpdate=true}
@@ -920,7 +940,7 @@ function pose(dt){if(!R)return;const s=S.step;S.e=RM?S.eT:lerp(S.e,S.eT,clamp(dt
     const on=hi&&S.hl===t;o.children.forEach(c=>c.material=c.isMesh?(on?(st===5?M.hiF:M.tealF):fm):(on?M.teal:lm))}
   G.beams.visible=floor;G.duct.visible=s===6||(s===7&&sg>=2);
   const fo=(s===0||s===8)&&S.fo;M.f.color.setHex(fo&&FOC[S.fo].node?0xdcdad4:0xffffff);if(G.car)G.car.visible=S.fo!=='ws'&&S.fo!=='mep';if(G.solo)for(const id in G.solo)G.solo[id].visible=S.fo===id;if(G.fdim)G.fdim.visible=!!fo;if(G.fine)for(const c of G.fine)c.visible=!!fo;{const f=fo?FOC[S.fo]:null,zr=f?focZ(f):null,on=j=>!zr||(f.node?j===f.k||(f.k===NF-1&&j===NF):(j*H<zr[1]-.2&&(j+1)*H>zr[0]+.4));G.wa.forEach((o,j)=>o.visible=on(j));if(G.dt)G.dt.forEach((o,j)=>o.visible=(s===0||s===8)&&on(j));G.st.forEach((o,j)=>o.visible=!zr||(f.node?j===f.k||j===f.k+1:(j*H>zr[0]&&j*H-.25<zr[1])))}
-  {const on=!!fo&&S.fo==='mep';if(G.mep)G.mep.visible=on;mepGhost(on&&!S.ng);if(on&&G.fine)for(const c of G.fine)c.visible=false}
+  {const on=!!fo&&S.fo==='mep',nd=!!fo&&!!FOC[S.fo].node;if(G.mep){G.mep.visible=on||((s===0||s===8)&&!nd&&!INTRO.on);G.mepU.visible=on}if(G.fitMep)G.fitMep.visible=s===7&&sg>=2;mepColor(on||(s===7&&sg>=2&&sg<5));mepGhost(on&&!S.ng);if(on&&G.fine)for(const c of G.fine)c.visible=false}
   if(fo){if(G.trees)G.trees.visible=false;if(G.nb)G.nb.visible=false;G.grid.visible=false;setClip(3,focPlanes(),S.fo)}else setClip(floor?(s===6?2:1):0)}
 
 /* ---------- 標籤與引出線 ---------- */
@@ -933,7 +953,7 @@ function updPins(){if(!R)return;{let hr=null;{const c=$('#card');if(c.classList.
     const pl=[],ord=PINS.map(p=>{const[x,y]=scr(typeof p.p==='function'?p.p():p.p);return{p,x,y}}).sort((a,b)=>{const r=q=>q.p.c==='go'?0:q.p.k!=null||q.p.c==='l'?1:2;return r(a)-r(b)});
     for(const q of ord){const p=q.p,e=p.e;let{x,y}=q;const out=x<0||y<0||x>innerWidth||y>innerHeight;e.style.display=out?'none':'';if(out)continue;
       if(!p.hit&&!e.classList.contains('off')){if(!p.w){p.w=e.offsetWidth;p.h=e.offsetHeight}const w=p.w,h=p.h||24,lf=p.c==='l';x=lf?Math.max(w+14,Math.min(x,innerWidth+6)):Math.max(-6,Math.min(x,innerWidth-w-14));const xa=lf?x-10-w:x+10;
-        const hit=yy=>pl.some(r=>xa<r[2]+3&&xa+w>r[0]-3&&yy-h/2<r[3]+2&&yy+h/2>r[1]-2);let yy=y;for(let i=1;i<9&&hit(yy);i++)yy=y+(i%2?1:-1)*Math.ceil(i/2)*(h+3);y=yy;pl.push([xa,y-h/2,xa+w,y+h/2]);e.style.visibility=hr&&xa<hr[2]&&xa+w>hr[0]&&y+h/2>hr[1]&&y-h/2<hr[3]?'hidden':''}
+        const hit=yy=>pl.some(r=>xa<r[2]+3&&xa+w>r[0]-3&&yy-h/2<r[3]+2&&yy+h/2>r[1]-2),/* 讓開別的標籤時，不能跑到頂列上面或畫面外 */T0=$('.top').getBoundingClientRect().bottom+4+h/2,B0=innerHeight-4-h/2,cl=v=>Math.max(T0,Math.min(B0,v));let yy=cl(y);for(let i=0;i<15;i++){const c=cl(y+(i%2?1:-1)*Math.ceil(i/2)*(h+3));if(!hit(c)){yy=c;break}}y=yy;pl.push([xa,y-h/2,xa+w,y+h/2]);e.style.visibility=hr&&xa<hr[2]&&xa+w>hr[0]&&y+h/2>hr[1]&&y-h/2<hr[3]?'hidden':''}
       e.style.left=x+'px';e.style.top=y+'px'}}
   if(!LBL.length){ldr.innerHTML='';return}
   const e=ease(S.e)*(S.step===2?1.2:0),P=LBL.map(l=>{let q;if(l.w)q=l.p;else if(l.dim)q=sw(l.p);else{const w=dirW(l.ex||[0,0,0]),b=sw(l.p);q=[b[0]+w[0]*e,b[1]+w[1]*e,b[2]+w[2]*e]}const[x,y]=scr(q);return{l,x,y}});
@@ -969,14 +989,14 @@ function locSvg(f){const k=7,x=y=>((y+5.2)*k).toFixed(1),z=v=>((14-v)*k).toFixed
   const ty=clamp(f.t[1],FP[f.k].y0+.25,FP[f.k].y1-.25),tz=clamp(f.t[2],f.k*H+.25,(f.k+1)*H-.25);
   return h+`<circle cx="${x(ty)}" cy="${z(tz)}" r="5.5" fill="none" stroke="#1d8781" stroke-width="1"/><circle cx="${x(ty)}" cy="${z(tz)}" r="2.6" fill="#1d8781"/><text x="${x(-5.1)}" y="${z(-.1)-3}" font-size="9" fill="#6b6b6b">街道側</text></svg>`}
 function card(){$('#card').classList.toggle('hero',S.step===0&&!S.fo);if(S.step===9){cardV();return}const s=S.step,n=s>=1&&s<=7?`<p class="n">${fi(s)} ／ 4</p>`:'';let h='',pins=[],tags=[];
-  if((s===0||s===8)&&S.fo==='mep'){const sel=S.mepSys,mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>機電管線與安全設備</h2><p class="mi">五大管線（給水、排水、電力、弱電、瓦斯）加上冷氣、排風和住宅防火設備。平常藏在牆、樓板和天花裡，這裡把房子變透明，看它們怎麼走。</p><p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(MEPC).map(k=>`<button data-ms="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${MEPC[k][0].toString(16).padStart(6,'0')}"></i>${MEPC[k][1]}</button>`).join('')}</div><p class="dv">牆上的白色小方塊是插座、開關；天花上的紅點是住宅用火災警報器；紅色圓筒是滅火器。管徑為示意，細管有加粗。</p><details class="law"><summary>照哪些法規配置</summary><ul>${MLAW.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
+  if((s===0||s===8)&&S.fo==='mep'){const sel=S.mepSys,mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>機電管線與安全設備</h2><p class="mi">五大管線（給水、排水、電力、弱電、瓦斯）加上冷氣、排風和住宅防火設備。大部分藏在牆、樓板和天花裡（露在後陽台、外牆、屋頂的平常就看得到），這裡把房子變透明，看它們怎麼走。</p><p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(MEPC).map(k=>`<button data-ms="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${MEPC[k][0].toString(16).padStart(6,'0')}"></i>${MEPC[k][1]}</button>`).join('')}</div><p class="dv">牆上的白色小方塊是插座、開關；天花上的紅點是住宅用火災警報器；紅色圓筒是滅火器。管徑為示意，細管有加粗。</p><details class="law"><summary>照哪些法規配置</summary><ul>${MLAW.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=FOC.mep.tags.filter((q,i)=>!mob||[0,1,2,3,5,6,8,10].includes(i)).map(([p,t])=>({w:1,p,t}));$('#card').innerHTML=h;setPins([],tags);bind();return}
   if((s===0||s===8)&&S.fo){const f=FOC[S.fo];h=`${locSvg(f)}<p class="n">${FLN[f.k]}・${f.node?'節點大樣':'空間大樣'}</p><h2>${f.n}</h2><p>${f.d}</p>${[[0,'這一層的空間'],[1,'這一層的節點']].map(([nd,tt])=>{const L=Object.keys(FOC).filter(i=>FOC[i].k===f.k&&!!FOC[i].node===!!nd);return L.length?`<p class="lb">${tt}</p><div class="chk sc">${L.map(i=>`<button data-fo="${i}" aria-pressed="${i===S.fo}">${FOC[i].n}</button>`).join('')}</div>`:''}).join('')}<div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=f.tags.map(([p,t])=>({w:1,p,t})).concat(f.dims.map(([a,b,t])=>({dim:1,w:1,p:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],t})));$('#card').innerHTML=h;setPins([],tags);bind();return}
   if(s===0)h=`<p class="n">BEAI 智慧建築</p><h1>把建築和建材，<br>做成能選、能算的<br class="dk"> 3D 元件</h1><p class="lead">牆、窗、一整棟房子都拆成元件：換材料、算數量、動工前先抓錯，在模型裡一次看懂。</p><div class="ents"><button class="ent" data-go="2"><em>01</em><b>3D 建築</b><span>業主、設計、施工：先在模型裡看懂、估價、抓錯</span><i>→</i></button><button class="ent" id="tov"><em>02</em><b>建材廠商元件</b><span>廠商：把產品做成買家可以直接選的 1:1 元件</span><i>→</i></button></div><p class="hint">也可以直接點房子的樓層看大樣　<button class="lnk" id="cut">${S.cut?'看外觀':'剖開看室內'}</button>　<button class="lnk" data-fo="mep">看機電管線</button></p>`;
   if(s===0||s===8){const m=CMP(),FL=m?['書房','餐廚','臥室','浴室']:['1F 玄關＋書房','2F 餐廚＋後陽台','3F 臥室・洗衣','4F 浴室＋閣樓'];
     pins=FL.map((t,k)=>({p:[-BX,FP[k].y1,k*H+1.5],t,c:'l',k,fn:()=>showDet(k)})).concat(Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).map(i=>({det:FOC[i].k,p:FOC[i].a,t:FOC[i].n,c:'ok',fn:()=>setFo(i)})),[0,1,2,3].map(k=>{const N=Object.keys(FOC).filter(i=>FOC[i].node&&FOC[i].k===k);return{det:k,p:[BX,FP[k].y1-.6,k*H+2.3],t:'◎ 節點大樣 '+N.length+' 個',c:'ok',fn:()=>setFo(N[0])}}),[
-      {det:2,p:[.3,2.7,Z0+2.2],t:m?'拆這面牆 →':'① 點這面牆：拆開看構件 →',c:'go',fn:()=>go(2)},{det:2,p:[1.95,-4.2,Z0+.9],t:m?'整層估價 →':'② 這一層：數量估價自己算 →',c:'go',fn:()=>go(3)}])}
+      {det:2,p:[.3,2.7,Z0+2.2],t:m?'拆這面牆 →':'① 點這面牆：拆開看構件 →',c:'go',fn:()=>go(2)},{det:2,p:[1.95,-4.2,Z0+.9],t:m?'整層估價 →':'② 這一層：數量估價自己算 →',c:'go',fn:()=>go(3)},{det:1,p:[1.9,-1.06,4.4],t:m?'機電管線 →':'③ 整棟機電管線：透視看 →',c:'go',fn:()=>setFo('mep')}])}
   if(s===2){const w=WT[S.wt];h=`${n}<h2>一面牆，拆開是這些構件</h2><p>換一種牆，構件全部跟著換。</p>${seg('data-wt',[['part','輕隔間'],['stone','石材乾掛'],['metal','金屬板'],['tile','磁磚']],S.wt)}<div class="kf"><div><b>NT$ ${fmt(WPRICE[S.wt])}<small>/m²</small></b><span>${w.cnt()}・示範單價</span></div></div><div class="act"><button class="btn ${S.eT?'solid':''}" id="asm">${S.eT?'組合起來':'再拆開看看'}</button></div>`;
     const YA={track:.047,stud:.046,ins:.025,bA:-.056,bB:.056,rc:0,post:.08,rail:.12,stone:.16,frame:.05,metalins:.048,clip:.078,al:.104,mortar:.015,glue:.02,tile:.03};
     const AX={stud:[2.4175,SH-.03],post:[2.2795,SH],frame:[2.455,SH],clip:[2.455,2.0],rail:[SW*.86,2.276],track:[SW*.86,SH],rc:[SW*.86,SH+.1]};YA.rc=-.1;
@@ -988,7 +1008,7 @@ function card(){$('#card').classList.toggle('hero',S.step===0&&!S.fo);if(S.step=
     if(!S.fixed)pins.push({p:[1.5,-3.05,Z0+1.0],t:'風管最低 2.1 m',c:'l'});
     if(!S.found)pins.push({p:[.75,-2.15,(ZB-.5+ZC)/2],hit:()=>{S.found=true;render()},t:'問題點'});else pins.push({p:[.3,-2.4,S.fixed?ZB-.1:(ZB-.5+ZC)/2],t:S.fixed?'✓ 風管整個在天花板上面':'✕ 風管穿出天花板 30 cm',c:S.fixed?'ok':'bad'})}
   if(s===7){const i=Math.floor(clamp(S.p,0,.999)*STG.length);h=`${n}<h2>裝修，先演一遍順序</h2><p>按播放，看一層樓怎麼裝修完成。</p><div class="kf"><div><b id="kst">${i+1}<small>/ ${STG.length}</small></b><span id="ksn">${STG[i]}</span></div></div><div class="chips" id="chips">${STG.map((q,j)=>`<span class="${j===i?'on':j<i?'d':''}">${q}</span>`).join('')}</div><div class="act"><button class="btn solid" id="play">${S.play?'❚❚ 暫停':'▶ 播放'}</button></div><input type="range" id="pp" min="0" max="1" step="0.001" value="${S.p}" aria-label="施工進度">`}
-  if(s===8)h=`<p class="n">就是這樣</p><h2>從一面牆，到一整棟房子</h2><div class="kf"><div><b>${NF}</b><span>層樓</span></div><div><b>${Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).length}</b><span>個空間大樣</span></div><div><b>${Object.keys(FOC).filter(i=>FOC[i].node).length}</b><span>個節點大樣</span></div></div><ul class="svc"><li><b>①</b>把構件做成參數化元件：換材料、算數量、估價一次完成</li><li><b>②</b>用 3D 模型取代一疊圖紙：先抓錯、先演施工</li></ul><div class="act"><a class="btn teal" href="${DEMO}">看完整 3D 示範 →</a><button class="btn" data-go="0">再玩一次</button></div><div class="quick ch"><button id="tov">下一章：建材廠商元件 →</button></div><p class="hint">聯絡方式準備中</p>`;
+  if(s===8)h=`<p class="n">就是這樣</p><h2>從一面牆，到一整棟房子</h2><div class="kf"><div><b>${NF}</b><span>層樓</span></div><div><b>${Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).length}</b><span>個空間大樣</span></div><div><b>${Object.keys(FOC).filter(i=>FOC[i].node).length}</b><span>個節點大樣</span></div></div><ul class="svc"><li><b>①</b>把構件做成參數化元件：換材料、算數量、估價一次完成</li><li><b>②</b>用 3D 模型取代一疊圖紙：先抓錯、先演施工</li></ul><div class="act"><a class="btn teal" href="${DEMO}">看完整 3D 示範 →</a><button class="btn" data-go="0">再玩一次</button></div><div class="quick ch"><button data-fo="mep">整棟機電管線 →</button><button id="tov">下一章：建材廠商元件 →</button></div><p class="hint">聯絡方式準備中</p>`;
   const nav=s>=1&&s<=7?`<div class="nav"><button data-go="${nxt(s,-1)}">← 上一步</button><button class="next ${S.done.has(s)?'pulse':''}" data-go="${nxt(s,1)}">${s===7?'看總結':'下一步'} →</button></div>`:'';
   $('#card').innerHTML=h+nav;setPins(pins,tags);bind()}
 function bind(){
