@@ -182,6 +182,39 @@ button.pin.lab{font:inherit;font-size:13px;font-weight:500;color:var(--ink);line
 @media (max-width:700px){.mlg{grid-template-columns:1fr 1fr 1fr;gap:0 6px}.mlg button{font-size:11.5px;gap:4px;min-height:28px;padding:2px 0}.mlg i{width:11px}.card .dv,.card .mi{display:none}.law ul{max-height:26vh}}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.quick button,.quick a{border:1px solid var(--ink);background:#fff;padding:6px 10px;min-height:36px;font-size:14px;text-decoration:none}
 @media (max-width:700px){.dots{display:none}.menu{top:58px;right:8px;width:calc(100% - 16px)}}
+
+/* 手機橫放（畫面很矮）：卡片固定在左邊、太長就捲動，上一步／下一步永遠看得到；房子在右邊；操作說明收成按鈕。放在最後，蓋過窄螢幕的設定 */
+@media (max-height:500px) and (orientation:landscape){
+  .top{padding:5px max(2.5vw,12px)}.brand small{display:none}.tr{gap:8px}
+  .dots{display:flex}.dots button{width:18px;height:28px}
+  .mbtn{min-height:30px;padding:2px 10px;font-size:14px}
+  .menu{top:42px;right:max(2.5vw,12px);width:min(360px,calc(100% - 24px));max-height:calc(100% - 54px)}
+  .card{left:max(2.5vw,12px);right:auto;top:auto;bottom:8px;width:min(330px,44vw);max-height:calc(100% - 52px);overflow-y:auto;overscroll-behavior:contain;border-width:1px;padding:9px 14px 0;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+  .card .n{margin:0 0 3px;font-size:11px}
+  .card h1,.card h2{font-size:18px;margin-bottom:6px}
+  .card p{font-size:13px;line-height:1.5;margin-bottom:6px}
+  .card .nav{position:sticky;bottom:0;z-index:1;background:#fff;margin:2px -14px 0;padding:2px 14px 1px}
+  .nav button{min-height:32px;padding:4px 0}
+  .card.hero{top:0;bottom:0;left:0;right:auto;width:min(390px,46vw);max-height:none;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;padding:44px max(2.5vw,12px) 6px;border:0;box-shadow:none;background:linear-gradient(90deg,rgba(255,255,255,.97) 0%,rgba(255,255,255,.94) 82%,rgba(255,255,255,0) 100%)}
+  .card.hero>*{max-width:none}.hero .n,.hero .lead{display:none}
+  .hero h1{font-size:22px;margin:0 0 8px}
+  .hero .ents{margin-bottom:4px}.hero .ent{min-height:44px;padding:5px 4px 5px 2px}.hero .ent em{padding-top:2px;font-size:12px}.hero .ent b{font-size:15px}.hero .ent span{font-size:12px;line-height:1.4}.hero .ent i{font-size:18px}
+  .hero .hint,.card .hint{font-size:12px}
+  .help{top:40px;bottom:auto;right:max(2.5vw,12px)}.help .scale{display:none}
+  .hq{display:block;min-height:30px;padding:2px 8px;font-size:12px}.help table{display:none;margin-top:4px;background:#fff;font-size:11px}.help.open table{display:table}.help th,.help td{padding:2px 6px}
+  .pin.lab,button.pin.lab{font-size:12px;padding:1px 6px}
+  .pin.tag{font-size:11px}.pin.tag:not(.dim){max-width:150px;white-space:normal;line-height:1.25}
+  .seg{margin:0 0 6px}.seg button{min-height:30px;padding:3px 2px;font-size:14px}.seg+.lb{display:none}
+  .kf{padding:4px 0 3px;margin-bottom:6px;gap:2px 16px}.kf b{font-size:20px}.kf span{font-size:12px;margin-top:1px}
+  .act{margin-bottom:6px}.btn{min-height:34px;padding:5px 14px}
+  .svc{margin-bottom:6px}.svc li{padding:5px 0;font-size:13px;line-height:1.45}.quick{margin:2px 0 6px}.quick button,.quick a{min-height:30px;padding:3px 8px;font-size:13px}
+  .chk{margin-bottom:6px}.chk button{padding:3px 7px;min-height:28px;font-size:12px}
+  .chk.sc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px;padding-right:14px}.chk.sc::-webkit-scrollbar{display:none}.chk.sc button{flex:none;white-space:nowrap}
+  .loc{width:42px;height:60px;margin-left:8px}
+  .mlg{grid-template-columns:1fr 1fr 1fr;gap:0 6px}.mlg button{font-size:11.5px;gap:4px;min-height:26px;padding:2px 0}.mlg i{width:11px}.card .dv,.card .mi{display:none}.law ul{max-height:none}
+  .plan{max-height:none}.big3 li{padding:5px 0;font-size:13px}
+  .skip{bottom:8px}
+}
 </style>
 </head>
 <body>
@@ -207,6 +240,8 @@ const DEMO='demo.html';let TOPW=false;try{TOPW=self===top}catch(e){}const SHR=TO
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 手機直放：卡片在下面（MOB）；手機橫放：畫面很矮，卡片改放左邊（SLQ）；兩種都用精簡標籤（CMP） */
+const SLQ=matchMedia('(max-height:500px) and (orientation:landscape)'),MOB=()=>innerWidth<=700&&!SLQ.matches,CMP=()=>innerWidth<=700||SLQ.matches;
 const LT={on:false,az:-.42},INTRO={on:false,t:0,rv:false,daz:0,dz:1},IT={T:2.8,f0:.2,df:.42,dur:.62,rv:2.05};
 const fmt=(n,d=0)=>n.toLocaleString('zh-TW',{minimumFractionDigits:d,maximumFractionDigits:d});
 
@@ -465,7 +500,7 @@ if(R)for(const m of Object.values(MP))m.polygonOffsetUnits=12;
 if(R){scene=new T3.Scene();cam=new T3.OrthographicCamera(-1,1,1,-1,140,260);/* 鏡頭固定在 200 m 外，深度只留前後各 60 m，深度精度比原本的 ±500 m 高 8 倍 */cam.up.set(0,0,1);
   /* 顯示方式：線稿（預設，和原本一樣的平塗）／光影（明暗＋陰影） */
   LT.amb=new T3.AmbientLight(0xffffff,1);LT.hem=new T3.HemisphereLight(0xffffff,0xe4dfd6,0);LT.fill=new T3.DirectionalLight(0xffffff,0);LT.hem.position.set(0,0,1);
-  LT.sun=new T3.DirectionalLight(0xffffff,0);LT.sun.castShadow=false;LT.sun.shadow.mapSize.set(innerWidth<=700?1024:2048,innerWidth<=700?1024:2048);LT.sun.shadow.bias=-.0004;LT.sun.shadow.normalBias=.03;
+  LT.sun=new T3.DirectionalLight(0xffffff,0);LT.sun.castShadow=false;LT.sun.shadow.mapSize.set(CMP()?1024:2048,CMP()?1024:2048);LT.sun.shadow.bias=-.0004;LT.sun.shadow.normalBias=.03;
   R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;scene.add(LT.amb,LT.hem,LT.sun,LT.sun.target,LT.fill,LT.fill.target);
   LT.gnd=new T3.Mesh(new T3.PlaneGeometry(90,90),new T3.ShadowMaterial({opacity:.16}));LT.gnd.position.z=-.004;LT.gnd.receiveShadow=true;LT.gnd.visible=false;scene.add(LT.gnd);
   {const g=new GB();for(let x=-15;x<=15;x+=3)g.seg([x,-12,0],[x,12,0]);for(let y=-12;y<=12;y+=3)g.seg([-15,y,0],[15,y,0]);G.grid=g.obj(null,M.lg);scene.add(G.grid)}
@@ -501,7 +536,7 @@ function buildSamp(){if(!R)return;const key=S.wt;if(key===sampKey)return;sampKey
 /* 樣本局部座標 → 世界座標 */
 const SG=new GB().at(SAMP.o,SAMP.u),sw=p=>SG.tr(...p),dirW=v=>{const[ux,uy]=SAMP.u;return[ux*v[0]+uy*v[1],uy*v[0]-ux*v[1],v[2]]};
 
-function resize(){if(!R)return;R.setSize(innerWidth,innerHeight,false);cam.userData.asp=innerWidth/innerHeight}
+let lastCmp=null;function resize(){if(!R)return;R.setSize(innerWidth,innerHeight,false);cam.userData.asp=innerWidth/innerHeight;const c=CMP();if(lastCmp!==null&&c!==lastCmp)try{card()}catch(e){}lastCmp=c}
 addEventListener('resize',resize);resize();
 
 /* ---------- 大樣：點樓層 → 點空間／物件 → 拉近成剖面視角，加引出線與尺寸 ---------- */
@@ -827,7 +862,7 @@ function buildVend(){if(!R)return;if(!G.vend){G.vend=new T3.Group();scene.add(G.
   dm([cx-W/2,-fd-.02,zb-e],[cx+W/2,-fd-.02,zb-e]);dm([cx-W/2-e,-fd-.02,zb],[cx-W/2-e,-fd-.02,zb+Hh]);
   G.vend.add(Wl.obj(M.cn,M.lf),F.obj(VM.fr,VM.fl),D.obj(M.dk,M.l),Gl.obj(VM.gl,M.gll),Dm.obj(null,VM.dl));G.vend.userData={cx,zb}}
 function goV(i){introEnd();S.vs=clamp(i,0,3);S.vcut=false;S.zoomT=1;S.pan=[0,0];if(S.step!==9){go(9)}else{S.voT=0;render();sync(1)}}
-function cardV(){const sp=vSpec(),W=S.vw,Hh=S.vh,mob=innerWidth<=700,cmp=mob||innerHeight<=760,n=Math.min(S.vn,vMaxN()),wall=S.vs>=2,zb=wall?.35:0,cx=wall&&n>1?-((n-1)*(W+.35))/2:0;let h='',tags=[];
+function cardV(){const sp=vSpec(),W=S.vw,Hh=S.vh,mob=MOB(),cmp=mob||innerHeight<=760,n=Math.min(S.vn,vMaxN()),wall=S.vs>=2,zb=wall?.35:0,cx=wall&&n>1?-((n-1)*(W+.35))/2:0;let h='',tags=[];
   const seg=(key,opts,cur)=>`<div class="seg" data-vk="${key}">${opts.map(([v,t])=>`<button data-v="${v}" class="${String(v)===String(cur)?'on':''}">${t}</button>`).join('')}</div>`,
     table=m=>cmp?`<table class="vt"><tr><th>規格碼</th><td>${sp.code}</td></tr><tr><th>數量</th><td>鋁料 ${fmt(sp.fr*m,1)} m・玻璃 ${fmt(sp.ga*m,2)} m²</td></tr></table>`:`<table class="vt"><tr><th>規格碼</th><td>${sp.code}</td></tr><tr><th>外框尺寸</th><td>${Math.round(W*1000)} × ${Math.round(Hh*1000)} mm（1:1）</td></tr><tr><th>鋁料總長</th><td>${fmt(sp.fr*m,1)} m</td></tr><tr><th>玻璃面積</th><td>${fmt(sp.ga*m,2)} m²</td></tr><tr><th>五金</th><td>${sp.hw}${m>1?' × '+m:''}</td></tr></table>`,price=m=>`<div class="kf"><div><b>NT$ ${fmt(sp.price*m)}</b><span>${m>1?m+' 樘・':''}參考價・${mob?'僅供參考':'僅供示範，以廠商報價為準'}</span></div>${SHR}</div>`,
     nav=`<div class="nav"><button data-vgo="${S.vs-1}">${S.vs?'← 上一步':'← 回主頁'}</button>${S.vs<3?`<button class="next" data-vgo="${S.vs+1}">下一步 →</button>`:`<button class="next" data-go="0">回主頁 →</button>`}</div>`,top=`<p class="n">章節二・建材廠商元件　${S.vs+1} ／ 4</p>`;
@@ -846,18 +881,20 @@ function cardV(){const sp=vSpec(),W=S.vw,Hh=S.vh,mob=innerWidth<=700,cmp=mob||in
 
 /* ---------- 視角 ---------- */
 const VW=()=>{const s=S.step,c=sw([SW/2,0,SH/2]);if((s===0||s===8)&&S.fo){const f=FOC[S.fo];return{t:f.t,h:f.node?f.h*1.25:f.h,el:f.node?(f.ve!=null?f.ve:.3):f.el}}return{
-  0:{t:[0,-.8,7.2],h:innerWidth<=700?19:21,el:.42},
+  0:{t:[0,-.8,7.2],h:MOB()?19:21,el:.42},
   2:{t:c,h:SH*1.75,el:.25,ls:1},
   3:{t:[0,0,Z0+1],h:lerp(6,12.5,ease(clamp(S.place))),el:.95,tt:[0,0,Z0+1]},
-  6:{t:[innerWidth<=700?0:.2,-1.9,Z0+1.45],h:innerWidth<=700?5.4:5.8,el:.2},
+  6:{t:[MOB()?0:.2,-1.9,Z0+1.45],h:SLQ.matches?4.7:MOB()?5.4:5.8,el:.2},
   7:{t:[0,0,Z0+1],h:12.5,el:.82},
-  8:{t:[0,-.8,7.2],h:innerWidth<=700?19:21,el:.42},
-  9:S.vs>=2?{t:[0,0,1.55],h:innerWidth<=700?5.2:4.6,el:.14}:S.vs===0?(S.vcut?{t:[.45,0,1.05],h:innerWidth<=700?1.15:.95,el:.2}:{t:[0,0,1.24],h:innerWidth<=700?4.3:3.85,el:.12}):{t:[0,0,S.vh/2],h:S.vh*(innerWidth<=700?(S.vs===1?2.7:1.75):1.55),el:.12}}[s]};
+  8:{t:[0,-.8,7.2],h:MOB()?19:21,el:.42},
+  9:S.vs>=2?{t:[0,0,1.55],h:MOB()?5.2:4.6,el:.14}:S.vs===0?(S.vcut?{t:[.45,0,1.05],h:MOB()?1.15:.95,el:.2}:{t:[0,0,1.24],h:MOB()?4.3:3.85,el:.12}):{t:[0,0,S.vh/2],h:S.vh*(MOB()?(S.vs===1?2.7:1.75):1.55),el:.12}}[s]};
 const V={t:[0,-.8,7.2],h:21,el:.42};
 function place(dt){if(!R)return;const sn=S.snap>0;if(sn)S.snap--;const v=VW(),k=RM||sn?1:clamp(dt*3.2);let tg=v.t;if(S.step===3)tg=c3();
   for(let i=0;i<3;i++)V.t[i]=lerp(V.t[i],tg[i],k);V.h=Math.exp(lerp(Math.log(V.h),Math.log(v.h),k));S.zoom=INTRO.on?S.zoomT*INTRO.dz:lerp(S.zoom,S.zoomT,RM?1:clamp(dt*8));V.el=lerp(V.el,v.el,k);S.az=INTRO.on?S.azT+INTRO.daz:lerp(S.az,S.azT,RM?1:clamp(dt*5));
   const el=clamp(V.el+S.elo,-.35,1.5),d=200,t=new T3.Vector3(...V.t);cam.position.set(t.x+d*Math.cos(el)*Math.sin(S.az),t.y-d*Math.cos(el)*Math.cos(S.az),t.z+d*Math.sin(el));cam.lookAt(t);
-  const asp=cam.userData.asp||1,mob=innerWidth<=700,VH=V.h*S.zoom,hh=(mob?Math.max(VH/.55,VH*1.05/asp):VH)/2;let sx=0,sy=0;{const ox=S.step===0&&!S.fo&&!mob?.38:.2;V.ox=V.ox==null||RM?ox:lerp(V.ox,ox,clamp(k*1.4));}if(mob)sy=-hh*.45;else sx=-hh*asp*V.ox;
+  const asp=cam.userData.asp||1,mob=MOB(),sl=SLQ.matches,VH=V.h*S.zoom;let hh=(mob?Math.max(VH/.55,VH*1.05/asp):VH)/2,sx=0,sy=0;
+  if(sl){const tp=44,bp=8,H0=innerHeight;hh*=H0/Math.max(120,H0-tp-bp);sy=hh*(tp-bp)/H0}
+  {let ox=S.step===0&&!S.fo&&!mob?.38:.2;if(sl){const cr=$('#card').getBoundingClientRect(),W0=innerWidth,hero=S.step===0&&!S.fo,cx=hero?(cr.right+90+W0-150)/2:(cr.right+W0-(LBL.length?140:20))/2;ox=clamp((cx-W0/2)/(W0/2),.1,.6)}V.ox=V.ox==null||RM?ox:lerp(V.ox,ox,clamp(k*1.4));}if(mob)sy=-hh*.45;else sx=-hh*asp*V.ox;
   sx-=S.pan[0];sy-=S.pan[1];cam.left=-hh*asp+sx;cam.right=hh*asp+sx;cam.top=hh+sy;cam.bottom=-hh+sy;cam.userData.hh=hh;cam.updateProjectionMatrix();shadeFit(VH,asp);
   $('#scale').innerHTML=`<b>${VH<10?fmt(VH,1):fmt(VH,0)} m</b>畫面高度`}
 function setShade(on){LT.on=!!on;LT.sig='';if(!R)return;LT.amb.intensity=on?0:1;LT.hem.intensity=on?.8:0;LT.sun.intensity=on?.36:0;LT.fill.intensity=on?.14:0;LT.sun.castShadow=!!on}
@@ -892,7 +929,7 @@ function setPins(L,T){pinsEl.innerHTML='';PINS=L.map(p=>{const e=document.create
   LBL=(T||[]).map(p=>{const e=document.createElement('div');e.className='pin tag'+(p.dim?' dim':'');e.textContent=p.t;pinsEl.appendChild(e);return{...p,e}})}
 function showDet(k){S.hf=k;pinsEl.querySelectorAll('[data-det]').forEach(e=>e.classList.toggle('off',+e.dataset.det!==k&&!e.classList.contains('go')));pinsEl.querySelectorAll('[data-fl]').forEach(e=>e.classList.toggle('on',+e.dataset.fl===k))}
 const pv=R?new T3.Vector3():null,scr=q=>{pv.set(...q).project(cam);return[(pv.x+1)/2*innerWidth,(1-pv.y)/2*innerHeight]};
-function updPins(){if(!R)return;{let hr=null;{const c=$('#card');if(c.classList.contains('hero')&&innerWidth>700){const rs=[...c.children].map(e=>e.getBoundingClientRect()).filter(r=>r.width);if(rs.length)hr=[Math.min(...rs.map(r=>r.left))-12,Math.min(...rs.map(r=>r.top))-12,Math.max(...rs.map(r=>r.right))+12,Math.max(...rs.map(r=>r.bottom))+12]}}
+function updPins(){if(!R)return;{let hr=null;{const c=$('#card');if(c.classList.contains('hero')&&!MOB()){const rs=[...c.children].map(e=>e.getBoundingClientRect()).filter(r=>r.width);if(rs.length)hr=[Math.min(...rs.map(r=>r.left))-12,Math.min(...rs.map(r=>r.top))-12,Math.max(...rs.map(r=>r.right))+12,Math.max(...rs.map(r=>r.bottom))+12]}}
     const pl=[],ord=PINS.map(p=>{const[x,y]=scr(typeof p.p==='function'?p.p():p.p);return{p,x,y}}).sort((a,b)=>{const r=q=>q.p.c==='go'?0:q.p.k!=null||q.p.c==='l'?1:2;return r(a)-r(b)});
     for(const q of ord){const p=q.p,e=p.e;let{x,y}=q;const out=x<0||y<0||x>innerWidth||y>innerHeight;e.style.display=out?'none':'';if(out)continue;
       if(!p.hit&&!e.classList.contains('off')){if(!p.w){p.w=e.offsetWidth;p.h=e.offsetHeight}const w=p.w,h=p.h||24,lf=p.c==='l';x=lf?Math.max(w+14,Math.min(x,innerWidth+6)):Math.max(-6,Math.min(x,innerWidth-w-14));const xa=lf?x-10-w:x+10;
@@ -900,10 +937,11 @@ function updPins(){if(!R)return;{let hr=null;{const c=$('#card');if(c.classList.
       e.style.left=x+'px';e.style.top=y+'px'}}
   if(!LBL.length){ldr.innerHTML='';return}
   const e=ease(S.e)*(S.step===2?1.2:0),P=LBL.map(l=>{let q;if(l.w)q=l.p;else if(l.dim)q=sw(l.p);else{const w=dirW(l.ex||[0,0,0]),b=sw(l.p);q=[b[0]+w[0]*e,b[1]+w[1]*e,b[2]+w[2]*e]}const[x,y]=scr(q);return{l,x,y}});
-  const mob=innerWidth<=700,T=P.filter(q=>!q.l.dim),colR=Math.min(innerWidth-Math.max(mob?120:190,Math.max(0,...T.map(q=>q.l.e.offsetWidth||0))+(mob?8:18)),Math.max(...T.map(q=>q.x))+(mob?34:70))/* 最長的標籤也要整個留在畫面內 */,gap=mob?20:26;
-  T.sort((a,b)=>a.y-b.y);let lastB=-1e9;for(const q of T){const hh=(q.l.e.offsetHeight||gap-4)/2;q.hh=hh;q.ty=Math.max(q.y,lastB+hh+3);lastB=q.ty+hh}{const cr=$('#card').getBoundingClientRect(),lim=(mob?cr.top:innerHeight)-6,ov=lastB-lim;if(T.length&&ov>0){const sh=Math.min(ov,Math.max(0,T[0].ty-T[0].hh-(mob?100:64)));for(const q of T)q.ty-=sh}}
+  const mob=MOB(),cmp=CMP(),T=P.filter(q=>!q.l.dim),colR=Math.min(innerWidth-Math.max(cmp?120:190,Math.max(0,...T.map(q=>q.l.e.offsetWidth||0))+(cmp?8:18)),Math.max(...T.map(q=>q.x))+(cmp?34:70))/* 最長的標籤也要整個留在畫面內 */,gap=cmp?20:26;
+  /* 標籤欄最上面不能壓到頂列，也不能壓到右上角的「操作」按鈕 */const TOP=(()=>{let t=$('.top').getBoundingClientRect().bottom;const hq=$('#hq');if(hq&&hq.offsetParent){const r=hq.getBoundingClientRect();if(r.left<innerWidth&&r.right>colR-8)t=Math.max(t,r.bottom)}return t+4})();
+  T.sort((a,b)=>a.y-b.y);let lastB=TOP-3;for(const q of T){const hh=(q.l.e.offsetHeight||gap-4)/2;q.hh=hh;q.ty=Math.max(q.y,lastB+hh+3);lastB=q.ty+hh}{const cr=$('#card').getBoundingClientRect(),lim=(mob?cr.top:innerHeight)-6,ov=lastB-lim;if(T.length&&ov>0){const sh=Math.min(ov,Math.max(0,T[0].ty-T[0].hh-TOP));for(const q of T)q.ty-=sh}}
   let d='',dots='';for(const q of T){q.l.e.style.left=colR+'px';q.l.e.style.top=q.ty+'px';d+=`M${q.x.toFixed(1)} ${q.y.toFixed(1)}L${(colR-26).toFixed(1)} ${q.ty.toFixed(1)}L${(colR-4).toFixed(1)} ${q.ty.toFixed(1)}`;dots+=`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="2.2"/>`}
-  {const cr=$('#card').getBoundingClientRect(),occ=T.map(q=>[colR-2,q.ty-q.hh-2,colR+(q.l.e.offsetWidth||80)+2,q.ty+q.hh+2]);for(const q of P.filter(q=>q.l.dim)){const w=(q.l.e.offsetWidth||60)/2,hh=(q.l.e.offsetHeight||20)/2,hit=y=>occ.some(r=>q.x+w>r[0]&&q.x-w<r[2]&&y+hh>r[1]&&y-hh<r[3]);let y=q.y;for(let i=1;i<7&&hit(y);i++)y=q.y+(i%2?-1:1)*Math.ceil(i/2)*(2*hh+3);q.y=y;occ.push([q.x-w-2,y-hh-2,q.x+w+2,y+hh+2]);q.l.e.style.left=q.x+'px';q.l.e.style.top=q.y+'px';q.l.e.style.visibility=q.x-w<2||q.x+w>innerWidth-2||q.y<50||(q.x+w>cr.left&&q.x-w<cr.right&&q.y+10>cr.top&&q.y-10<cr.bottom)?'hidden':''}}
+  {const cr=$('#card').getBoundingClientRect(),occ=T.map(q=>[colR-2,q.ty-q.hh-2,colR+(q.l.e.offsetWidth||80)+2,q.ty+q.hh+2]);for(const q of P.filter(q=>q.l.dim)){const w=(q.l.e.offsetWidth||60)/2,hh=(q.l.e.offsetHeight||20)/2,hit=y=>occ.some(r=>q.x+w>r[0]&&q.x-w<r[2]&&y+hh>r[1]&&y-hh<r[3]);let y=q.y;for(let i=1;i<7&&hit(y);i++)y=q.y+(i%2?-1:1)*Math.ceil(i/2)*(2*hh+3);/* 擠不下就先不顯示，不要疊在別的字上 */const bad=hit(y);q.y=y;if(!bad)occ.push([q.x-w-2,y-hh-2,q.x+w+2,y+hh+2]);q.l.e.style.left=q.x+'px';q.l.e.style.top=q.y+'px';q.l.e.style.visibility=bad||q.x-w<2||q.x+w>innerWidth-2||q.y<50||(q.x+w>cr.left&&q.x-w<cr.right&&q.y+10>cr.top&&q.y-10<cr.bottom)?'hidden':''}}
   ldr.innerHTML=`<path d="${d}"/>${dots}`}
 
 /* ---------- 拖動旋轉 ---------- */
@@ -931,12 +969,12 @@ function locSvg(f){const k=7,x=y=>((y+5.2)*k).toFixed(1),z=v=>((14-v)*k).toFixed
   const ty=clamp(f.t[1],FP[f.k].y0+.25,FP[f.k].y1-.25),tz=clamp(f.t[2],f.k*H+.25,(f.k+1)*H-.25);
   return h+`<circle cx="${x(ty)}" cy="${z(tz)}" r="5.5" fill="none" stroke="#1d8781" stroke-width="1"/><circle cx="${x(ty)}" cy="${z(tz)}" r="2.6" fill="#1d8781"/><text x="${x(-5.1)}" y="${z(-.1)-3}" font-size="9" fill="#6b6b6b">街道側</text></svg>`}
 function card(){$('#card').classList.toggle('hero',S.step===0&&!S.fo);if(S.step===9){cardV();return}const s=S.step,n=s>=1&&s<=7?`<p class="n">${fi(s)} ／ 4</p>`:'';let h='',pins=[],tags=[];
-  if((s===0||s===8)&&S.fo==='mep'){const sel=S.mepSys,mob=innerWidth<=700;h=`<p class="n">整棟・機電與安全設備</p><h2>機電管線與安全設備</h2><p class="mi">五大管線（給水、排水、電力、弱電、瓦斯）加上冷氣、排風和住宅防火設備。平常藏在牆、樓板和天花裡，這裡把房子變透明，看它們怎麼走。</p><p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(MEPC).map(k=>`<button data-ms="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${MEPC[k][0].toString(16).padStart(6,'0')}"></i>${MEPC[k][1]}</button>`).join('')}</div><p class="dv">牆上的白色小方塊是插座、開關；天花上的紅點是住宅用火災警報器；紅色圓筒是滅火器。管徑為示意，細管有加粗。</p><details class="law"><summary>照哪些法規配置</summary><ul>${MLAW.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
+  if((s===0||s===8)&&S.fo==='mep'){const sel=S.mepSys,mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>機電管線與安全設備</h2><p class="mi">五大管線（給水、排水、電力、弱電、瓦斯）加上冷氣、排風和住宅防火設備。平常藏在牆、樓板和天花裡，這裡把房子變透明，看它們怎麼走。</p><p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(MEPC).map(k=>`<button data-ms="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${MEPC[k][0].toString(16).padStart(6,'0')}"></i>${MEPC[k][1]}</button>`).join('')}</div><p class="dv">牆上的白色小方塊是插座、開關；天花上的紅點是住宅用火災警報器；紅色圓筒是滅火器。管徑為示意，細管有加粗。</p><details class="law"><summary>照哪些法規配置</summary><ul>${MLAW.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=FOC.mep.tags.filter((q,i)=>!mob||[0,1,2,3,5,6,8,10].includes(i)).map(([p,t])=>({w:1,p,t}));$('#card').innerHTML=h;setPins([],tags);bind();return}
   if((s===0||s===8)&&S.fo){const f=FOC[S.fo];h=`${locSvg(f)}<p class="n">${FLN[f.k]}・${f.node?'節點大樣':'空間大樣'}</p><h2>${f.n}</h2><p>${f.d}</p>${[[0,'這一層的空間'],[1,'這一層的節點']].map(([nd,tt])=>{const L=Object.keys(FOC).filter(i=>FOC[i].k===f.k&&!!FOC[i].node===!!nd);return L.length?`<p class="lb">${tt}</p><div class="chk sc">${L.map(i=>`<button data-fo="${i}" aria-pressed="${i===S.fo}">${FOC[i].n}</button>`).join('')}</div>`:''}).join('')}<div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=f.tags.map(([p,t])=>({w:1,p,t})).concat(f.dims.map(([a,b,t])=>({dim:1,w:1,p:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],t})));$('#card').innerHTML=h;setPins([],tags);bind();return}
   if(s===0)h=`<p class="n">BEAI 智慧建築</p><h1>把建築和建材，<br>做成能選、能算的<br class="dk"> 3D 元件</h1><p class="lead">牆、窗、一整棟房子都拆成元件：換材料、算數量、動工前先抓錯，在模型裡一次看懂。</p><div class="ents"><button class="ent" data-go="2"><em>01</em><b>3D 建築</b><span>業主、設計、施工：先在模型裡看懂、估價、抓錯</span><i>→</i></button><button class="ent" id="tov"><em>02</em><b>建材廠商元件</b><span>廠商：把產品做成買家可以直接選的 1:1 元件</span><i>→</i></button></div><p class="hint">也可以直接點房子的樓層看大樣　<button class="lnk" id="cut">${S.cut?'看外觀':'剖開看室內'}</button>　<button class="lnk" data-fo="mep">看機電管線</button></p>`;
-  if(s===0||s===8){const m=innerWidth<=700,FL=m?['書房','餐廚','臥室','浴室']:['1F 玄關＋書房','2F 餐廚＋後陽台','3F 臥室・洗衣','4F 浴室＋閣樓'];
+  if(s===0||s===8){const m=CMP(),FL=m?['書房','餐廚','臥室','浴室']:['1F 玄關＋書房','2F 餐廚＋後陽台','3F 臥室・洗衣','4F 浴室＋閣樓'];
     pins=FL.map((t,k)=>({p:[-BX,FP[k].y1,k*H+1.5],t,c:'l',k,fn:()=>showDet(k)})).concat(Object.keys(FOC).filter(i=>!FOC[i].node&&!FOC[i].ov).map(i=>({det:FOC[i].k,p:FOC[i].a,t:FOC[i].n,c:'ok',fn:()=>setFo(i)})),[0,1,2,3].map(k=>{const N=Object.keys(FOC).filter(i=>FOC[i].node&&FOC[i].k===k);return{det:k,p:[BX,FP[k].y1-.6,k*H+2.3],t:'◎ 節點大樣 '+N.length+' 個',c:'ok',fn:()=>setFo(N[0])}}),[
       {det:2,p:[.3,2.7,Z0+2.2],t:m?'拆這面牆 →':'① 點這面牆：拆開看構件 →',c:'go',fn:()=>go(2)},{det:2,p:[1.95,-4.2,Z0+.9],t:m?'整層估價 →':'② 這一層：數量估價自己算 →',c:'go',fn:()=>go(3)}])}
   if(s===2){const w=WT[S.wt];h=`${n}<h2>一面牆，拆開是這些構件</h2><p>換一種牆，構件全部跟著換。</p>${seg('data-wt',[['part','輕隔間'],['stone','石材乾掛'],['metal','金屬板'],['tile','磁磚']],S.wt)}<div class="kf"><div><b>NT$ ${fmt(WPRICE[S.wt])}<small>/m²</small></b><span>${w.cnt()}・示範單價</span></div></div><div class="act"><button class="btn ${S.eT?'solid':''}" id="asm">${S.eT?'組合起來':'再拆開看看'}</button></div>`;
