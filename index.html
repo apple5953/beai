@@ -178,7 +178,7 @@ button.pin.lab{font:inherit;font-size:13px;font-weight:500;color:var(--ink);line
 .menu .it:hover{background:#f4f4f4}.menu a,.quick a{color:var(--ink)}.menu small{color:var(--mute);font-size:13px}
 .ents{display:grid;gap:8px;margin:6px 0 10px}.ent{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:1px solid var(--ink);background:#fff;padding:10px 12px;min-height:56px;align-items:center}.ent b{font-size:16px;font-weight:700}.ent span{grid-column:1;font-size:13px;color:var(--mute);line-height:1.45}.ent i{grid-column:2;grid-row:1/3;font-style:normal;font-size:18px;color:var(--teal)}.ent:hover{background:var(--ink);color:#fff}.ent:hover span{color:#ddd}.ent:hover i{color:#fff}.lnk{border:0;background:none;padding:0;color:var(--teal);text-decoration:underline;font:inherit;cursor:pointer}
 .mlg{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:2px 0 10px}.mlg button{display:flex;align-items:center;gap:7px;font-size:13px;border:0;background:none;padding:4px 0;min-height:30px;cursor:pointer;color:var(--ink);text-align:left}.mlg i{width:16px;height:5px;border-radius:3px;flex:none}.mlg.sel button[aria-pressed="false"]{opacity:.38}.mlg button:hover{text-decoration:underline}
-.card .dv{font-size:13px;color:var(--mute);line-height:1.6;margin-bottom:8px}.law{font-size:13px;color:#444;padding:6px 0}.law summary{font-size:14px}.law ul{padding-left:18px;margin:6px 0 4px;max-height:34vh;overflow:auto}.law li{margin:0 0 6px;line-height:1.55}
+.card .dv{font-size:13px;color:var(--mute);line-height:1.6;margin-bottom:8px}.svc.sx li{font-size:13px;padding:6px 0;line-height:1.5}.svc.sx b{display:inline-block;min-width:2.6em;color:var(--teal)}.law{font-size:13px;color:#444;padding:6px 0}.law summary{font-size:14px}.law ul{padding-left:18px;margin:6px 0 4px;max-height:34vh;overflow:auto}.law li{margin:0 0 6px;line-height:1.55}
 @media (max-width:700px){.mlg{grid-template-columns:1fr 1fr 1fr;gap:0 6px}.mlg button{font-size:11.5px;gap:4px;min-height:28px;padding:2px 0}.mlg i{width:11px}.card .dv,.card .mi{display:none}.law ul{max-height:26vh}}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.quick button,.quick a{border:1px solid var(--ink);background:#fff;padding:6px 10px;min-height:36px;font-size:14px;text-decoration:none}
 @media (max-width:700px){.dots{display:none}.menu{top:58px;right:8px;width:calc(100% - 16px)}}
@@ -489,7 +489,7 @@ const M=R?{f:FM(0xffffff),fs:FM(0xf4f4f4),wa:FM(0xfbfbfb),l:LM(),lg:LM(0xb5b5b5)
 const MEPC={e:[0xef7d00,'電力'],l:[0x7c5cc4,'弱電／網路'],c:[0x1f78d1,'給水'],h:[0xd6264f,'熱水'],s:[0x6d4c2f,'污水（馬桶）'],w:[0x8a99a6,'雜排水'],v:[0x3aa76d,'通氣管'],u:[0xe2572b,'埋地排水管'],r:[0x18a6b8,'雨水'],g:[0xf0d400,'瓦斯'],f:[0xc07a45,'冷媒管'],k:[0x86c5ec,'冷凝水'],x:[0xb4bcc3,'排風管']};
 /* 平常畫面看到的是真的管子顏色：不鏽鋼、PVC 灰、瓦斯管黃、冷媒管保溫黑 */
 const REALC={e:0xaab0b4,l:0xbfc3c6,c:0xa9b4bc,h:0xd8dad6,s:0x8d969b,w:0x8d969b,v:0x8d969b,u:0xe2572b,r:0x8d969b,g:0xe0b800,f:0x2e3032,k:0xd6dad6,x:0xc4cace};
-const MP=R?{Ch:FM(0xf7f6f2),Dv:FM(0xf5f5f2),Dg:FM(0x9aa1a7),Dk:FM(0x40464b),Ss:FM(0xc9cfd4),Rd:FM(0xc8402e)}:{};if(R)for(const k in MEPC)MP[k]=FM(MEPC[k][0]);
+const MP=R?{Wd:FM(0xc79c6e),Ch:FM(0xf7f6f2),Dv:FM(0xf5f5f2),Dg:FM(0x9aa1a7),Dk:FM(0x40464b),Ss:FM(0xc9cfd4),Rd:FM(0xc8402e)}:{};if(R)for(const k in MEPC)MP[k]=FM(MEPC[k][0]);
 const CLIP=R?[new T3.Plane(new T3.Vector3(0,0,-1),ZS-.05),new T3.Plane(new T3.Vector3(0,0,1),-(Z0-.35))]:[],CLIP3=R?[new T3.Plane(new T3.Vector3(0,0,-1),ZS+.35),new T3.Plane(new T3.Vector3(0,0,1),-(Z0-.35)),new T3.Plane(new T3.Vector3(0,1,0),3.9),new T3.Plane(new T3.Vector3(0,-1,0),-2.1)]:[];
 const CLIPM=R?Object.values(M).concat(Object.values(MP)):[];if(R)for(const x of CLIPM){x.clipShadows=true;if(!x.clippingPlanes)x.clippingPlanes=[]}if(R)for(const k of['gl','ceil','ceilT','ctxf'])M[k].depthWrite=false;
 /* 兩個面貼在同一位置時會互搶而閃爍：材質分 8 級，每級給不同的固定深度偏移（約 0.15 mm 一級），重疊時固定由表面材在上、結構在下 */
@@ -639,11 +639,13 @@ function buildDetails(){const F=[];for(const id in DTD){const D=DTD[id],B=D.solo
     {const us=[].concat(...DTP.gd.map(p=>p[4].map(q=>q[0]))),y0=-4.95+Math.min(...us)/1000,y1=-4.95+Math.max(...us)/1000,g=F[0].cn||(F[0].cn=new GB());g.box(-1.95,y0-.7,-.25,1.95,y0,0);if(y1<-4.5)g.box(-1.95,y1,-.25,1.95,-4.5,0)}add(1,H+2.6,{x0:-1.95,x1:1.95,y0:-3.188,y1:3.016,fy1:3.024,cl0:-3.2});add(2,Z0+2.4,{x0:-1.95,x1:1.95,y0:-2.736,y1:3.936,fy0:-2.744,fy1:3.944});
     const gl=DTP.wl.find(p=>p[0]==='gg')[4],gu=gl.map(p=>p[0]),g2=F[3].gg||(F[3].gg=new GB());g2.box(XI,-2.44+Math.min(...gu)/1000,3*H+.063+(410-75)/1000,1.95,-2.44+Math.max(...gu)/1000,3*H+3.05-.41+.001)}
   return F}
+/* 水塔方案（網址加 ?tank=scr 或 ?tank=none 可切換比較）：cyl 屋頂立式水塔；scr 屋頂低矮水箱＋木格柵遮蔽＋加壓馬達；none 屋頂不放水塔（1F 受水槽＋變頻加壓泵） */
+const TANK=(()=>{try{const v=new URLSearchParams(location.search).get('tank');return v==='scr'||v==='none'?v:'cyl'}catch(e){return'cyl'}})();
 /* ---------- 機電：五大管線（給水、排水、電力、弱電、瓦斯）＋空調排風＋消防安全設備 ----------
    管線平常藏在牆、樓板、天花裡，只在「機電」畫面出現（建築變半透明）；看得到的設備（插座、開關、燈、警報器、冷氣、熱水器、水塔、電錶…）平常就在模型裡。
    依據：建築技術規則建築設備編、用戶用電設備裝置規則（115.11.04）、自來水用戶用水設備標準、下水道用戶排水設備標準、住宅用火災警報器設置辦法、建築技術規則設計施工編第 38 條。 */
 function buildMEP(){
-  const SY={},SYU={},SEG=[],DV=[0,1,2,3,4].map(()=>({})),sy=k=>SY[k]||(SY[k]=new GB()),syu=k=>SYU[k]||(SYU[k]=new GB()),dv=(f,k)=>DV[f][k]||(DV[f][k]=new GB()),AX='xyz',zr=y=>zfR(y);
+  const SY={},SYU={},SEG=[],SITE={},DV=[0,1,2,3,4].map(()=>({})),sy=k=>SY[k]||(SY[k]=new GB()),syu=k=>SYU[k]||(SYU[k]=new GB()),dv=(f,k)=>DV[f][k]||(DV[f][k]=new GB()),AX='xyz',zr=y=>zfR(y);
   /* 管：正交折線，逐段沿主軸放樣（排水的小坡度一樣畫得出來）；轉角各多伸 0.9 個半徑，接頭不留縫。
      地面以下的部分另外收（平常看不到，只在機電畫面出現）；每一段也記下來，第 4 步取 3F 那一段 */
   const P=(k,r,...pts)=>{r=Math.max(r,.016);/* 細管畫粗一點，整棟看的時候才看得到 */const n=r>.03?12:8;for(let i=0;i+1<pts.length;i++){const a=pts[i],b=pts[i+1],d=[0,1,2].map(j=>b[j]-a[j]),m=d.map(Math.abs),ax=m[0]>=m[1]&&m[0]>=m[2]?0:m[1]>=m[2]?1:2;if(m[ax]<1e-4)continue;
@@ -663,8 +665,8 @@ function buildMEP(){
 
   /* ===== 電力 ===== */
   /* 電錶箱：車庫西牆最前面，臨街好抄表；地下引進，第三種接地 */
-  bx(0,'Dg',-1.948,-4.12,1.5,-1.8,-3.72,2.1);bx(0,'Dk',-1.8,-4.02,1.78,-1.796,-3.82,1.98);
-  P('e',.025,[-1.75,-5.5,-.6],[-1.75,-3.92,-.6],[-1.75,-3.92,-.12],[-1.88,-3.92,-.12],[-1.88,-3.92,1.5]);
+  bx(0,'Dg',-1.948,-4.12,1.5,-1.8,-3.72,2.1);bx(0,'Dg',-1.948,-3.66,1.55,-1.85,-3.44,1.85);bx(0,'Dk',-1.8,-4.02,1.78,-1.796,-3.82,1.98);
+  P('e',.025,[-1.75,-6.95,-.9],[-1.75,-6.95,-.6],[-1.75,-3.92,-.6],[-1.75,-3.92,-.12],[-1.88,-3.92,-.12],[-1.88,-3.92,1.5]);
   P('e',.008,[-1.85,-3.8,1.5],[-1.85,-3.8,-1.2]);
   /* 進屋線：電錶→總開關箱（1F 西牆、進門旁，好操作、不在浴室；第 83 條） */
   P('e',.016,[-1.88,-3.92,2.1],[-1.88,-3.92,2.2],[-2.02,-3.92,2.2],[-2.02,-3.92,2.9],[-2.02,-.25,2.9],[-2.02,-.25,2.05]);
@@ -711,7 +713,7 @@ function buildMEP(){
 
   /* ===== 弱電：光纖引進→弱電箱→各層資訊插座、門鈴 ===== */
   bx(0,'Dv',-1.948,.08,1.45,-1.86,.42,1.9);
-  P('l',.009,[-1.55,-5.5,-.45],[-1.55,.25,-.45],[-2.04,.25,-.45],[-2.04,.25,1.45]);
+  P('l',.009,[-1.55,-5.9,-1.0],[-1.55,-5.9,-.45],[-1.55,.25,-.45],[-2.04,.25,-.45],[-2.04,.25,1.45]);
   P('l',.009,[-2.04,.3,1.9],[-2.04,.3,9.5]);
   P('l',.008,[-2.04,.3,1.45],[-2.04,.3,.45],[-2.04,4.42,.45],[-.3,4.42,.45]);pl(0,'B',4.35,-.3,.45);
   P('l',.008,[-2.04,.3,3.25],[-2.04,-.84,3.25],[1.62,-.84,3.25],[1.62,-.84,1.4]);pl(0,'B',-.9,1.62,1.4,1);
@@ -720,11 +722,38 @@ function buildMEP(){
 
   /* ===== 給水：自來水→水錶→屋頂水塔（重力給水）→各層；每層分支裝水閥 ===== */
   bx(0,'Dk',.95,-4.62,-.005,1.45,-4.3,.004);
-  P('c',.0125,[1.2,-5.6,-.5],[1.2,-4.46,-.5],[1.2,-4.46,-.35],[1.2,4.04,-.35],[-1.88,4.04,-.35],[-1.88,4.04,14.7],[.36,4.04,14.7],[.36,4.04,16.36],[.8,4.04,16.36],[.8,4.04,16.2]);
-  /* 水塔：底部比 4F 最高出水口高 3 m 以上，出水壓力 ≥ 0.3 kgf/cm²（自來水用戶用水設備標準第 13 條） */
-  {const tz=15.0,x=.95,y=3.95;for(const[dx,dy]of[[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]])bx(4,'Dk',x+dx-.025,y+dy-.025,zr(y+dy)+.1,x+dx+.025,y+dy+.025,tz-.06);bx(4,'Dk',x-.48,y-.48,tz-.06,x+.48,y+.48,tz);
-    cy(4,'Ss',x,y,tz,tz+1.1,.45,24);cy(4,'Ss',x,y,tz+1.1,tz+1.16,.48,24)}
-  P('c',.0125,[.95,3.95,15.0],[.95,3.95,14.45],[.95,4.12,14.45],[-1.88,4.12,14.45],[-1.88,4.12,3.45]);
+  const IN=[[1.2,-6.4,-.95],[1.2,-6.4,-.5],[1.2,-4.46,-.5],[1.2,-4.46,-.35]];
+  if(TANK==='cyl'){
+    P('c',.0125,...IN,[1.2,4.04,-.35],[-1.88,4.04,-.35],[-1.88,4.04,14.7],[.36,4.04,14.7],[.36,4.04,16.36],[.8,4.04,16.36],[.8,4.04,16.2]);
+    /* 水塔：底部比 4F 最高出水口高 3 m 以上，出水壓力 ≥ 0.3 kgf/cm²（自來水用戶用水設備標準第 13 條） */
+    {const tz=15.0,x=.95,y=3.95;for(const[dx,dy]of[[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]])bx(4,'Dk',x+dx-.025,y+dy-.025,zr(y+dy)+.1,x+dx+.025,y+dy+.025,tz-.06);bx(4,'Dk',x-.48,y-.48,tz-.06,x+.48,y+.48,tz);
+      cy(4,'Ss',x,y,tz,tz+1.1,.45,24);cy(4,'Ss',x,y,tz+1.1,tz+1.16,.48,24)}
+    P('c',.0125,[.95,3.95,15.0],[.95,3.95,14.45],[.95,4.12,14.45],[-1.88,4.12,14.45],[-1.88,4.12,3.45]);
+  }else if(TANK==='scr'){
+    /* 方案 B：屋頂低矮方形水箱（約 0.6 m³），鋼梁跨在兩側 RC 牆上（不壓木屋頂），四周留約 55 cm 檢修空間，外圍直立木格柵；水箱低，出水接加壓馬達 */
+    const zp=14.45,zt=zp+1.0;
+    for(const y of[2.9,4.38]){bx(4,'Dk',-2.08,y-.05,zp-.15,2.08,y+.05,zp-.03);for(const x of[-2.0,2.0])bx(4,'Dk',x-.04,y-.04,zr(y)+.08,x+.04,y+.04,zp-.15)}
+    bx(4,'Dg',-2.0,2.84,zp-.03,2.0,4.45,zp);
+    for(const y of[3.48,3.82])bx(4,'Dk',.05,y-.03,zp,1.65,y+.03,zp+.06);
+    bx(4,'Ss',.1,3.4,zp+.06,1.6,3.9,zp+.86);bx(4,'Dg',.6,3.5,zp+.86,.9,3.8,zp+.885);
+    bx(4,'Dk',-.57,3.51,zp,-.19,3.79,zp+.07);cyy(4,'Ss',-.38,3.55,3.81,zp+.2,.11,16);bx(4,'Dg',-.55,3.55,zp+.07,-.21,3.75,zp+.12);
+    const fin=(x0,y0,x1,y1)=>{const n=Math.round(Math.hypot(x1-x0,y1-y0)/.075),X=Math.abs(x1-x0)>Math.abs(y1-y0);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=y0+(y1-y0)*i/n;X?bx(4,'Wd',x-.015,y-.035,zp,x+.015,y+.035,zt):bx(4,'Wd',x-.035,y-.015,zp,x+.035,y+.015,zt)}};
+    fin(-2.02,2.82,2.02,2.82);fin(-2.02,4.47,2.02,4.47);fin(-2.02,2.94,-2.02,4.35);fin(2.02,2.94,2.02,4.35);
+    bx(4,'Wd',-2.06,2.78,zt,2.06,2.86,zt+.04);bx(4,'Wd',-2.06,4.43,zt,2.06,4.51,zt+.04);bx(4,'Wd',-2.06,2.78,zt,-1.98,4.51,zt+.04);bx(4,'Wd',1.98,2.78,zt,2.06,4.51,zt+.04);
+    P('c',.0125,...IN,[1.2,4.04,-.35],[-1.88,4.04,-.35],[-1.88,4.04,zp+.18],[-1.3,4.04,zp+.18],[-1.3,4.04,zp+.95],[.35,4.04,zp+.95],[.35,3.65,zp+.95],[.35,3.65,zp+.9]);
+    P('c',.0125,[.1,3.65,zp+.2],[-.19,3.65,zp+.2]);
+    P('c',.0125,[-.57,3.65,zp+.2],[-.75,3.65,zp+.2],[-.75,4.12,zp+.2],[-1.88,4.12,zp+.2],[-1.88,4.12,3.45]);
+  }else{
+    /* 方案 C：屋頂不放水塔。水錶→1F 後側設備櫃：不鏽鋼受水槽（進水口高於滿水位，第 7 條）→變頻加壓泵（不從受水管直接抽水，第 14 條）→各層 */
+    const y0=2.75,x0=.7;
+    bx(0,'Wd',x0,y0,0,1.95,y0+.03,2.25);bx(0,'Wd',x0,y0,0,x0+.03,4.45,2.25);bx(0,'Wd',x0,y0,2.25,1.95,4.45,2.28);
+    for(const x of[1.3,1.36])bx(0,'Dk',x-.01,y0-.025,.95,x+.01,y0,1.25);
+    bx(0,'Dk',1.0,3.25,0,1.6,4.08,.08);bx(0,'Ss',1.05,3.3,.08,1.55,4.03,1.2);bx(0,'Dg',1.15,3.5,1.2,1.45,3.8,1.22);
+    bx(0,'Dk',1.05,2.86,0,1.55,3.16,.06);cyy(0,'Ss',1.3,2.9,3.12,.22,.13,16);bx(0,'Dg',1.12,2.9,.38,1.48,3.12,.48);
+    P('c',.0125,...IN,[1.2,3.65,-.35],[1.75,3.65,-.35],[1.75,3.65,1.34],[1.3,3.65,1.34],[1.3,3.65,1.27]);
+    P('c',.0125,[1.3,3.3,.2],[1.3,3.16,.2]);
+    P('c',.0125,[1.42,3.01,.22],[1.62,3.01,.22],[1.62,3.01,-.3],[1.62,4.12,-.3],[-1.88,4.12,-.3],[-1.88,4.12,9.5]);
+  }
   P('c',.01,[-1.88,4.12,3.45],[-1.76,4.12,3.45],[-1.76,3.38,3.45],[-1.9,3.38,3.45],[-1.9,1.25,3.45],[-1.9,1.25,3.95]);
   P('c',.01,[-1.88,4.12,4.3],[-1.35,4.12,4.3],[-1.35,3.69,4.3],[-1.35,3.69,4.55]);
   P('c',.01,[-1.88,4.12,6.1],[-1.7,4.12,6.1],[-1.7,3.66,6.1],[1.45,3.66,6.1],[1.45,3.66,4.15]);
@@ -741,7 +770,7 @@ function buildMEP(){
 
   /* ===== 排水：污水（馬桶）與雜排水分開立管，再和雨水分開（設備編第 29 條）；埋地坡度 1% 以上、管材橘紅色（下水道用戶排水設備標準第 19、32 條） ===== */
   /* 雜排水立管：西側後段，廚房、陽台、洗衣間、洗手台、浴缸都接進來 */
-  P('w',.04,[-1.86,3.72,-.55],[-1.86,3.72,10.3]);P('v',.035,[-1.86,3.72,10.3],[-1.86,3.72,zr(3.72)-.25],[-.9,3.72,zr(3.72)-.25],[-.9,3.72,zr(3.72)+.1]);cy(4,'Ss',-.9,3.72,zr(3.72)+.1,zr(3.72)+.35,.04,12);cy(4,'Ss',-.9,3.72,zr(3.72)+.35,zr(3.72)+.39,.075,16);
+  P('w',.04,[-1.86,3.72,-.55],[-1.86,3.72,10.3]);P('v',.035,[-1.86,3.72,10.3],[-1.86,3.72,zr(3.72)-.25],[-.9,3.72,zr(3.72)-.25],[-.9,3.72,zr(3.72)+.1]);{const vt=TANK==='scr'?15.8:zr(3.72)+.35;cy(4,'Ss',-.9,3.72,zr(3.72)+.1,vt,.04,12);cy(4,'Ss',-.9,3.72,vt,vt+.04,.075,16)}
   P('w',.025,[-1.65,1.25,3.75],[-1.65,1.25,3.22],[-1.58,1.25,3.22],[-1.58,3.64,3.2],[-1.82,3.68,3.19]);
   P('w',.025,[.9,4.3,3.3],[.9,4.3,3.19],[-1.7,4.3,3.17],[-1.7,3.73,3.16],[-1.82,3.73,3.15]);cy(1,'Ss',.9,4.3,3.3,3.306,.05,12);
   P('w',.025,[-1.9,2.5,7.35],[-1.9,2.5,6.5],[-1.9,3.62,6.48],[-1.87,3.68,6.48]);P('w',.025,[-1.6,3.28,7.2],[-1.6,3.28,6.46],[-1.6,3.7,6.44]);
@@ -756,18 +785,19 @@ function buildMEP(){
   ch(0,-1.948,3.6,-1.75,4.348,0,3.05);ch(2,-1.948,3.6,-1.75,4.348,z2+.002,c3);ch(3,-1.948,3.6,-1.75,4.348,z3+.002,zr(3.6)-.16);
   ch(0,1.72,-1.17,1.948,-.95,0,3.0);ch(1,1.72,-1.17,1.948,-.95,z1+.002,c2);ch(2,1.72,-1.17,1.948,-.95,z2+.002,c3);ch(3,1.74,-1.15,1.948,-.97,z3+.94,zr(-1.06)-.16);
   ch(0,1.71,-3.45,1.948,-3.25,0,3.0);ch(1,1.71,-3.45,1.948,-3.25,z1+.002,c2);ch(2,1.71,-3.45,1.948,-3.25,z2+.002,c3);
+  /* 埋地排水管轉彎處加清除孔（下水道用戶排水設備標準第 25 條：起點、會合點、彎折點要有陰井或清除孔） */for(const[x,y,z]of[[-1.6,3.72,-.56],[-1.6,-4.25,-.64],[1.82,-4.25,-.64]]){P('u',.05,[x,y,z],[x,y,-.01]);cy(0,'Dk',x,y,-.003,.004,.075,16)}
   /* 清潔口：立管底部各一個 */P('w',.05,[-1.86,3.72,.3],[-1.86,3.72,.36]);P('s',.065,[1.82,-1.06,.3],[1.82,-1.06,.36]);
   /* 埋地接管→陰井→污水下水道 */
   P('u',.055,[-1.86,3.72,-.55],[-1.6,3.72,-.56],[-1.6,-4.25,-.64],[.12,-4.25,-.66]);P('u',.055,[1.82,-1.06,-.6],[1.82,-4.25,-.64],[.48,-4.25,-.66]);
-  P('u',.075,[.3,-4.25,-.7],[.3,-5.7,-.72]);bx(0,'Dk',.08,-4.47,-.005,.52,-4.03,.004);
+  P('u',.075,[.3,-4.25,-.7],[.3,-6.0,-.74],[.3,-6.0,-1.3],[.3,-7.25,-1.36]);bx(0,'Dk',.08,-4.47,-.005,.52,-4.03,.004);
 
   /* ===== 雨水：簷溝→落水管→露臺截水溝→雨水立管→車道截水溝，不接污水 ===== */
   bx(4,'Ss',-2.2,-2.99,12.95,2.2,-2.86,13.06);cy(3,'Ss',1.9,-2.93,9.97,12.95,.04,12);
-  P('r',.05,[1.8,-3.05,9.85],[1.8,-3.35,9.8],[1.8,-3.35,-.3],[1.8,-4.9,-.3],[1.8,-4.9,-.1]);
+  P('r',.05,[1.8,-3.05,9.85],[1.8,-3.35,9.8],[1.8,-3.35,-.3],[1.8,-4.9,-.3],[1.8,-4.9,-.1]);P('r',.05,[1.8,-4.95,-.15],[1.8,-5.25,-.15]);
 
   /* ===== 瓦斯：後巷進氣→瓦斯錶→明管（不得埋在牆、樓板裡；設備編第 79 條）→熱水器、爐具，離電錶進屋線 1 m 以上（第 66 條） ===== */
   bx(0,'Dg',-1.5,4.502,1.0,-1.1,4.66,1.4);bx(0,'Dk',-1.42,4.66,1.18,-1.18,4.664,1.32);
-  P('g',.015,[-1.3,5.8,-.4],[-1.3,4.58,-.4],[-1.3,4.58,1.0]);
+  P('g',.015,[-1.3,5.7,-.85],[-1.3,5.7,-.4],[-1.3,4.58,-.4],[-1.3,4.58,1.0]);
   P('g',.012,[-1.3,4.58,1.4],[-1.3,4.58,4.5],[-1.3,4.02,4.5],[-1.25,4.02,4.5],[-1.25,3.69,4.5],[-1.25,3.69,4.55]);
   P('g',.012,[-1.3,4.02,4.5],[-1.78,4.02,4.5],[-1.78,4.02,3.62],[-1.78,3.1,3.62],[-1.78,3.1,3.95]);bx(1,'Dg',-1.81,3.07,3.95,-1.75,3.13,4.0);
 
@@ -784,13 +814,22 @@ function buildMEP(){
   {const x=sy('x');x.box(-1.93,2.95,5.5,-1.75,3.15,6.335);x.box(-1.93,2.95,6.235,-1.45,3.15,6.335);x.box(-1.65,2.95,6.235,-1.45,4.5,6.335)}bx(1,'Ss',-1.68,4.5,6.21,-1.42,4.6,6.345);
   bx(3,'Dv',.78,-1.62,zr(-1.5)-.14,1.02,-1.38,zr(-1.5)-.02);P('x',.05,[.9,-1.5,zr(-1.5)-.02],[.9,-1.5,zr(-1.5)+.3]);cy(4,'Ss',.9,-1.5,zr(-1.5)+.3,zr(-1.5)+.34,.09,16);
 
+  /* ===== 基地外：街上的公共管線、地界線、人孔手孔（只在機電畫面出現） ===== */
+  {const ST=SITE,st=k=>ST[k]||(ST[k]=new GB()),YL=-5.05;
+   for(let x=-2.25;x<2.24;x+=.3){st('Rd').box(x,YL-.012,.002,Math.min(x+.18,2.25),YL+.012,.014);st('Rd').box(x,4.488,.002,Math.min(x+.18,2.25),4.512,.014)}
+   for(let y=YL;y<4.49;y+=.3)for(const x of[-2.25,2.25])st('Rd').box(x-.012,y,.002,x+.012,Math.min(y+.18,4.5),.014);
+   {const g=st('r'),y0=-5.5,y1=-5.2;g.box(-3.6,y0,-.4,3.6,y0+.04,0);g.box(-3.6,y1-.04,-.4,3.6,y1,0);g.box(-3.6,y0,-.4,3.6,y1,-.36)}
+   P('c',.075,[-3.6,-6.4,-1.0],[3.6,-6.4,-1.0]);P('l',.05,[-3.6,-5.9,-1.05],[3.6,-5.9,-1.05]);P('e',.07,[-3.6,-6.95,-.95],[3.6,-6.95,-.95]);
+   P('u',.15,[-3.6,-7.7,-2.0],[3.6,-7.7,-2.07]);P('g',.05,[-3.6,5.7,-.9],[3.6,5.7,-.9]);
+   st('Ss').loft(ring(.3,-7.7,-2.2,.45,'z',24),ring(.3,-7.7,-.03,.45,'z',24));st('Dk').loft(ring(.3,-7.7,-.03,.33,'z',24),ring(.3,-7.7,0,.33,'z',24));
+   st('Dk').box(-1.85,-6.2,-.03,-1.25,-5.6,0);st('Dk').box(-2.15,-7.35,-.03,-1.35,-6.55,0);st('Dk').box(.95,-6.6,-.03,1.45,-6.2,0)}
   /* ===== 消防與安全：住宅用火災警報器（寢室、有寢室樓層的樓梯：偵煙式；廚房：定溫式）、滅火器、一氧化碳與瓦斯警報器（建議） ===== */
   sm(2,.15,-1.3,c3);sm(2,0,.5,c3);sm(3,.9,.8,zr(.8));sm(3,-.3,3.6,zr(3.6));sm(1,-.9,2.0,c2,1);sm(1,.2,-1.3,c2);sm(0,.1,2.4,3.05);
   bx(1,'Dv',-.96,3.436,4.85,-.84,3.448,4.97);cy(1,'Rd',-.9,3.43,4.91,4.912,.01,8);
   bx(1,'Dv',-1.948,2.44,5.6,-1.936,2.56,5.7);
   ext(0,.3,-.62,0);ext(1,-1.6,.45,z1);ext(2,-.25,-.45,z2);ext(3,1.82,2.0,z3);
 
-  return{sys:Object.entries(SY),under:Object.entries(SYU),dev:DV,seg:SEG}}
+  return{sys:Object.entries(SY),under:Object.entries(SYU),site:Object.entries(SITE),dev:DV,seg:SEG}}
 /* 第 4 步「機電管線」：取整棟管線在 3F 的那一段；天花裡的管線改走梁下、風管下面（這一段示範有梁和風管） */
 function buildFitMEP(seg){const S2={},g=k=>S2[k]||(S2[k]=new GB()),AX='xyz',zlo=Z0-.3,zc=ZC+.05,short={e:1,l:1,f:1,k:1};
   for(const q of seg){const a=q.a.slice(),b=q.b.slice(),zhi=short[q.k]?zc+.08:ZB-.005;
@@ -807,7 +846,7 @@ function buildFitMEP(seg){const S2={},g=k=>S2[k]||(S2[k]=new GB()),AX='xyz',zlo=
   return Object.entries(S2)}
 if(R){const F=buildDetails(),MM={cn:M.cn,fu:M.fu,wd:M.wd,bd:M.bd,mt:M.mt,mo:M.mo,tl:M.tl,st:M.st,al:M.al,dk:M.dk,wf:M.wf,gg:M.gl,wpf:M.hiF};G.dt=[];for(let k=0;k<NF;k++){const o=new T3.Group();if(F[k])for(const c in F[k])o.add(F[k][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});G.bldg.add(o);G.dt.push(o)}
   G.solo={};for(const key of Object.keys(F))if(key.startsWith('s_')){const o=new T3.Group();for(const c in F[key])o.add(F[key][c].obj(MM[c]||M.mt,c==='gg'?M.gll:M.l));o.traverse(c=>{if(c.isLineSegments)(G.fine=G.fine||[]).push(c)});o.visible=false;G.bldg.add(o);G.solo[key.slice(2)]=o}
-  {const Q=buildMEP();G.mep=new T3.Group();G.mep.visible=false;scene.add(G.mep);G.mepU=new T3.Group();G.mep.add(G.mepU);for(const[k,g]of Q.sys)G.mep.add(g.obj(MP[k],null));for(const[k,g]of Q.under)G.mepU.add(g.obj(MP[k],null));Q.dev.forEach((D,f)=>{for(const k in D)G.wa[f].add(D[k].obj(MP[k],M.lf))});
+  {const Q=buildMEP();G.mep=new T3.Group();G.mep.visible=false;scene.add(G.mep);G.mepU=new T3.Group();G.mep.add(G.mepU);for(const[k,g]of Q.sys)G.mep.add(g.obj(MP[k],null));for(const[k,g]of Q.under)G.mepU.add(g.obj(MP[k],null));for(const[k,g]of Q.site)G.mepU.add(g.obj(MP[k],null));Q.dev.forEach((D,f)=>{for(const k in D)G.wa[f].add(D[k].obj(MP[k],M.lf))});
    G.fitMep=new T3.Group();G.fitMep.visible=false;G.fit.add(G.fitMep);for(const[k,g]of buildFitMEP(Q.seg))G.fitMep.add(g.obj(MP[k],null))}
   {const z2=Z0+2.4,z1=H+2.6;FOC.cb.tags.push([[XI+.03,-2.594,z2+.047],'主架＋吊筋：離窗簾盒 15 cm 內'],[[-1.795,-2.66,z2+.028],'副架（帽型）末端鎖進 U 型料']);FOC.cv.tags.push([[X0+.03,2.874,z1+.047],'主架＋吊筋：離燈槽 15 cm 內'],[[-1.8,2.94,z1+.028],'副架（帽型）末端鎖進 U 型料']);FOC.lc.tags.push([[XI+.03,3.794,z2+.047],'主架＋吊筋：離燈槽 15 cm 內'],[[-1.795,3.86,z2+.028],'副架（帽型）末端鎖進 U 型料'])}}
 Object.assign(FOC,{
@@ -830,13 +869,23 @@ const focZ=f=>f.z||[f.k*H-.3,(f.k+1)*H+.002];
 function focPlanes(){const f=FOC[S.fo],side=Math.abs(f.az)>1,vx=side?(f.az<0?1:-1):0,vy=side?0:1,z=focZ(f);/* 剖切面：側看時切掉靠鏡頭那面牆，正看時切掉前方 */const c0=f.c[0]*vx+f.c[1]*vy;return(f.dp?[new T3.Plane(new T3.Vector3(-vx,-vy,0),c0+f.dp)]:[]).concat([new T3.Plane(new T3.Vector3(vx,vy,0),-c0),new T3.Plane(new T3.Vector3(0,0,1),-z[0]),new T3.Plane(new T3.Vector3(0,0,-1),z[1])])}
 /* 機電總覽：整棟變透明、管線依系統上色；不算在空間大樣、節點大樣的數量裡 */
 FOC.mep={k:-1,ov:1,n:'機電管線與安全設備',d:'',a:[0,0,0],t:[0,.1,7.45],h:20.6,az:-.62,el:.32,c:[-9,-9],z:[-1.5,16.6],dims:[],
-  tags:[[[-1.87,-3.92,1.8],'電錶箱（臨街抄表）'],[[-1.89,-.25,1.75],'總開關箱＋弱電箱'],[[.95,3.95,15.15],'屋頂水塔（重力給水）'],[[-1.25,3.69,4.85],'屋外式燃氣熱水器'],[[-1.3,4.58,1.2],'瓦斯錶（後巷，明管）'],[[-1.86,3.72,8.2],'雜排水立管＋通氣管'],[[1.82,-1.06,5.2],'污水立管（馬桶專用）'],[[.3,-4.25,0],'陰井→污水下水道'],[[-.05,4.66,7.05],'冷氣室外機 ×3'],[[1.8,-3.35,4.6],'雨水立管（不接污水）'],[[.15,-1.3,8.95],'住宅用火災警報器'],[[-1.55,4.2,6.28],'抽油煙機排風']]};
+  tags:[[[-1.87,-3.92,1.8],'電錶箱（臨街抄表）'],[[-1.89,-.25,1.75],'總開關箱＋弱電箱'],TANK==='scr'?[[.85,3.65,15.35],'屋頂水箱（木格柵遮蔽）＋加壓馬達']:TANK==='none'?[[1.3,3.6,1.3],'受水槽＋變頻加壓泵（1F 設備櫃）']:[[.95,3.95,15.15],'屋頂水塔（重力給水）'],[[-1.25,3.69,4.85],'屋外式燃氣熱水器'],[[-1.3,4.58,1.2],'瓦斯錶（後巷，明管）'],[[-1.86,3.72,8.2],'雜排水立管＋通氣管'],[[1.82,-1.06,5.2],'污水立管（馬桶專用）'],[[.3,-4.25,0],'陰井→污水下水道'],[[-.05,4.66,7.05],'冷氣室外機 ×3'],[[1.8,-3.35,4.6],'雨水立管（不接污水）'],[[.15,-1.3,8.95],'住宅用火災警報器'],[[-1.55,4.2,6.28],'抽油煙機排風']]};
+/* 基地外：從側面看地面上下，街上的公共管線怎麼接進基地；分界點以前歸事業單位，以後歸自己 */
+FOC.mepx={k:-1,ov:1,n:'基地外怎麼接',d:'',a:[0,0,0],t:[0,-2.5,.3],h:12,az:-.45,el:.32,c:[-20,-20],z:[-2.6,3.4],dims:[],
+  tags:[[[-1.75,-6.95,-.95],'台電地下管路（接到電錶為止歸台電）'],[[-1.55,-5.9,-1.05],'電信管道（引進管接到總配線箱）'],[[1.2,-6.4,-1.0],'自來水配水管（水錶以前歸自來水）'],[[.3,-7.7,-1.2],'污水下水道人孔'],[[.3,-4.25,0],'陰井：基地內最靠近下水道處'],[[0,-5.35,-.1],'路邊側溝：雨水排這裡'],[[-1.3,5.7,-.9],'後巷瓦斯管（接到瓦斯錶為止歸瓦斯公司）'],[[1.2,-5.05,0],'地界線'],[[1.2,-4.46,0],'水錶箱'],[[-1.87,-3.92,1.8],'電錶＋表後開關'],[[-1.3,4.58,1.2],'瓦斯錶']]};
+const MLAWX=['污水：在基地內最靠近下水道的地方設陰井，再用連接管接下水道（下水道用戶排水設備標準第 15 條）；起點、轉彎、會合處要有陰井或清除孔（第 21、25 條）；接管前要經下水道機構檢驗合格（下水道法第 22 條）；雨水不得排進污水下水道（下水道法施行細則第 16 條）',
+  '自來水：配水管到水錶是進水管、水錶以後是受水管（自來水用戶用水設備標準第 11 條）；水錶裝在不受污染、好抄表的地方，埋地要有水錶箱（第 27 條）；埋地給水管和污水管水平距離 30 cm 以上，交叉時從上面過（第 21 條）',
+  '電：電錶中心離地 1.8～2.0 m，裝在門口附近、台電好抄表的地方；室外要用防雨箱（用戶用電設備裝置規則第 1004、1005 條）；電錶離總開關超過 3 m 又看不到，要加表後開關（第 1007 條）；進屋點靠近電錶（第 62 條）',
+  '瓦斯：基地內埋地的引進管深 30 cm 以上，穿外牆加套管（建築技術規則建築設備編第 79 條）；錶的位置照瓦斯公司的供氣規定',
+  '電信：引進管、總配線箱照「建築物電信設備及空間設置使用管理規則」與「建築物屋內外電信設備設置技術規範」（建築設備編第 136 條）'];
 const MLAW=['廚房、洗衣機、浴室插座各走專用分路；浴室、陽台插座和廚房水槽 1.8 m 內的插座裝漏電斷路器（用戶用電設備裝置規則第 45、87 條）',
   '每個房間、浴室、走廊、樓梯都有開關控制的燈；房間插座從門邊 1.8 m 內起、每 3.6 m 牆一個；洗手台 90 cm 內一個插座；陽台插座高度 2 m 以下；車庫至少一個插座（第 46 條）',
   '總開關箱裝在好操作的地方，不在浴室（第 83 條）；電錶進屋線和瓦斯管至少隔 1 m（第 66 條）',
   '瓦斯管走明管，不埋在牆、樓板、梁柱裡；室外埋管深 30 cm 以上，穿牆加套管；每個爐具前有開關，接爐具的橡皮管 1.8 m 以內（建築技術規則建築設備編第 79 條）',
   '熱水器有安全閥、逆止閥，裝在不燃材料的牆上（設備編第 90 條）；選屋外式，裝在通風的後陽台',
-  '水塔底比 4F 最高的出水口高 3 m 以上，水龍頭水壓才有 0.3 kgf/cm²（自來水用戶用水設備標準第 13 條）；埋地給水管和污水管水平距離 30 cm 以上，相交時從上面過（第 21 條）',
+  (TANK==='scr'?'水箱放低、外圍包木格柵；水箱底離 4F 最高出水口不到 3 m，出水後接加壓馬達，水龍頭水壓才有 0.3 kgf/cm² 以上（自來水用戶用水設備標準第 13 條）；水箱架在跨兩側 RC 牆的鋼梁上，不壓在木屋頂上（給排水設備設計技術規範 3.2.1）'
+   :TANK==='none'?'屋頂不放水塔：自來水先進 1F 受水槽，再由變頻加壓泵送到各層；加壓泵不能直接從受水管抽水（自來水用戶用水設備標準第 14 條），進水口要高出滿水位 5 cm 以上（第 7 條），受水槽至少存一天用水量的 4/10（第 6 條）'
+   :'水塔底比 4F 最高的出水口高 3 m 以上，水龍頭水壓才有 0.3 kgf/cm²（自來水用戶用水設備標準第 13 條）')+'；埋地給水管和污水管水平距離 30 cm 以上，相交時從上面過（第 21 條）',
   '馬桶、雜排水都不和雨水共管（設備編第 29 條；下水道用戶排水設備標準第 4 條）；陽台設雜排水（設備編第 29 條）；埋地污水管坡度 1% 以上、管子是橘紅色（排水設備標準第 19、32 條）',
   '住宅用火災警報器：臥室、有臥室那層的樓梯裝偵煙式，廚房裝定溫式；裝在房間中央，離牆或梁 60 cm 以上、離冷氣出風口 1.5 m 以上（住宅用火災警報器設置辦法第 3、4、5 條）',
   '法規沒有強制、但建議加的：每層一具滅火器、廚房的瓦斯警報器與一氧化碳警報器、客廳和書房也裝住警器',
@@ -939,8 +988,8 @@ function pose(dt){if(!R)return;const s=S.step;S.e=RM?S.eT:lerp(S.e,S.eT,clamp(dt
   for(const o of G.fo){const{t,st,fm,lm}=o.userData;let v=s===7?st<=sg:st===3||st===5||st===6;if(s===3&&st===5)v=S.hl===t;if(s===3&&!S.placed)v=false;if(s===6&&st===5)v=t==='c4';if(s===7&&st===0&&sg>1)v=false;o.visible=v;
     const on=hi&&S.hl===t;o.children.forEach(c=>c.material=c.isMesh?(on?(st===5?M.hiF:M.tealF):fm):(on?M.teal:lm))}
   G.beams.visible=floor;G.duct.visible=s===6||(s===7&&sg>=2);
-  const fo=(s===0||s===8)&&S.fo;M.f.color.setHex(fo&&FOC[S.fo].node?0xdcdad4:0xffffff);if(G.car)G.car.visible=S.fo!=='ws'&&S.fo!=='mep';if(G.solo)for(const id in G.solo)G.solo[id].visible=S.fo===id;if(G.fdim)G.fdim.visible=!!fo;if(G.fine)for(const c of G.fine)c.visible=!!fo;{const f=fo?FOC[S.fo]:null,zr=f?focZ(f):null,on=j=>!zr||(f.node?j===f.k||(f.k===NF-1&&j===NF):(j*H<zr[1]-.2&&(j+1)*H>zr[0]+.4));G.wa.forEach((o,j)=>o.visible=on(j));if(G.dt)G.dt.forEach((o,j)=>o.visible=(s===0||s===8)&&on(j));G.st.forEach((o,j)=>o.visible=!zr||(f.node?j===f.k||j===f.k+1:(j*H>zr[0]&&j*H-.25<zr[1])))}
-  {const on=!!fo&&S.fo==='mep',nd=!!fo&&!!FOC[S.fo].node;if(G.mep){G.mep.visible=on||((s===0||s===8)&&!nd&&!INTRO.on);G.mepU.visible=on}if(G.fitMep)G.fitMep.visible=s===7&&sg>=2;mepColor(on||(s===7&&sg>=2&&sg<5));mepGhost(on&&!S.ng);if(on&&G.fine)for(const c of G.fine)c.visible=false}
+  const fo=(s===0||s===8)&&S.fo;M.f.color.setHex(fo&&FOC[S.fo].node?0xdcdad4:0xffffff);if(G.car)G.car.visible=S.fo!=='ws'&&S.fo!=='mep'&&S.fo!=='mepx';if(G.solo)for(const id in G.solo)G.solo[id].visible=S.fo===id;if(G.fdim)G.fdim.visible=!!fo;if(G.fine)for(const c of G.fine)c.visible=!!fo;{const f=fo?FOC[S.fo]:null,zr=f?focZ(f):null,on=j=>!zr||(f.node?j===f.k||(f.k===NF-1&&j===NF):(j*H<zr[1]-.2&&(j+1)*H>zr[0]+.4));G.wa.forEach((o,j)=>o.visible=on(j));if(G.dt)G.dt.forEach((o,j)=>o.visible=(s===0||s===8)&&on(j));G.st.forEach((o,j)=>o.visible=!zr||(f.node?j===f.k||j===f.k+1:(j*H>zr[0]&&j*H-.25<zr[1])))}
+  {const on=!!fo&&(S.fo==='mep'||S.fo==='mepx'),nd=!!fo&&!!FOC[S.fo].node;if(G.mep){G.mep.visible=on||((s===0||s===8)&&!nd&&!INTRO.on);G.mepU.visible=on}if(G.fitMep)G.fitMep.visible=s===7&&sg>=2;mepColor(on||(s===7&&sg>=2&&sg<5));mepGhost(on&&!S.ng);if(on&&G.fine)for(const c of G.fine)c.visible=false}
   if(fo){if(G.trees)G.trees.visible=false;if(G.nb)G.nb.visible=false;G.grid.visible=false;setClip(3,focPlanes(),S.fo)}else setClip(floor?(s===6?2:1):0)}
 
 /* ---------- 標籤與引出線 ---------- */
@@ -988,8 +1037,10 @@ function locSvg(f){const k=7,x=y=>((y+5.2)*k).toFixed(1),z=v=>((14-v)*k).toFixed
   for(let j=0;j<NF;j++)h+=`<rect x="${x(FP[j].y0)}" y="${z((j+1)*H)}" width="${((FP[j].y1-FP[j].y0)*k).toFixed(1)}" height="${(H*k).toFixed(1)}" fill="${j===f.k?'#d5ebe9':'#fff'}" stroke="#151515" stroke-width="${j===f.k?1.2:.7}"/>`;
   const ty=clamp(f.t[1],FP[f.k].y0+.25,FP[f.k].y1-.25),tz=clamp(f.t[2],f.k*H+.25,(f.k+1)*H-.25);
   return h+`<circle cx="${x(ty)}" cy="${z(tz)}" r="5.5" fill="none" stroke="#1d8781" stroke-width="1"/><circle cx="${x(ty)}" cy="${z(tz)}" r="2.6" fill="#1d8781"/><text x="${x(-5.1)}" y="${z(-.1)-3}" font-size="9" fill="#6b6b6b">街道側</text></svg>`}
-function card(){$('#card').classList.toggle('hero',S.step===0&&!S.fo);if(S.step===9){cardV();return}const s=S.step,n=s>=1&&s<=7?`<p class="n">${fi(s)} ／ 4</p>`:'';let h='',pins=[],tags=[];
-  if((s===0||s===8)&&S.fo==='mep'){const sel=S.mepSys,mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>機電管線與安全設備</h2><p class="mi">五大管線（給水、排水、電力、弱電、瓦斯）加上冷氣、排風和住宅防火設備。大部分藏在牆、樓板和天花裡（露在後陽台、外牆、屋頂的平常就看得到），這裡把房子變透明，看它們怎麼走。</p><p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(MEPC).map(k=>`<button data-ms="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${MEPC[k][0].toString(16).padStart(6,'0')}"></i>${MEPC[k][1]}</button>`).join('')}</div><p class="dv">牆上的白色小方塊是插座、開關；天花上的紅點是住宅用火災警報器；紅色圓筒是滅火器。管徑為示意，細管有加粗。</p><details class="law"><summary>照哪些法規配置</summary><ul>${MLAW.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
+function card(){{const ck=S.step+'|'+S.fo;if(ck!==card.k){card.k=ck;requestAnimationFrame(()=>{const c=$('#card');if(c)c.scrollTop=0})}}$('#card').classList.toggle('hero',S.step===0&&!S.fo);if(S.step===9){cardV();return}const s=S.step,n=s>=1&&s<=7?`<p class="n">${fi(s)} ／ 4</p>`:'';let h='',pins=[],tags=[];
+  if((s===0||s===8)&&S.fo==='mepx'){const mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>基地外：管線怎麼接進來</h2><p class="mi">每一種管線都從街上（瓦斯從後巷）接進基地，在地界線附近有一個分界點：分界點以前由台電、自來水、瓦斯公司負責，以後是自己的。</p><ul class="svc sx"><li><b>電</b>地下管路→電錶（臨街、高 1.8 m）→表後開關→總開關箱</li><li><b>水</b>配水管→進水管→水錶（地界線內的水錶箱）→給水管</li><li><b>污水</b>屋內排水→陰井（基地內最靠近下水道）→連接管→人孔</li><li><b>雨水</b>落水管→車道截水溝→路邊側溝，不接污水</li><li><b>瓦斯</b>後巷瓦斯管→瓦斯錶→明管進屋</li><li><b>電信</b>街上手孔→引進管→總配線箱（弱電箱）</li></ul><details class="law"><summary>照哪些法規</summary><ul>${MLAWX.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="mep">← 回到機電總覽</button><span class="hint">街上管線的位置、深度是示意</span></div>`;
+    tags=FOC.mepx.tags.filter((q,i)=>!mob||[0,1,2,3,4,5,6].includes(i)).map(([p,t])=>({w:1,p,t}));$('#card').innerHTML=h;setPins([],tags);bind();return}
+  if((s===0||s===8)&&S.fo==='mep'){const sel=S.mepSys,mob=CMP();h=`<p class="n">整棟・機電與安全設備</p><h2>機電管線與安全設備</h2><p class="mi">五大管線（給水、排水、電力、弱電、瓦斯）加上冷氣、排風和住宅防火設備。大部分藏在牆、樓板和天花裡（露在後陽台、外牆、屋頂的平常就看得到），這裡把房子變透明，看它們怎麼走。</p><p class="lb">點一種顏色，只看那一種</p><div class="mlg${sel?' sel':''}">${Object.keys(MEPC).map(k=>`<button data-ms="${k}" aria-pressed="${!sel||sel===k}"><i style="background:#${MEPC[k][0].toString(16).padStart(6,'0')}"></i>${MEPC[k][1]}</button>`).join('')}</div><p class="dv">牆上的白色小方塊是插座、開關；天花上的紅點是住宅用火災警報器；紅色圓筒是滅火器。管徑為示意，細管有加粗。</p><div class="quick ch"><button data-fo="mepx">基地外怎麼接 →</button></div><details class="law"><summary>照哪些法規配置</summary><ul>${MLAW.map(t=>`<li>${t}</li>`).join('')}</ul></details><div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=FOC.mep.tags.filter((q,i)=>!mob||[0,1,2,3,5,6,8,10].includes(i)).map(([p,t])=>({w:1,p,t}));$('#card').innerHTML=h;setPins([],tags);bind();return}
   if((s===0||s===8)&&S.fo){const f=FOC[S.fo];h=`${locSvg(f)}<p class="n">${FLN[f.k]}・${f.node?'節點大樣':'空間大樣'}</p><h2>${f.n}</h2><p>${f.d}</p>${[[0,'這一層的空間'],[1,'這一層的節點']].map(([nd,tt])=>{const L=Object.keys(FOC).filter(i=>FOC[i].k===f.k&&!!FOC[i].node===!!nd);return L.length?`<p class="lb">${tt}</p><div class="chk sc">${L.map(i=>`<button data-fo="${i}" aria-pressed="${i===S.fo}">${FOC[i].n}</button>`).join('')}</div>`:''}).join('')}<div class="nav"><button data-fo="">← 回到整棟</button><span class="hint">${matchMedia("(pointer:coarse)").matches?"單指旋轉、雙指縮放":"可拖動旋轉、滾輪縮放"}</span></div>`;
     tags=f.tags.map(([p,t])=>({w:1,p,t})).concat(f.dims.map(([a,b,t])=>({dim:1,w:1,p:[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],t})));$('#card').innerHTML=h;setPins([],tags);bind();return}
